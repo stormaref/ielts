@@ -79,7 +79,10 @@ function mountReadingTools(root, draft, save, signal) {
         }
         if (active.length>saved.length) span.classList.add('reading-selection');
         const notes = active.filter(m => m.type==='note');
-        if (notes.length) span.title = notes.map(m => m.note).join('\n');
+        if (notes.length) {
+          span.title = notes.map(m => m.note).join('\n');
+          span.setAttribute('aria-label',value+' · Read note');
+        }
         span.textContent = value;
         fragment.append(span);
       }
@@ -185,6 +188,17 @@ function mountReadingTools(root, draft, save, signal) {
     }
     if (anchor) {
       const hits = marks.filter(m => inPane(m,anchor.pane) && m.start<anchor.end && m.end>anchor.start);
+      const notes = hits.filter(m=>m.type==='note');
+      for (const note of notes) {
+        const card = document.createElement('section');
+        card.className = 'saved-note';
+        const title = document.createElement('strong');
+        title.textContent = 'Note';
+        const body = document.createElement('p');
+        body.textContent = note.note;
+        card.append(title,body);
+        popup.append(card);
+      }
       const highlights = hits.filter(m=>m.type==='highlight');
       if (selected && !highlights.some(m=>m.start<=anchor.start && m.end>=anchor.end)) {
         action('Highlight',() => {
@@ -203,13 +217,13 @@ function mountReadingTools(root, draft, save, signal) {
         }
         changed();
       });
-      const notes = hits.filter(m=>m.type==='note');
       if (!notes.length) action('Add note',()=>editNote(null));
       for (const note of notes) {
         const suffix = notes.length>1 ? ' · '+note.note.slice(0,24) : '';
         action('Edit note'+suffix,()=>editNote(note));
         action('Remove note'+suffix,()=>{marks.splice(marks.indexOf(note),1); changed();});
       }
+      if (notes.length) action('Close',close);
     } else {
       const help = document.createElement('p');
       help.textContent = 'Select words in the passage or questions, then right-click or choose Annotate.';
@@ -238,7 +252,8 @@ function mountReadingTools(root, draft, save, signal) {
     const span = event.target.closest('.reading-mark');
     if (!span || selectedText()) return;
     event.preventDefault();
-    open({pane:span.closest('article,.response'),start:Number(span.dataset.start),end:Number(span.dataset.end)},event.clientX,event.clientY,false);
+    const line = Array.from(span.getClientRects()).find(r=>event.clientY>=r.top && event.clientY<=r.bottom) || span.getBoundingClientRect();
+    open({pane:span.closest('article,.response'),start:Number(span.dataset.start),end:Number(span.dataset.end)},line.left,line.bottom+3,false,line.top-3);
   },{signal});
   let pending;
   button.onpointerdown = event => {pending=selectedText(); if (pending) event.preventDefault();};

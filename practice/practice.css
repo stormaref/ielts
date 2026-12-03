@@ -184,7 +184,10 @@ td .gap input { min-width:0 }
 .reading-mark { color:inherit; cursor:pointer; }
 .mark-highlight { background:#ffdf6e; color:#272313; }
 .reading-selection { color:HighlightText; background-color:Highlight; }
-.mark-note { border-bottom:2px dotted #7851a0; }
+.mark-note { border-bottom:2px dotted #745800; }
+.mark-note:not(.reading-selection):not(.mark-highlight) { background:#fff1b3; color:#272313; }
+.annotation-popup .saved-note { padding:.65rem .75rem; background:#fff1b3; color:#30260b; border-radius:4px; min-width:min(13rem,100%); }
+.annotation-popup .saved-note p { margin:.35rem 0 0; white-space:pre-wrap; overflow-wrap:anywhere; font-size:1rem; line-height:1.45; }
 .annotation-popup { position:fixed; z-index:20; display:grid; gap:.2rem; min-width:9rem; max-width:min(19rem,calc(100vw - 12px)); max-height:calc(100dvh - 12px); overflow:auto; padding:.4rem; border:1px solid var(--line); border-radius:8px; background:white; box-shadow:0 4px 18px #192f3630; }
 .annotation-popup[hidden] { display:none; }
 .annotation-popup button { text-align:left; border:0; border-radius:4px; padding:.46rem .7rem; }
