@@ -13,7 +13,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
     : '<button id="timer">Start timer</button>';
   const clockMarkup=skill==='Listening'?'':`<div class="clock"><span id="clock" aria-label="Time remaining"></span>${timerControls}</div>`;
   host.dataset.skill=skill;
-  root.innerHTML=`<link rel="stylesheet" href="practice/practice.css?v=spa1">
+  root.innerHTML=`<link rel="stylesheet" href="practice/practice.css?v=reading-tools1">
     <main><div class="toolbar"><h1>${skill}</h1><nav aria-label="Test sections">${nav}</nav>${clockMarkup}</div>
     <div class="parts" aria-label="${skill} parts">${tabs}</div>${data.tracks || ''}${data.parts.join('')}</main>
     <footer><span id="save-state" role="status"></span><button id="submit-part"></button><span id="result-notice" role="status"></span><button id="download">Download answers</button></footer>`;
@@ -112,7 +112,9 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
   }
 
   let activeRecorder = null;
+  let readingTools;
   function showPart(n) {
+    readingTools?.close();
     if (!sections[n-1]) n = 1;
     sections.forEach((section, i) => {
       section.hidden = i !== n-1;
@@ -377,7 +379,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
   restart.textContent = 'Restart ' + skill;
   root.querySelector('footer').append(restart);
   restart.onclick = () => {
-    const contents = skill === 'Speaking' ? 'recordings in this session, notes' : 'answers';
+    const contents = skill === 'Speaking' ? 'recordings in this session, notes' : skill === 'Reading' ? 'answers and annotations' : 'answers';
     if (!confirm('Restart ' + skill + ' for ' + testName + '? This clears your ' + contents +
         ', saved results and feedback for all ' + sections.length + ' parts of this skill.')) return;
     restart.disabled = true;
@@ -392,7 +394,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
     button.textContent = 'Restart ' + partName(n);
 
     button.onclick = () => {
-      const contents = skill === 'Speaking' ? 'notes and recordings' : 'answers';
+      const contents = skill === 'Speaking' ? 'notes and recordings' : skill === 'Reading' ? 'answers and annotations' : 'answers';
       if (confirm('Restart ' + skill + ' ' + partName(n) + ' for ' + testName +
           '? This clears the ' + contents + ', result and feedback for this ' + partType + '.')) {
         restartPart(n);
@@ -425,6 +427,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
     const answers={...(saved?.answers || state.answers)};
     for(const key of Object.keys(snapshot(book,test,skill,n,answers))) delete answers[key];
     state.answers=answers;
+    readingTools?.clear(n);
     state.attemptStartedAt=state.editedAt=Math.max(Date.now(),(state.attemptStartedAt || 0)+1);
     clearRecord(id(book,test,skill,'part',n));
     sections[n-1].querySelector('.recorder')?.dispatchEvent(new Event('restart-part'));
@@ -441,6 +444,9 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
   }
   if(!clock)state.deadline=0;
   if(skill==='Speaking' && state.deadline)pauseTimer();
+  if (skill==='Reading') {
+    readingTools=mountReadingTools(root,state,()=>{state.editedAt=Date.now();persist();},life.signal);
+  }
   host.dataset.ready='true';
   showPart(initialPart || state.tab);
   updateCounts();tick();persist();

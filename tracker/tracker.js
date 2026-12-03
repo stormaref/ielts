@@ -375,7 +375,9 @@ if(localTracker)restore.onclick=()=>document.getElementById('file').click();
 
 const isObj=v=>v!==null && typeof v==='object' && !Array.isArray(v);
 function validDraft(v) {
-  return isObj(v) && isObj(v.answers) && Object.entries(v.answers).every(([k,a])=>
+  return isObj(v) && isObj(v.answers) &&
+    (v.annotations===undefined || Array.isArray(v.annotations) && v.annotations.every(validReadingAnnotation)) &&
+    Object.entries(v.answers).every(([k,a])=>
     /^(q\d+(?:-\d+)?|task[12]|notes[123])$/.test(k) &&
     (typeof a==='string' || Array.isArray(a) && a.every(x=>typeof x==='string')));
 }

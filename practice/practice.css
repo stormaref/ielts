@@ -179,3 +179,15 @@ td .gap input { min-width:0 }
 .restart-part { display:block; margin:0 0 .75rem auto; }
 
 :host { flex:1; min-height:0; height:auto; }
+
+.parts .reading-tools { margin-inline-start:auto; align-self:center; font-size:.88rem; font-weight:600; }
+.reading-mark { color:inherit; cursor:pointer; }
+.mark-highlight { background:#ffdf6e; color:#272313; }
+.mark-note { border-bottom:2px dotted #7851a0; }
+.annotation-popup { position:fixed; z-index:20; display:grid; gap:.2rem; min-width:9rem; max-width:min(19rem,calc(100vw - 12px)); max-height:calc(100dvh - 12px); overflow:auto; padding:.4rem; border:1px solid var(--line); border-radius:8px; background:white; box-shadow:0 4px 18px #192f3630; }
+.annotation-popup[hidden] { display:none; }
+.annotation-popup button { text-align:left; border:0; border-radius:4px; padding:.46rem .7rem; }
+.annotation-popup button:hover,.annotation-popup button:focus-visible { background:var(--pale); }
+.annotation-popup p { margin:.4rem .6rem; font-size:.9rem; }
+.annotation-popup label { display:grid; gap:.3rem; padding:.3rem; font-weight:600; }
+.annotation-popup textarea { min-height:4.5rem; width:100%; }
