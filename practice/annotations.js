@@ -46,13 +46,15 @@ function mountReadingTools(root, draft, save, signal) {
     const scope = scopes.get(pane);
     return mark.part === scope.part && mark.pane === scope.pane;
   }
+  let preview = null; // Only the open menu owns this selection. It is never saved as an annotation.
   function paint(pane) {
-    for (const span of pane.querySelectorAll('.reading-mark')) {
+    for (const span of pane.querySelectorAll('.reading-mark,.reading-selection')) {
       const parent = span.parentNode;
       span.replaceWith(...span.childNodes);
       parent.normalize();
     }
     const items = marks.filter(m => inPane(m,pane));
+    if (preview?.pane===pane) items.push({start:preview.start,end:preview.end,type:'selection'});
     if (!items.length) return;
     for (const {text,start,end} of textRuns(pane)) {
       const hits = items.filter(m => m.start < end && m.end > start);
@@ -67,11 +69,15 @@ function mountReadingTools(root, draft, save, signal) {
         const active = hits.filter(m => m.start < b && m.end > a);
         if (!active.length) {fragment.append(value); continue;}
         const span = document.createElement('span');
-        span.classList.add('reading-mark',...active.map(m => 'mark-'+m.type));
-        span.tabIndex = 0;
-        span.setAttribute('role','button');
-        span.dataset.start = a;
-        span.dataset.end = b;
+        const saved = active.filter(m => m.type!=='selection');
+        if (saved.length) {
+          span.classList.add('reading-mark',...saved.map(m => 'mark-'+m.type));
+          span.tabIndex = 0;
+          span.setAttribute('role','button');
+          span.dataset.start = a;
+          span.dataset.end = b;
+        }
+        if (active.length>saved.length) span.classList.add('reading-selection');
         const notes = active.filter(m => m.type==='note');
         if (notes.length) span.title = notes.map(m => m.note).join('\n');
         span.textContent = value;
@@ -119,7 +125,11 @@ function mountReadingTools(root, draft, save, signal) {
     return start<end ? {pane,start,end} : null;
   }
 
-  function close() {
+  function close(changedPane) {
+    const previousPane = preview?.pane;
+    preview = null;
+    if (previousPane) paint(previousPane);
+    if (changedPane && changedPane!==previousPane) paint(changedPane);
     if (popup.contains(root.activeElement)) button.focus({preventScroll:true});
     popup.hidden = true;
     popup.replaceChildren();
@@ -129,19 +139,24 @@ function mountReadingTools(root, draft, save, signal) {
     const option = document.createElement('button');
     option.type = 'button';
     option.textContent = label;
-    option.onclick = fn;
+    option.onclick = () => fn();
     popup.append(option);
     return option;
   }
-  function position(x,y) {
+  function position(x,y,above) {
     popup.style.left = Math.max(6,Math.min(x,innerWidth-popup.offsetWidth-6))+'px';
-    popup.style.top = Math.max(6,Math.min(y,innerHeight-popup.offsetHeight-6))+'px';
+    const top = y+popup.offsetHeight+6>innerHeight ? above-popup.offsetHeight : y;
+    popup.style.top = Math.max(6,Math.min(top,innerHeight-popup.offsetHeight-6))+'px';
   }
-  function open(anchor, x, y, selected) {
-    popup.replaceChildren();
+  function open(anchor, x, y, selected, above=y) {
+    close();
+    if (selected) {
+      preview = anchor;
+      paint(anchor.pane);
+    }
     popup.hidden = false;
     button.setAttribute('aria-expanded','true');
-    const changed = () => {paint(anchor.pane); save(); close();};
+    const changed = () => {close(anchor.pane); save();};
     function editNote(existing) {
       popup.replaceChildren();
       const label = document.createElement('label');
@@ -165,7 +180,7 @@ function mountReadingTools(root, draft, save, signal) {
         }
       };
       action('Done',close);
-      position(x,y);
+      position(x,y,above);
       input.focus();
     }
     if (anchor) {
@@ -201,7 +216,7 @@ function mountReadingTools(root, draft, save, signal) {
       popup.append(help);
       action('Close',close);
     }
-    position(x,y);
+    position(x,y,above);
     popup.querySelector('button')?.focus({preventScroll:true});
   }
   function context(event) {
@@ -213,7 +228,10 @@ function mountReadingTools(root, draft, save, signal) {
     const anchor = picked || (span && {pane,start:Number(span.dataset.start),end:Number(span.dataset.end)});
     if (!anchor) return;
     event.preventDefault();
-    open(anchor,event.clientX,event.clientY,Boolean(picked));
+    const target = picked ? readingRange(root.getSelection?.() || window.getSelection()) : span;
+    const line = Array.from(target?.getClientRects() || []).find(rect =>
+      event.clientY>=rect.top && event.clientY<=rect.bottom && event.clientX>=rect.left && event.clientX<=rect.right);
+    open(anchor,event.clientX,line ? line.bottom+3 : event.clientY,Boolean(picked),line ? line.top-3 : event.clientY);
   }
   root.addEventListener('contextmenu',context,{signal});
   root.addEventListener('click',event=>{
