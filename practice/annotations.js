@@ -80,18 +80,34 @@ function mountReadingTools(root, draft, save, signal) {
       text.replaceWith(fragment);
     }
   }
-  function selectedText() {
-    const selection = root.getSelection?.() || window.getSelection();
-    if (!selection || !selection.rangeCount || selection.isCollapsed) return null;
-    let range = selection.getRangeAt(0);
-    if (!root.contains(range.startContainer) && selection.getComposedRanges) {
-      const [composed] = selection.getComposedRanges({shadowRoots:[root]});
-      if (!composed) return null;
-      range = document.createRange();
-      range.setStart(composed.startContainer,composed.startOffset);
-      range.setEnd(composed.endContainer,composed.endOffset);
+  function readingRange(selection) {
+    if (!selection) return null;
+    const inside = range => range && !range.collapsed &&
+      root.contains(range.startContainer) && root.contains(range.endContainer);
+    const ordinary = selection.rangeCount ? selection.getRangeAt(0) : null;
+    if (inside(ordinary)) return ordinary;
+
+    // WebKit can report a collapsed document range for selected text inside the practice shadow root.
+    if (!selection.getComposedRanges) return null;
+    let composed;
+    try {
+      [composed] = selection.getComposedRanges({shadowRoots:[root]});
+    } catch (error) {
+      if (!(error instanceof TypeError)) throw error;
     }
-    if (!range.toString().trim()) return null;
+    if (!inside(composed)) {
+      // Early Safari versions take the ShadowRoot itself instead of an options dictionary.
+      [composed] = selection.getComposedRanges(root);
+      if (!inside(composed)) return null;
+    }
+    const range = document.createRange();
+    range.setStart(composed.startContainer,composed.startOffset);
+    range.setEnd(composed.endContainer,composed.endOffset);
+    return range;
+  }
+  function selectedText() {
+    const range = readingRange(root.getSelection?.() || window.getSelection());
+    if (!range || !range.toString().trim()) return null;
     const pane = [...scopes.keys()].find(p => !p.closest('.section').hidden &&
       p.contains(range.startContainer) && p.contains(range.endContainer));
     if (!pane) return null;
