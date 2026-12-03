@@ -4,19 +4,19 @@ const localTracker = location.protocol === 'file:' || ['localhost','127.0.0.1','
 if (localTracker) {
   const personal = document.createElement('script');
   personal.src = 'personal.js';
+  personal.onload=()=>{if (!practice && !inTest) render();};
   document.head.append(personal);
 }
-const params = new URLSearchParams(location.search);
-const book = Number(params.get('book')), test = Number(params.get('test'));
-const inTest = Number.isInteger(book) && book>=18 && book<=21 && Number.isInteger(test) && test>=1 && test<=4;
-const skill = params.get('skill');
-const practice = inTest && skills.includes(skill);
+let params,book,test,skill,inTest,practice,materials,testId,testFolder;
 const prefix = 'ielts.practice.v1/';
 const memory = new Map();
 const content = document.getElementById('content');
-const frame = document.getElementById('practice');
-const testId = book+'-'+test;
-const testFolder = './Cambridge Practice Tests/Cambridge IELTS '+book+' Academic/Test '+test+'/';
+const practiceHost=document.getElementById('practice');
+const practiceRoot=practiceHost.attachShadow({mode:'open'});
+let unmountPractice=null;
+let routeVersion=0;
+const practicePacks=Object.create(null);
+const loadingPacks=new Map();
 const objective = s => s==='Reading' || s==='Listening';
 const states = ['Not started','In progress','Completed','Needs review','Reviewed','Skipped'];
 function node(tag,text,cls) {
@@ -38,10 +38,20 @@ function url(b,t,s,part) {
 }
 function message(text) { document.getElementById('notice').textContent=text; }
 function read(key) {
+  let value = memory.get(key) || null;
   try {
-    if(!memory.has(key)) return JSON.parse(localStorage.getItem(prefix+key));
+    if(!memory.has(key)) value=JSON.parse(localStorage.getItem(prefix+key));
   } catch {}
-  return memory.get(key) || null;
+  // Re-mark old attempts saved before the Q33 practice variant was accepted.
+  if (key==='18-1/Listening/part/4' && value?.review) {
+    const q=value.review.find(row=>String(row.question)==='33');
+    if (q && q.points===0 && normalize(q.response)==='helicopter') {
+      q.points=1; q.key=firstTestKeys.Listening[32].split('|').join(' / ');
+      value.correct++;
+      write(key,value);
+    }
+  }
+  return value;
 }
 function write(key,value) {
   try {
@@ -178,7 +188,7 @@ function bandEditor(s) {
 const finishedStates = new Set(['Completed','Reviewed','Needs review']);
 const fullTestParts = Object.values(partCounts).reduce((sum,n) => sum+n,0);
 const libraryBooks = [18,19,20,21];
-let selectedBook = libraryBooks.includes(Number(params.get('library'))) ? Number(params.get('library')) : 18;
+let selectedBook=18;
 
 function partsFor(b,t,s) {
   return Array.from({length:partCounts[s]},(_,i)=>partState(b,t,s,i+1));
@@ -227,18 +237,21 @@ function renderTest() {
   document.getElementById('title').textContent='Cambridge '+book+' · Test '+test;
   const intro=node('div',undefined,'test-intro');
   intro.append(link('← Test library','index.html?library='+book),node('span',completedCount(book,test)+' of '+fullTestParts+' parts completed'));
-  intro.append(link('Extracted materials ↗',testFolder+'Source text/index.html'));
+  intro.append(link('Extracted materials ↗',url(book,test)+'&view=materials'));
   if(localTracker) {
     const pdf='../Cambridge IELTS '+book+' Academic.pdf';
     intro.append(link('Open book PDF ↗',testFolder+pdf));
     intro.lastChild.target='_blank';
   }
   content.append(intro);
+  if (book===recordedListening.book && test===recordedListening.test) content.append(recordedScoreCard(),node('h2','Current attempt','attempt-heading'));
   const grid=node('div',undefined,'test-grid');
   for(const s of skills) {
     const box=node('article',undefined,'skill-card'), head=node('div',undefined,'cardhead');
     const band=read(id(book,test,s,'band'))?.value;
-    head.append(node('h2',s),node('span',band==null?'Band —':'Band '+band,'band'));
+    const estimate=savedScore(book,test,s).band;
+    const label=band!=null?'Band '+band:estimate!=null?'Est. band '+estimate:'Band —';
+    head.append(node('h2',s),node('span',label,'band'));
     box.append(head,node('p',skillSummary(book,test,s),'summaryline'));
     for(let n=1;n<=partCounts[s];n++)box.append(resultLine(book,test,s,n,true));
     if(localTracker) {
@@ -264,8 +277,13 @@ function libraryTest(b,t) {
     const raw=rawTotal(b,t,s);
     if(band!=null || raw)marks.push(s+' '+(band!=null?'band '+band:raw.split(' ')[0]));
   }
-  const bands=skills.map(s=>read(id(b,t,s,'band'))?.value);
-  if(bands.every(v=>typeof v==='number'))marks.unshift('Overall '+(Math.round(bands.reduce((a,x)=>a+x,0)/2)/2));
+  const bands=Object.fromEntries(skills.map(s=>[s,savedScore(b,t,s).band]));
+  if(b===recordedListening.book && t===recordedListening.test && !rawTotal(b,t,'Listening') && bands.Listening==null) {
+    marks.unshift('Listening '+recordedRaw+'/40 recorded');
+    bands.Listening=estimatedBand(recordedRaw);
+  }
+  const overall=overallBand(bands);
+  if(overall!=null)marks.unshift('Overall '+overall);
   score.textContent=marks.join(' · ') || '—';
   const destination=link('Open test →',url(b,t),'row-link');
   destination.setAttribute('aria-label',destination.textContent+' Cambridge '+b+', Test '+t);
@@ -281,7 +299,7 @@ function libraryTest(b,t) {
   return box;
 }
 function renderLibrary() {
-  content.append(overview());
+  content.append(scoreChart(),overview());
   const heading=node('div',undefined,'library-heading');
   heading.append(node('h2','Test library'),node('span','4 books · 16 tests','quiet'));
   content.append(heading);
@@ -303,8 +321,7 @@ function renderLibrary() {
       content.querySelector('.overview').replaceWith(overview());
       for(const other of picker.children)other.setAttribute('aria-pressed',String(other===btn));
       for(const [number,group] of groups)group.hidden=number!==b;
-      const tabURL=new URL(location.href);tabURL.searchParams.set('library',b);
-      try { history.replaceState(null,'',tabURL); } catch {}
+      changeAddress('index.html?library='+b,true);
     };
     picker.append(btn);
   }
@@ -324,7 +341,8 @@ function renderLibrary() {
 function render() {
   if(practice)return;
   content.replaceChildren();
-  if(inTest)renderTest();
+  if(materials)renderMaterials();
+  else if(inTest)renderTest();
   else renderLibrary();
 }
 function allRecords() {
@@ -349,12 +367,12 @@ function exportResults(testOnly) {
   setTimeout(()=>URL.revokeObjectURL(blob),30000);
 }
 const backup=document.getElementById('backup');
-backup.textContent=inTest?'Download test results':'Download results';
+
 backup.onclick=()=>exportResults(inTest);
 const restore=document.getElementById('restore');
 restore.hidden=!localTracker;
 if(localTracker)restore.onclick=()=>document.getElementById('file').click();
-if(!localTracker && !practice)message('Read-only tracker. Online practice stays in this browser. Download your results to import them into your local tracker.');
+
 const isObj=v=>v!==null && typeof v==='object' && !Array.isArray(v);
 function validDraft(v) {
   return isObj(v) && isObj(v.answers) && Object.entries(v.answers).every(([k,a])=>
@@ -390,71 +408,127 @@ document.getElementById('file').onchange=async e=>{
   } catch {message('This file is not a valid IELTS results backup.');}
   finally {e.target.value='';}
 };
-if (practice) {
-  const back=document.getElementById('back');back.href=url(book,test);back.hidden=false;
-  document.getElementById('dashboard').hidden=true;
-  document.getElementById('location').textContent='Cambridge '+book+' · Test '+test+' · '+skill;
-  document.title=skill+' · Cambridge '+book+' · Test '+test;
-  document.body.classList.add('inpractice');
-  const download=document.getElementById('practice-export');
-  download.hidden=false;download.onclick=()=>exportResults(true);
+
+function markPart(book,test,skill,n,state) {
   const key=id(book,test,skill,'draft');
-  window.addEventListener('message',e=>{
-    if(e.source!==frame.contentWindow || !isObj(e.data) || e.data.channel!=='ielts-'+testId)return;
-    const msg=e.data;
-    function send(data){frame.contentWindow.postMessage({channel:'ielts-'+testId,...data},'*');}
-    if(msg.type==='ready') {
-      send({type:'start',draft:read(key),part:Number(params.get('part'))});
-    } else if (msg.type === 'restart') {
-      const stamp = Date.now();
-      write(key,{answers:{}, tab:1, attemptStartedAt:stamp, editedAt:stamp});
-      const records = [id(book,test,skill,'band')];
-      for (let n=1; n<=partCounts[skill]; n++) records.push(id(book,test,skill,'part',n));
-      records.forEach(clearRecord);
-      params.delete('part');
-      const destination=new URL(location.href);
-      destination.searchParams.delete('part');
-      try { history.replaceState(null,'',destination); } catch {}
-      frame.src = frame.src;
-    } else if (msg.type === 'restart-part' && Number.isInteger(msg.part) && msg.part >= 1 && msg.part <= partCounts[skill]) {
-      const draft = read(key) || {answers:{}};
-      if ((draft.attemptStartedAt || 0) !== msg.attemptStartedAt) {
-        send({type:'notice',text:'This attempt changed in another tab. Reload before restarting.'});
-        return;
-      }
-      const stamp = Math.max(Date.now(), msg.attemptStartedAt+1);
-      const answers = {...draft.answers};
-      for (const name of Object.keys(snapshot(book,test,skill,msg.part,answers))) delete answers[name];
-      write(key,{...draft,answers,attemptStartedAt:stamp,editedAt:stamp});
-      clearRecord(id(book,test,skill,'part',msg.part));
-      send({type:'part-restarted',part:msg.part,stamp,answers});
-    } else if ((msg.type==='draft' || msg.type==='submit') && (msg.value?.attemptStartedAt || 0) < (read(key)?.attemptStartedAt || 0)) {
-      send({type:'notice',text:'This skill was restarted. Reload to open the current attempt.'});
-    } else if(msg.type==='draft' && validDraft(msg.value)) {
-      const ok=write(key,msg.value);
-      if(!ok)send({type:'notice',text:'Browser storage unavailable. Export results before closing.'});
-    } else if(msg.type==='submit' && Number.isInteger(msg.part) && msg.part>=1 && msg.part<=partCounts[skill] && validDraft(msg.value)) {
-      const n=msg.part;
-      write(key,msg.value);
-      const answers=snapshot(book,test,skill,n,msg.value.answers);
-      const result={status:objective(skill)?'Completed':'Needs review',snapshot:answers,updated:new Date().toISOString()};
-      let text;
-      if(objective(skill)){
-        Object.assign(result,scorePart(book,test,skill,n,answers));
-        text=result.correct+' / '+result.total+' correct · '+(result.total-result.answered)+' unanswered';
-      } else {
-        if(skill==='Writing')result.words=(answers['task'+n]||'').trim().split(/\s+/).filter(Boolean).length;
-        text='Saved for review';
-      }
-      const prev=report(book,test,skill,n);
-      if(prev?.feedback)result.feedback=prev.feedback;
-      const saved=write(id(book,test,skill,'part',n),result);
-      send({type:'notice',text:partLabels[skill]+' '+n+' · '+text+(saved?'':' · Export results before closing.')});
-    }
-  });
-  frame.hidden=false;
-  frame.src=testFolder+skill+'.html?v=part3';
-} else {
-  window.addEventListener('storage',e=>{if(e.key===null || e.key.startsWith(prefix))render();});
-  render();
+  if((state.attemptStartedAt || 0)<(read(key)?.attemptStartedAt || 0))return 'This attempt was restarted. Reload to continue.';
+  write(key,structuredClone(state));
+  const answers=snapshot(book,test,skill,n,state.answers);
+  const result={status:objective(skill)?'Completed':'Needs review',snapshot:answers,updated:new Date().toISOString()};
+  let text;
+  if(objective(skill)){
+    Object.assign(result,scorePart(book,test,skill,n,answers));
+    text=result.correct+' / '+result.total+' correct · '+(result.total-result.answered)+' unanswered';
+  } else {
+    if(skill==='Writing')result.words=(answers['task'+n]||'').trim().split(/\s+/).filter(Boolean).length;
+    text='Saved for review';
+  }
+  const prev=report(book,test,skill,n);
+  if(prev?.feedback)result.feedback=prev.feedback;
+  const saved=write(id(book,test,skill,'part',n),result);
+  return partLabels[skill]+' '+n+' · '+text+(saved?'':' · Export results before closing.');
 }
+
+function restartSkill(b,t,s) {
+  const stamp=Date.now();
+  write(id(b,t,s,'draft'),{answers:{},tab:1,attemptStartedAt:stamp,editedAt:stamp});
+  clearRecord(id(b,t,s,'band'));
+  for(let n=1;n<=partCounts[s];n++)clearRecord(id(b,t,s,'part',n));
+  navigate(url(b,t,s),true);
+}
+
+function loadPack(key) {
+  if (practicePacks[key]) return Promise.resolve(practicePacks[key]);
+  if (!loadingPacks.has(key)) {
+    const script=document.createElement('script');
+    const promise=new Promise((resolve,reject)=>{
+      script.src='practice/tests/'+key+'.js?v=spa1';
+      script.onload=()=>practicePacks[key]?resolve(practicePacks[key]):reject(new Error('Invalid test pack'));
+      script.onerror=()=>reject(new Error('Test pack unavailable'));
+    }).finally(()=>{loadingPacks.delete(key);script.remove();});
+    loadingPacks.set(key,promise);
+    document.head.append(script);
+  }
+  return loadingPacks.get(key);
+}
+
+function renderMaterials() {
+  const pack=practicePacks[testId];
+  if (!pack) return;
+  document.getElementById('title').textContent='Extracted materials';
+  content.append(link('← Cambridge '+book+' · Test '+test,url(book,test)));
+  const list=node('ul');
+  for(const item of pack.materials) {
+    const li=node('li');
+    li.append(link(item.label,testFolder+'Source text/'+item.file));
+    list.append(li);
+  }
+  content.append(list);
+}
+
+function changeAddress(to,replace=false) {
+  const destination=new URL(to,location.href);
+  // A fragment also works when the tracker is opened directly from disk.
+  const address=location.protocol==='file:'?'#?'+destination.searchParams.toString():destination.pathname+destination.search;
+  history[replace?'replaceState':'pushState'](null,'',address);
+}
+function navigate(to,replace=false) {
+  changeAddress(to,replace);
+  openRoute();
+}
+async function openRoute() {
+  const version=++routeVersion;
+  if (unmountPractice) {unmountPractice();unmountPractice=null;}
+  params=new URLSearchParams(location.hash.startsWith('#?')?location.hash.slice(2):location.search);
+  book=Number(params.get('book'));test=Number(params.get('test'));skill=params.get('skill');
+  inTest=libraryBooks.includes(book) && [1,2,3,4].includes(test);
+  practice=inTest && skills.includes(skill);
+  materials=inTest && !practice && params.get('view')==='materials';
+  testId=book+'-'+test;
+  testFolder='./Cambridge Practice Tests/Cambridge IELTS '+book+' Academic/Test '+test+'/';
+  selectedBook=libraryBooks.includes(Number(params.get('library')))?Number(params.get('library')):18;
+  const title=inTest?'Cambridge '+book+' · Test '+test:'Practice dashboard';
+  document.title=(practice?skill+' · ':materials?'Extracted materials · ':'')+title;
+  document.getElementById('title').textContent=title;
+  document.getElementById('location').textContent=practice?title+' · '+skill:'Academic';
+  document.body.classList.toggle('inpractice',practice);
+  document.getElementById('dashboard').hidden=practice;
+  practiceHost.hidden=!practice;
+  const back=document.getElementById('back');
+  back.hidden=!practice;back.href=url(book,test);
+  const download=document.getElementById('practice-export');
+  download.hidden=!practice;download.onclick=()=>exportResults(true);
+  backup.textContent=inTest?'Download test results':'Export results';
+  content.replaceChildren();practiceRoot.replaceChildren();
+  message(!localTracker && !practice?'Read-only tracker. Online practice stays in this browser. Download your results to import them into your local tracker.':'');
+  if (practice || materials) {
+    const target=practice?practiceRoot:content;
+    target.append(node('p','Loading test…'));
+    try {
+      const pack=await loadPack(testId);
+      if (version!==routeVersion)return;
+      if (practice) unmountPractice=mountPractice(practiceHost,practiceRoot,book,test,skill,pack[skill],Number(params.get('part')));
+      else render();
+    } catch (error) {
+      if (version!==routeVersion)return;
+      console.error(error);
+      const retry=node('button','Retry');retry.onclick=openRoute;
+      target.replaceChildren(node('p','This test could not load.'),retry);
+    }
+  } else render();
+  window.scrollTo(0,0);
+}
+
+document.addEventListener('click',event=>{
+  if(event.defaultPrevented || event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
+  const a=event.composedPath().find(el=>el instanceof HTMLAnchorElement);
+  if(!a || a.hasAttribute('download') || (a.target && a.target!=='_self'))return;
+  const target=new URL(a.href);
+  const entry=new URL('index.html',location.href);
+  if(target.origin!==entry.origin || target.pathname!==entry.pathname)return;
+  event.preventDefault();
+  navigate(target);
+});
+window.addEventListener('popstate',openRoute);
+window.addEventListener('storage',e=>{if(!practice && (e.key===null || e.key.startsWith(prefix)))render();});
+openRoute();

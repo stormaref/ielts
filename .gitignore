@@ -4,23 +4,24 @@
 !/.nojekyll
 !/README.md
 !/index.html
+!/404.html
 !/tracker/
 !/tracker/*.js
 !/tracker/*.css
 !/practice/
 !/practice/*.js
 !/practice/*.css
+!/practice/tests/
+!/practice/tests/*.js
 !/Cambridge Practice Tests/
 !/Cambridge Practice Tests/Cambridge IELTS * Academic/
 !/Cambridge Practice Tests/Cambridge IELTS * Academic/Test [1-4]/
-!/Cambridge Practice Tests/Cambridge IELTS * Academic/Test [1-4]/*.html
 !/Cambridge Practice Tests/Cambridge IELTS * Academic/Test [1-4]/Source text/
 !/Cambridge Practice Tests/Cambridge IELTS * Academic/Test [1-4]/Source text/**/
 !/Cambridge Practice Tests/Cambridge IELTS * Academic/Test [1-4]/Source text/**/*.md
 !/Cambridge Practice Tests/Cambridge IELTS * Academic/Test [1-4]/Source text/**/*.txt
 !/Cambridge Practice Tests/Cambridge IELTS * Academic/Test [1-4]/Source text/**/*.jpg
 !/Cambridge Practice Tests/Cambridge IELTS * Academic/Test [1-4]/Source text/**/*.png
-!/Cambridge Practice Tests/Cambridge IELTS * Academic/Test [1-4]/Source text/index.html
 !/Cambridge Practice Tests/Cambridge IELTS * Academic/Test [1-4]/assets/
 !/Cambridge Practice Tests/Cambridge IELTS * Academic/Test [1-4]/assets/*.webp
 !/Cambridge Practice Tests/Cambridge IELTS 18 Academic/Test 1/assets/writing-task-1.jpg

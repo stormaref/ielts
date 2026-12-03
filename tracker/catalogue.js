@@ -8,7 +8,7 @@ const firstTestKeys = {
     'DW30 7YZ|DW307YZ','24 April|24th April|April 24|April 24th','dentist','parking','Claxby','late','evening','supermarket','pollution','storage',
     'C','A','A','B','E','B','G','D','A','F',
     'A','B','A','C','B','A','B','E','A','C',
-    'fences','family','helicopters','stress','sides','breathing','feet','employment','weapons','tourism'
+    'fences','family','helicopters|helicopter','stress','sides','breathing','feet','employment','weapons','tourism'
   ],
   Reading: [
     'lettuces','1,000 kg|1000 kg|1,000kg|1000kg','consumption|food consumption','pesticides','journeys','producers','flavour|flavor','TRUE','NOT GIVEN','FALSE','TRUE','FALSE','NOT GIVEN',

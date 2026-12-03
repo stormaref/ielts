@@ -51,7 +51,7 @@ function audioControls(audio) {
   return box;
 }
 
-function loadMedia(asset) {
+function loadMedia(asset,signal) {
   if (asset.dataset.started) return;
   asset.dataset.started = 'true';
   const isAudio = asset instanceof HTMLAudioElement;
@@ -107,6 +107,10 @@ function loadMedia(asset) {
       asset.src = downloadedURL;
       if (isAudio) asset.load();
     };
+    signal.addEventListener('abort', () => {
+      request.abort();
+      if (downloadedURL) URL.revokeObjectURL(downloadedURL);
+    },{once:true});
     request.send();
   }
   retry.onclick = start;

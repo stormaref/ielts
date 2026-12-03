@@ -4,10 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>IELTS practice tracker</title>
-  <link rel="stylesheet" href="tracker/tracker.css">
+  <link rel="stylesheet" href="tracker/tracker.css?v=spa1">
   <script defer src="tracker/test-keys.js?v=library1"></script>
-  <script defer src="tracker/catalogue.js?v=library1"></script>
-  <script defer src="tracker/tracker.js?v=part3"></script>
+  <script defer src="tracker/catalogue.js?v=spa1"></script>
+  <script defer src="tracker/progress.js?v=spa1"></script>
+  <script defer src="practice/media.js?v=spa1"></script>
+  <script defer src="practice/mic-signal.js?v=spa1"></script>
+  <script defer src="practice/practice.js?v=spa1"></script>
+  <script defer src="tracker/tracker.js?v=spa1"></script>
 </head>
 <body>
   <header class="masthead">
@@ -27,6 +31,6 @@
     <p id="notice" aria-live="polite"></p>
     <div id="content"></div>
   </main>
-  <iframe allow="microphone *" id="practice" title="IELTS practice section" hidden></iframe>
+  <div id="practice" hidden></div>
 </body>
 </html>

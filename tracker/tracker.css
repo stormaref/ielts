@@ -104,7 +104,7 @@ body.inpractice { display:flex; height:100dvh; flex-direction:column }
 .inpractice .exam { display:none }
 .inpractice .brand,.inpractice #back { font-size:.87rem }
 .inpractice .book-mark { width:20px; height:19px }
-iframe { border:0; width:100%; flex:1; min-height:0 }
+#practice { width:100%; flex:1; min-height:0 }
 [hidden] { display:none!important }
 @media(max-width:760px) {
   .overview,.test-grid { grid-template-columns:1fr }
@@ -137,3 +137,30 @@ iframe { border:0; width:100%; flex:1; min-height:0 }
 
 #practice-export { margin-left:auto; font-size:.82rem; padding:.3rem .6rem }
 #practice-export:not([hidden]) + #back { margin-left:0 }
+
+.score-chart,.recorded-score { margin:1.25rem 0; padding:clamp(1rem,2.4vw,1.8rem); background:white; border:1px solid var(--line); border-radius:13px }
+.score-chart table { width:100%; border-collapse:collapse; text-align:left; font-variant-numeric:tabular-nums; margin:.9rem 0 .65rem }
+.score-chart th,.score-chart td { padding:.65rem .6rem; border-bottom:1px solid var(--line) }
+.score-chart thead th { color:var(--muted); font-size:.8rem }
+.score-chart td { width:14%; vertical-align:top }
+.score-chart td strong { font-size:1.16rem }
+.score-chart td small { display:inline-block; margin-left:.3em; font-size:.73rem }
+.score-chart time { display:block; font-size:.75rem; font-weight:normal; color:var(--muted) }
+.score-chart p,.recorded-score p { font-size:.85rem }
+.band-track { height:6px; margin:.32rem 0 0; background:#e9ede6; border-radius:5px; display:block; overflow:hidden }
+.band-track span { display:block; height:100%; background:#387360 }
+[data-skill=Reading] .band-track span { background:#467b97 }
+[data-skill=Writing] .band-track span { background:#9a693c }
+[data-skill=Speaking] .band-track span { background:#71638e }
+[data-skill=Overall] .band-track span { background:#233e35 }
+.recorded-score h2 { font-size:1.35rem; margin-bottom:.45rem }
+.recorded-score p { margin:.3rem 0 }
+@media(max-width:720px) {
+  .score-chart table,.score-chart tbody { display:block }
+  .score-chart thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  .score-chart tbody tr { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.45rem; border-bottom:1px solid var(--line); padding:.65rem 0 }
+  .score-chart tbody th { grid-column:1/-1 }
+  .score-chart tbody th,.score-chart td { border:0; width:auto; padding:.15rem }
+  .score-chart td::before { content:attr(data-skill); display:block; font-size:.75rem; color:var(--muted) }
+}
+.attempt-heading { margin:1.5rem 0 .75rem; font-size:1.45rem }

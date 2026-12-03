@@ -1,333 +1,459 @@
 'use strict';
 
-const {book, test, skill} = document.body.dataset;
-const testName = 'Cambridge ' + book + ' - Test ' + test;
-const channel = 'ielts-' + book + '-' + test;
-const storageKey = 'cambridge-academic-' + book + '-test-' + test + '-v1-' + skill;
-const sections = [...document.querySelectorAll('.section')];
-const fields = [...document.querySelectorAll('[name]')].filter(el => el.matches('input,textarea,select'));
-const names = [...new Set(fields.map(el => el.name))];
-const statusText = document.getElementById('save-state');
-const clock = document.getElementById('clock');
-const timer = document.getElementById('timer');
-const timerStatus = document.getElementById('timer-status');
-const resetTimer = document.getElementById('reset-timer');
-const duration = Number(document.body.dataset.minutes) * 60;
-let state = { answers: {}, tab: 1, remaining: duration, deadline: 0 };
-let storageAvailable = true;
-try {
-  const stored = JSON.parse(localStorage.getItem(storageKey));
-  if (stored && stored.answers && typeof stored.answers === 'object') Object.assign(state, stored);
-} catch { storageAvailable = false; }
-
-function persist() {
+function mountPractice(host, root, book, test, skill, data, initialPart) {
+  const life = new AbortController();
+  let closed = false;
+  const draftKey = id(book,test,skill,'draft');
+  const testName = 'Cambridge '+book+' - Test '+test;
+  const partType = partLabels[skill].toLowerCase();
+  const tabs=data.parts.map((_,i)=>`<button type="button" data-tab="${i+1}" aria-controls="part${i+1}">${partLabels[skill]} ${i+1}</button>`).join('');
+  const nav=skills.map(s=>`<a href="${url(book,test,s)}" ${s===skill?'aria-current="page"':''}>${s}</a>`).join('');
+  const timerControls=skill==='Speaking'
+    ? '<span id="timer-status" role="status">Starts with audio</span><button id="reset-timer" hidden>Reset timer</button>'
+    : '<button id="timer">Start timer</button>';
+  const clockMarkup=skill==='Listening'?'':`<div class="clock"><span id="clock" aria-label="Time remaining"></span>${timerControls}</div>`;
+  host.dataset.skill=skill;
+  root.innerHTML=`<link rel="stylesheet" href="practice/practice.css?v=spa1">
+    <main><div class="toolbar"><h1>${skill}</h1><nav aria-label="Test sections">${nav}</nav>${clockMarkup}</div>
+    <div class="parts" aria-label="${skill} parts">${tabs}</div>${data.tracks || ''}${data.parts.join('')}</main>
+    <footer><span id="save-state" role="status"></span><button id="submit-part"></button><span id="result-notice" role="status"></span><button id="download">Download answers</button></footer>`;
+  const responseNotice=root.getElementById('result-notice');
+  const savePart=root.getElementById('submit-part');
+  savePart.textContent=(objective(skill)?'Mark this ':'Save this ')+partType;
+  const storageKey = 'cambridge-academic-' + book + '-test-' + test + '-v1-' + skill;
+  const sections = [...root.querySelectorAll('.section')];
+  const fields = [...root.querySelectorAll('[name]')].filter(el => el.matches('input,textarea,select'));
+  const names = [...new Set(fields.map(el => el.name))];
+  const statusText = root.getElementById('save-state');
+  const clock = root.getElementById('clock');
+  const timer = root.getElementById('timer');
+  const timerStatus = root.getElementById('timer-status');
+  const resetTimer = root.getElementById('reset-timer');
+  const duration = data.minutes * 60;
+  let state = { answers: {}, tab: 1, remaining: duration, deadline: 0 };
+  let storageAvailable = true;
   try {
-    localStorage.setItem(storageKey, JSON.stringify(state));
-    storageAvailable = true;
+    const stored = JSON.parse(localStorage.getItem(storageKey));
+    if (stored && stored.answers && typeof stored.answers === 'object') Object.assign(state, stored);
   } catch { storageAvailable = false; }
-  updateStatus();
-  window.dispatchEvent(new Event('ielts-draft'));
-}
 
-function updateStatus() {
-  let message = storageAvailable ? 'Saved in this browser' : 'Browser storage unavailable · download your answers';
-  if (skill === 'Reading' || skill === 'Listening') {
-    const count = Object.values(state.answers).reduce((sum, val) => sum + (Array.isArray(val) ? val.length : Number(Boolean(val.trim()))), 0);
-    message += ' · ' + count + ' / 40 answered';
+  function persist() {
+    if (closed) return;
+    if ((read(draftKey)?.attemptStartedAt || 0) > (state.attemptStartedAt || 0)) {
+      responseNotice.textContent='This attempt was restarted. Reload to continue.';
+      return;
+    }
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+      storageAvailable = true;
+    } catch { storageAvailable = false; }
+    updateStatus();
+    if (!write(draftKey,structuredClone(state))) {storageAvailable=false; updateStatus();}
   }
-  statusText.textContent = message;
-}
 
-function updateCounts() {
-  if (skill === 'Reading' || skill === 'Listening') {
-    document.querySelectorAll('[data-tab]').forEach((button,index) => {
-      const controls = [...sections[index].querySelectorAll('input,select')];
-      const grouped = new Set(controls.map(el => el.name));
-      let total = 0, answered = 0;
-      for (const name of grouped) {
-        const pair = name.includes('-');
-        total += pair ? 2 : 1;
-        const value = state.answers[name];
-        answered += pair ? (Array.isArray(value) ? value.length : 0) : Number(Boolean(value?.trim()));
-      }
-      let count = button.querySelector('small');
-      if (!count) { count = document.createElement('small'); button.append(' ',count); }
-      count.textContent = answered + '/' + total;
-      count.setAttribute('aria-label',answered+' of '+total+' answered');
+  function updateStatus() {
+    let message = storageAvailable ? 'Saved in this browser' : 'Browser storage unavailable · download your answers';
+    if (skill === 'Reading' || skill === 'Listening') {
+      const count = Object.values(state.answers).reduce((sum, val) => sum + (Array.isArray(val) ? val.length : Number(Boolean(val.trim()))), 0);
+      message += ' · ' + count + ' / 40 answered';
+    }
+    statusText.textContent = message;
+  }
+
+  function updateCounts() {
+    if (skill === 'Reading' || skill === 'Listening') {
+      root.querySelectorAll('[data-tab]').forEach((button,index) => {
+        const controls = [...sections[index].querySelectorAll('input,select')];
+        const grouped = new Set(controls.map(el => el.name));
+        let total = 0, answered = 0;
+        for (const name of grouped) {
+          const pair = name.includes('-');
+          total += pair ? 2 : 1;
+          const value = state.answers[name];
+          answered += pair ? (Array.isArray(value) ? value.length : 0) : Number(Boolean(value?.trim()));
+        }
+        let count = button.querySelector('small');
+        if (!count) { count = document.createElement('small'); button.append(' ',count); }
+        count.textContent = answered + '/' + total;
+        count.setAttribute('aria-label',answered+' of '+total+' answered');
+      });
+    }
+    root.querySelectorAll('.count').forEach(el => {
+      const words = root.getElementById(el.dataset.for).value.trim();
+      const count = words ? words.split(/\s+/u).length : 0;
+      el.textContent = count + (count === 1 ? ' word' : ' words');
+    });
+    root.querySelectorAll('[data-pair]').forEach(group => {
+      const full = group.querySelectorAll(':checked').length >= 2;
+      group.querySelectorAll('input').forEach(el => { el.disabled = full && !el.checked; });
     });
   }
-  document.querySelectorAll('.count').forEach(el => {
-    const words = document.getElementById(el.dataset.for).value.trim();
-    const count = words ? words.split(/\s+/u).length : 0;
-    el.textContent = count + (count === 1 ? ' word' : ' words');
-  });
-  document.querySelectorAll('[data-pair]').forEach(group => {
-    const full = group.querySelectorAll(':checked').length >= 2;
-    group.querySelectorAll('input').forEach(el => { el.disabled = full && !el.checked; });
-  });
-}
 
-function restoreFields() {
+  function restoreFields() {
+    for (const el of fields) {
+      const value = state.answers[el.name];
+      if (el.type === 'checkbox') el.checked = Array.isArray(value) && value.includes(el.value);
+      else if (el.type === 'radio') el.checked = value === el.value;
+      else el.value = value || '';
+    }
+  }
+  restoreFields();
   for (const el of fields) {
-    const value = state.answers[el.name];
-    if (el.type === 'checkbox') el.checked = Array.isArray(value) && value.includes(el.value);
-    else if (el.type === 'radio') el.checked = value === el.value;
-    else el.value = value || '';
+    el.addEventListener('input', () => {
+      if (el.type === 'checkbox') {
+        state.answers[el.name] = fields.filter(item => item.name === el.name && item.checked).map(item => item.value);
+      } else {
+        state.answers[el.name] = el.value;
+      }
+      state.editedAt = Date.now();
+      updateCounts();
+      persist();
+    });
   }
-}
-restoreFields();
-for (const el of fields) {
-  el.addEventListener('input', () => {
-    if (el.type === 'checkbox') {
-      state.answers[el.name] = fields.filter(item => item.name === el.name && item.checked).map(item => item.value);
-    } else {
-      state.answers[el.name] = el.value;
-    }
-    state.editedAt = Date.now();
-    updateCounts();
-    persist();
-  });
-}
 
-let activeRecorder = null;
-function showPart(n) {
-  if (!sections[n-1]) n = 1;
-  sections.forEach((section, i) => {
-    section.hidden = i !== n-1;
-    if (section.hidden) section.querySelectorAll('audio').forEach(player => player.pause());
-  });
-  document.querySelectorAll('[data-tab]').forEach(btn => btn.setAttribute('aria-pressed', String(Number(btn.dataset.tab) === n)));
-  document.querySelectorAll('.listening-track').forEach(track => {
-    track.hidden = Number(track.dataset.track) !== n;
-    const audio = track.querySelector('audio');
-    if (track.hidden) audio.pause();
-    else if (document.body.dataset.ready) loadMedia(audio);
-  });
-  state.tab = n;
-  if (document.body.dataset.ready) sections[n-1].querySelectorAll('[data-src]').forEach(loadMedia);
-}
-document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => {
-  if (activeRecorder?.state === 'recording') activeRecorder.stop();
-  showPart(Number(btn.dataset.tab));
-  persist();
-}));
-
-function secondsLeft() {
-  return state.deadline ? Math.max(0, (state.deadline - Date.now()) / 1000) : state.remaining;
-}
-function tick() {
-  if (!clock) return;
-  const seconds = Math.ceil(secondsLeft());
-  clock.textContent = String(Math.floor(seconds / 60)).padStart(2,'0') + ':' + String(seconds % 60).padStart(2,'0');
-  if (!seconds && state.deadline) {
-    state.deadline = 0;
-    state.remaining = 0;
-    delete state.mediaTimer;
-    persist();
+  let activeRecorder = null;
+  function showPart(n) {
+    if (!sections[n-1]) n = 1;
+    sections.forEach((section, i) => {
+      section.hidden = i !== n-1;
+      if (section.hidden) section.querySelectorAll('audio').forEach(player => player.pause());
+    });
+    root.querySelectorAll('[data-tab]').forEach(btn => btn.setAttribute('aria-pressed', String(Number(btn.dataset.tab) === n)));
+    root.querySelectorAll('.listening-track').forEach(track => {
+      track.hidden = Number(track.dataset.track) !== n;
+      const audio = track.querySelector('audio');
+      if (track.hidden) audio.pause();
+      else if (host.dataset.ready) loadMedia(audio,life.signal);
+    });
+    state.tab = n;
+    if (host.dataset.ready) sections[n-1].querySelectorAll('[data-src]').forEach(asset=>loadMedia(asset,life.signal));
   }
-  if (timerStatus) {
-    const label = state.deadline ? 'Running' : seconds === 0 ? 'Time up' : state.remaining === duration ? 'Starts with audio' : 'Paused';
-    if (timerStatus.textContent !== label) timerStatus.textContent = label;
-    resetTimer.hidden = seconds > 0;
-    return;
-  }
-  timer.textContent = state.deadline ? 'Pause timer' : seconds === 0 ? 'Restart timer' : seconds === duration ? 'Start timer' : 'Resume timer';
-}
-const speakingMedia = new Set();
-function startSpeakingTimer(source) {
-  if (speakingMedia.has(source)) return;
-  speakingMedia.add(source);
-  if (secondsLeft() <= 0) return;
-  state.mediaTimer = true;
-  if (!state.deadline) state.deadline = Date.now() + state.remaining * 1000;
-  saveTimer();
-}
-function stopSpeakingTimer(source) {
-  if (speakingMedia.delete(source) && !speakingMedia.size && state.mediaTimer) {
-    pauseTimer();
-    saveTimer();
-  }
-}
-function pauseTimer() {
-  state.remaining = secondsLeft();
-  state.deadline = 0;
-  delete state.mediaTimer;
-}
-function saveTimer() {
-  state.editedAt = Date.now();
-  tick();
-  persist();
-}
-timer?.addEventListener('click', () => {
-  if (state.deadline) pauseTimer();
-  else {
-    state.deadline = Date.now() + (state.remaining || duration) * 1000;
-    if (speakingMedia.size) state.mediaTimer = true;
-  }
-  saveTimer();
-});
-if (skill === 'Speaking') {
-  resetTimer?.addEventListener('click', () => {
-    state.remaining = duration;
-    if (speakingMedia.size) {
-      state.deadline = Date.now() + duration * 1000;
-      state.mediaTimer = true;
-    }
-    saveTimer();
-  });
-  window.addEventListener('pagehide', () => {
+  root.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => {
     if (activeRecorder?.state === 'recording') activeRecorder.stop();
-    if (state.mediaTimer) {
+    showPart(Number(btn.dataset.tab));
+    changeAddress(url(book,test,skill,state.tab),true);
+    persist();
+  }));
+
+  function secondsLeft() {
+    return state.deadline ? Math.max(0, (state.deadline - Date.now()) / 1000) : state.remaining;
+  }
+  function tick() {
+    if (!clock) return;
+    const seconds = Math.ceil(secondsLeft());
+    clock.textContent = String(Math.floor(seconds / 60)).padStart(2,'0') + ':' + String(seconds % 60).padStart(2,'0');
+    if (!seconds && state.deadline) {
+      state.deadline = 0;
+      state.remaining = 0;
+      delete state.mediaTimer;
+      persist();
+    }
+    if (timerStatus) {
+      const label = state.deadline ? 'Running' : seconds === 0 ? 'Time up' : state.remaining === duration ? 'Starts with audio' : 'Paused';
+      if (timerStatus.textContent !== label) timerStatus.textContent = label;
+      resetTimer.hidden = seconds > 0;
+      return;
+    }
+    timer.textContent = state.deadline ? 'Pause timer' : seconds === 0 ? 'Restart timer' : seconds === duration ? 'Start timer' : 'Resume timer';
+  }
+  const speakingMedia = new Set();
+  function startSpeakingTimer(source) {
+    if (speakingMedia.has(source)) return;
+    speakingMedia.add(source);
+    if (secondsLeft() <= 0) return;
+    state.mediaTimer = true;
+    if (!state.deadline) state.deadline = Date.now() + state.remaining * 1000;
+    saveTimer();
+  }
+  function stopSpeakingTimer(source) {
+    if (closed) return;
+    if (speakingMedia.delete(source) && !speakingMedia.size && state.mediaTimer) {
       pauseTimer();
       saveTimer();
     }
-  });
-}
-if (clock) setInterval(tick, 500);
-
-document.getElementById('download').addEventListener('click', () => {
-  const lines = [testName + ' · ' + skill, ''];
-  for (const name of names) {
-    const answer = state.answers[name];
-    const title = name.replace(/^q/, 'Question ').replace(/^task/, 'Writing task ').replace(/^notes/, 'Speaking notes, part ');
-    lines.push(title, (Array.isArray(answer) ? answer.join(', ') : answer) || '(blank)', '');
   }
-  const url = URL.createObjectURL(new Blob([lines.join('\n')], {type:'text/plain;charset=utf-8'}));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = testName + ' - ' + skill + '.txt';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 30000);
-});
-
-for (const box of document.querySelectorAll('.recorder')) {
-  const btn = box.querySelector('button');
-  const note = box.querySelector('.rec-status');
-  const clips = box.querySelector('.clips');
-  let takeNumber = 0, generation = 0, currentRecorder;
-  const elapsed = document.createElement('span');
-  elapsed.className = 'rec-elapsed';
-  elapsed.setAttribute('role', 'timer');
-  elapsed.setAttribute('aria-label', 'Recording duration');
-  elapsed.hidden = true;
-  btn.after(elapsed);
-  function discardClip(clip) {
-    const player = clip.querySelector('audio');
-    player.pause();
-    stopSpeakingTimer(player);
-    player.removeAttribute('src');
-    player.load();
-    URL.revokeObjectURL(player.dataset.src);
-    clip.remove();
+  function pauseTimer() {
+    state.remaining = secondsLeft();
+    state.deadline = 0;
+    delete state.mediaTimer;
   }
-  box.addEventListener('restart-part', () => {
-    generation++;
-    if (currentRecorder?.state === 'recording') currentRecorder.stop();
-    clips.querySelectorAll('.recorded-clip').forEach(discardClip);
-    takeNumber = 0;
-    delete box.dataset.recording;
-    elapsed.hidden = true;
-    note.textContent = '';
-    btn.textContent = 'Record response';
-    btn.disabled = false;
-  });
-  btn.addEventListener('click', async () => {
-    if (activeRecorder?.state === 'recording') { activeRecorder.stop(); return; }
-    btn.disabled = true;
-    const takeGeneration = generation;
-    let stream, recorder;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({audio:true});
-      if (takeGeneration !== generation || box.closest('.section').hidden) return;
-      recorder = new MediaRecorder(stream);
-      const buffers = [];
-      let started, refresh;
-      function updateElapsed() {
-        const seconds = (performance.now() - started) / 1000;
-        elapsed.textContent = mediaTime(seconds);
-        return seconds;
-      }
-      recorder.ondataavailable = event => { if (event.data.size) buffers.push(event.data); };
-      recorder.onstop = () => {
-        clearInterval(refresh);
-        stopSpeakingTimer(recorder);
-        if (activeRecorder === recorder) activeRecorder = null;
-        stream.getTracks().forEach(track => track.stop());
-        if (takeGeneration !== generation) return;
-        delete box.dataset.recording;
-        const recordedSeconds = updateElapsed();
-        const mimeType = buffers[0]?.type || recorder.mimeType;
-        const url = URL.createObjectURL(new Blob(buffers, {type:mimeType}));
-        const player = document.createElement('audio');
-        player.addEventListener('playing', () => startSpeakingTimer(player));
-        for (const event of ['pause','ended','waiting','emptied','error']) {
-          player.addEventListener(event, () => stopSpeakingTimer(player));
-        }
-        player.dataset.src = url;
-        player.dataset.seconds = recordedSeconds;
-        player.setAttribute('aria-label','Speaking part '+box.dataset.part+' recording');
-
-        const clip = document.createElement('div');
-        clip.className = 'recorded-clip';
-        const title = document.createElement('strong');
-        title.textContent = 'Take ' + (++takeNumber);
-        const actions = document.createElement('div');
-        actions.className = 'clip-actions';
-        const download = document.createElement('button');
-        download.type = 'button';
-        download.textContent = 'Download';
-        download.setAttribute('aria-label', 'Download ' + title.textContent);
-        download.onclick = () => {
-          const link = document.createElement('a');
-          link.href = url;
-          const extension = mimeType.split(';')[0].split('/')[1] || 'webm';
-          link.download = testName + ' - Speaking Part ' + box.dataset.part + ' - ' + title.textContent + '.' + extension;
-          link.click();
-        };
-        const remove = document.createElement('button');
-        remove.type = 'button';
-        remove.textContent = 'Remove';
-        remove.setAttribute('aria-label', 'Remove ' + title.textContent);
-        remove.onclick = () => {
-          if (!confirm('Remove ' + title.textContent + ' from Speaking Part ' + box.dataset.part + '?')) return;
-          discardClip(clip);
-          if (!box.dataset.recording) {
-            const last = clips.querySelector('.recorded-clip:last-child audio');
-            elapsed.hidden = !last;
-            if (last) elapsed.textContent = mediaTime(Number(last.dataset.seconds));
-            btn.textContent = last ? 'Record again' : 'Record response';
-            note.textContent = 'Recording removed.';
-          }
-          btn.focus();
-        };
-        actions.append(download,remove);
-        clip.append(title,player,actions);
-        clips.append(clip);
-        loadMedia(player);
-        btn.textContent = 'Record again';
-        note.textContent = 'Download to keep this recording.';
-      };
-      recorder.start();
-      started = performance.now();
-      updateElapsed();
-      elapsed.hidden = false;
-      refresh = setInterval(updateElapsed, 200);
-      currentRecorder = activeRecorder = recorder;
-      startSpeakingTimer(recorder);
-      btn.textContent = 'Stop recording';
-      note.textContent = 'Recording…';
-      box.dataset.recording = 'true';
-      window.showMicrophoneSignal?.(box.querySelector('.mic-signal'), recorder);
-    } catch {
-      if (takeGeneration === generation) note.textContent = 'Microphone unavailable. Check browser permission or record on your phone.';
-    } finally {
-      if (stream && recorder?.state !== 'recording') stream.getTracks().forEach(track => track.stop());
-      if (takeGeneration === generation) btn.disabled = false;
+  function saveTimer() {
+    state.editedAt = Date.now();
+    tick();
+    persist();
+  }
+  timer?.addEventListener('click', () => {
+    if (state.deadline) pauseTimer();
+    else {
+      state.deadline = Date.now() + (state.remaining || duration) * 1000;
+      if (speakingMedia.size) state.mediaTimer = true;
     }
+    saveTimer();
   });
-}
+  if (skill === 'Speaking') {
+    resetTimer?.addEventListener('click', () => {
+      state.remaining = duration;
+      if (speakingMedia.size) {
+        state.deadline = Date.now() + duration * 1000;
+        state.mediaTimer = true;
+      }
+      saveTimer();
+    });
+    window.addEventListener('pagehide', () => {
+      if (activeRecorder?.state === 'recording') activeRecorder.stop();
+      if (state.mediaTimer) {
+        pauseTimer();
+        saveTimer();
+      }
+    },{signal:life.signal});
+  }
+  const clockInterval = clock ? setInterval(tick, 500) : null;
 
-showPart(state.tab);
-updateCounts();
-tick();
-persist();
+  root.getElementById('download').addEventListener('click', () => {
+    const lines = [testName + ' · ' + skill, ''];
+    for (const name of names) {
+      const answer = state.answers[name];
+      const title = name.replace(/^q/, 'Question ').replace(/^task/, 'Writing task ').replace(/^notes/, 'Speaking notes, part ');
+      lines.push(title, (Array.isArray(answer) ? answer.join(', ') : answer) || '(blank)', '');
+    }
+    const url = URL.createObjectURL(new Blob([lines.join('\n')], {type:'text/plain;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = testName + ' - ' + skill + '.txt';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  });
+
+  for (const box of root.querySelectorAll('.recorder')) {
+    const btn = box.querySelector('button');
+    const note = box.querySelector('.rec-status');
+    const clips = box.querySelector('.clips');
+    let takeNumber = 0, generation = 0, currentRecorder;
+    const elapsed = document.createElement('span');
+    elapsed.className = 'rec-elapsed';
+    elapsed.setAttribute('role', 'timer');
+    elapsed.setAttribute('aria-label', 'Recording duration');
+    elapsed.hidden = true;
+    btn.after(elapsed);
+    function discardClip(clip) {
+      const player = clip.querySelector('audio');
+      player.pause();
+      stopSpeakingTimer(player);
+      player.removeAttribute('src');
+      player.load();
+      URL.revokeObjectURL(player.dataset.src);
+      clip.remove();
+    }
+    box.addEventListener('restart-part', () => {
+      generation++;
+      if (currentRecorder?.state === 'recording') currentRecorder.stop();
+      clips.querySelectorAll('.recorded-clip').forEach(discardClip);
+      takeNumber = 0;
+      delete box.dataset.recording;
+      elapsed.hidden = true;
+      note.textContent = '';
+      btn.textContent = 'Record response';
+      btn.disabled = false;
+    });
+    btn.addEventListener('click', async () => {
+      if (activeRecorder?.state === 'recording') { activeRecorder.stop(); return; }
+      btn.disabled = true;
+      const takeGeneration = generation;
+      let stream, recorder;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({audio:true});
+        if (closed || takeGeneration !== generation || box.closest('.section').hidden) return;
+        recorder = new MediaRecorder(stream);
+        const buffers = [];
+        let started, refresh;
+        function updateElapsed() {
+          const seconds = (performance.now() - started) / 1000;
+          elapsed.textContent = mediaTime(seconds);
+          return seconds;
+        }
+        recorder.ondataavailable = event => { if (event.data.size) buffers.push(event.data); };
+        recorder.onstop = () => {
+          clearInterval(refresh);
+          stopSpeakingTimer(recorder);
+          if (activeRecorder === recorder) activeRecorder = null;
+          stream.getTracks().forEach(track => track.stop());
+          if (closed || takeGeneration !== generation) return;
+          delete box.dataset.recording;
+          const recordedSeconds = updateElapsed();
+          const mimeType = buffers[0]?.type || recorder.mimeType;
+          const url = URL.createObjectURL(new Blob(buffers, {type:mimeType}));
+          const player = document.createElement('audio');
+          player.addEventListener('playing', () => startSpeakingTimer(player));
+          for (const event of ['pause','ended','waiting','emptied','error']) {
+            player.addEventListener(event, () => stopSpeakingTimer(player));
+          }
+          player.dataset.src = url;
+          player.dataset.seconds = recordedSeconds;
+          player.setAttribute('aria-label','Speaking part '+box.dataset.part+' recording');
+
+          const clip = document.createElement('div');
+          clip.className = 'recorded-clip';
+          const title = document.createElement('strong');
+          title.textContent = 'Take ' + (++takeNumber);
+          const actions = document.createElement('div');
+          actions.className = 'clip-actions';
+          const download = document.createElement('button');
+          download.type = 'button';
+          download.textContent = 'Download';
+          download.setAttribute('aria-label', 'Download ' + title.textContent);
+          download.onclick = () => {
+            const link = document.createElement('a');
+            link.href = url;
+            const extension = mimeType.split(';')[0].split('/')[1] || 'webm';
+            link.download = testName + ' - Speaking Part ' + box.dataset.part + ' - ' + title.textContent + '.' + extension;
+            link.click();
+          };
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.textContent = 'Remove';
+          remove.setAttribute('aria-label', 'Remove ' + title.textContent);
+          remove.onclick = () => {
+            if (!confirm('Remove ' + title.textContent + ' from Speaking Part ' + box.dataset.part + '?')) return;
+            discardClip(clip);
+            if (!box.dataset.recording) {
+              const last = clips.querySelector('.recorded-clip:last-child audio');
+              elapsed.hidden = !last;
+              if (last) elapsed.textContent = mediaTime(Number(last.dataset.seconds));
+              btn.textContent = last ? 'Record again' : 'Record response';
+              note.textContent = 'Recording removed.';
+            }
+            btn.focus();
+          };
+          actions.append(download,remove);
+          clip.append(title,player,actions);
+          clips.append(clip);
+          loadMedia(player,life.signal);
+          btn.textContent = 'Record again';
+          note.textContent = 'Download to keep this recording.';
+        };
+        recorder.start();
+        started = performance.now();
+        updateElapsed();
+        elapsed.hidden = false;
+        refresh = setInterval(updateElapsed, 200);
+        currentRecorder = activeRecorder = recorder;
+        startSpeakingTimer(recorder);
+        btn.textContent = 'Stop recording';
+        note.textContent = 'Recording…';
+        box.dataset.recording = 'true';
+        window.showMicrophoneSignal?.(box.querySelector('.mic-signal'), recorder);
+      } catch {
+        if (takeGeneration === generation) note.textContent = 'Microphone unavailable. Check browser permission or record on your phone.';
+      } finally {
+        if (stream && recorder?.state !== 'recording') stream.getTracks().forEach(track => track.stop());
+        if (takeGeneration === generation) btn.disabled = false;
+      }
+    });
+  }
+
+  const panePicker = document.createElement('div');
+  panePicker.className = 'pane-picker';
+  panePicker.setAttribute('role','group');
+  panePicker.setAttribute('aria-label','Practice view');
+  const paneLabels = {
+    Reading: ['Passage','Questions'], Listening: ['Instructions','Questions'],
+    Writing: ['Prompt','Response'], Speaking: ['Prompt','Response']
+  };
+  for (const [index,label] of paneLabels[skill].entries()) {
+    const btn = document.createElement('button');
+    btn.textContent = label;
+    btn.setAttribute('aria-pressed',String(index===0));
+    btn.onclick = () => {
+      host.dataset.pane = index===0?'prompt':'response';
+      for (const item of panePicker.children) item.setAttribute('aria-pressed',String(item===btn));
+    };
+    panePicker.append(btn);
+  }
+  host.dataset.pane = 'prompt';
+  root.querySelector('.parts').after(panePicker);
+  const restart = document.createElement('button');
+  restart.id = 'restart-skill';
+  restart.type = 'button';
+  restart.textContent = 'Restart ' + skill;
+  root.querySelector('footer').append(restart);
+  restart.onclick = () => {
+    const contents = skill === 'Speaking' ? 'recordings in this session, notes' : 'answers';
+    if (!confirm('Restart ' + skill + ' for ' + testName + '? This clears your ' + contents +
+        ', saved results and feedback for all ' + sections.length + ' parts of this skill.')) return;
+    restart.disabled = true;
+    restartSkill(book,test,skill);
+  };
+  const partName = n => partType[0].toUpperCase() + partType.slice(1) + ' ' + n;
+  sections.forEach((section, i) => {
+    const n = i + 1;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'restart-part';
+    button.textContent = 'Restart ' + partName(n);
+
+    button.onclick = () => {
+      const contents = skill === 'Speaking' ? 'notes and recordings' : 'answers';
+      if (confirm('Restart ' + skill + ' ' + partName(n) + ' for ' + testName +
+          '? This clears the ' + contents + ', result and feedback for this ' + partType + '.')) {
+        restartPart(n);
+      }
+    };
+    section.querySelector('.response').prepend(button);
+  });
+  savePart.onclick=()=>{
+    const panel=sections[state.tab-1];
+    const answerFields=[...panel.querySelectorAll('input[name],select[name],textarea[name]')];
+    const hasAnswer=answerFields.some(el=>['radio','checkbox'].includes(el.type)?el.checked:el.value.trim());
+    if(!hasAnswer && skill!=='Speaking'){responseNotice.textContent='Enter an answer first.';return;}
+    if(skill==='Speaking' && activeRecorder?.state==='recording'){responseNotice.textContent='Stop your recording before saving this part.';return;}
+    if(skill==='Reading'||skill==='Listening'){
+      const blanks=answerFields.some(el=>{
+        if(el.type==='radio')return !answerFields.some(x=>x.name===el.name && x.checked);
+        if(el.type==='checkbox')return answerFields.filter(x=>x.name===el.name && x.checked).length<2;
+        return !el.value.trim();
+      });
+      if(blanks && !confirm('Mark this '+partType+' with unanswered questions? You can revise it and mark it again.'))return;
+    }
+    responseNotice.textContent = markPart(book,test,skill,state.tab,state);
+  };
+  function restartPart(n) {
+    const saved=read(draftKey);
+    if ((saved?.attemptStartedAt || 0)!==(state.attemptStartedAt || 0)) {
+      responseNotice.textContent='This attempt changed in another tab. Reload before restarting.';
+      return;
+    }
+    const answers={...(saved?.answers || state.answers)};
+    for(const key of Object.keys(snapshot(book,test,skill,n,answers))) delete answers[key];
+    state.answers=answers;
+    state.attemptStartedAt=state.editedAt=Math.max(Date.now(),(state.attemptStartedAt || 0)+1);
+    clearRecord(id(book,test,skill,'part',n));
+    sections[n-1].querySelector('.recorder')?.dispatchEvent(new Event('restart-part'));
+    const audio=root.querySelector('.listening-track[data-track="'+n+'"] audio');
+    if(audio){audio.pause();audio.currentTime=0;}
+    restoreFields();updateCounts();persist();
+    responseNotice.textContent=partName(n)+' restarted.';
+  }
+  const draft=read(draftKey);
+  if(draft?.answers && ((draft.attemptStartedAt || 0)>(state.attemptStartedAt || 0) ||
+      (draft.attemptStartedAt || 0)===(state.attemptStartedAt || 0) && (draft.editedAt || 0)>=(state.editedAt || 0))) {
+    state={remaining:duration,deadline:0,tab:1,...draft};
+    restoreFields();
+  }
+  if(!clock)state.deadline=0;
+  if(skill==='Speaking' && state.deadline)pauseTimer();
+  host.dataset.ready='true';
+  showPart(initialPart || state.tab);
+  updateCounts();tick();persist();
+
+  return () => {
+    if(state.mediaTimer){pauseTimer();persist();}
+    closed=true;
+    life.abort();
+    clearInterval(clockInterval);
+    if(activeRecorder?.state==='recording')activeRecorder.stop();
+    root.querySelectorAll('audio').forEach(audio=>audio.pause());
+    root.querySelectorAll('.recorded-clip audio').forEach(audio=>URL.revokeObjectURL(audio.dataset.src));
+    root.replaceChildren();
+    delete host.dataset.ready;
+  };
+}

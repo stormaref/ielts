@@ -1,0 +1,107 @@
+'use strict';
+
+const recordedListening = {book:18, test:1, date:'2026-12-03', raw:38};
+const recordedRaw = recordedListening.raw;
+
+// Approximate Academic practice bands from IDP's published raw-score table.
+// The table starts at 3/40. Below it, show the raw result alone.
+function estimatedBand(raw) {
+  const minimums = [3,5,7,10,13,16,20,23,27,30,33,35,37,39];
+  const steps = minimums.filter(n=>raw>=n).length;
+  return steps ? 2 + steps/2 : null;
+}
+function overallBand(bands) {
+  if (!skills.every(s=>Number.isFinite(bands[s]))) return null;
+  return Math.round(skills.reduce((sum,s)=>sum+bands[s],0)/2)/2;
+}
+function savedScore(b,t,s) {
+  const assessment = read(id(b,t,s,'band'));
+  let band = assessment?.value ?? null, raw = null;
+  const dates = band != null ? [assessment.updated] : [];
+  if (objective(s)) {
+    const parts = Array.from({length:partCounts[s]},(_,i)=>report(b,t,s,i+1));
+    if (parts.every(p=>p && p.status!=='Skipped' && Number.isInteger(p.correct)) &&
+        parts.reduce((sum,p)=>sum+p.total,0)===40) {
+      raw = parts.reduce((sum,p)=>sum+p.correct,0);
+      if (band == null) band = estimatedBand(raw);
+      for (const p of parts) dates.push(p.updated);
+    }
+  }
+  const date = dates.filter(d=>typeof d==='string' && /^\d{4}-\d{2}-\d{2}/.test(d)).sort().at(-1);
+  return {band,raw,date:date?.slice(0,10) || ''};
+}
+function scoreHistory() {
+  const rows = [];
+  for (const b of libraryBooks) for (let t=1;t<=4;t++) {
+    const scores = {}, raw = {}, dates = [];
+    for (const s of skills) {
+      const result = savedScore(b,t,s);
+      scores[s] = result.band;
+      if (result.raw != null) raw[s] = result.raw;
+      if (result.date) dates.push(result.date);
+    }
+    const recorded = b===recordedListening.book && t===recordedListening.test;
+    let retake = false;
+    if (recorded) {
+      // Preserve the published attempt if the browser contains a distinct retake.
+      if ((raw.Listening != null && raw.Listening!==recordedRaw) ||
+          (scores.Listening != null && scores.Listening!==estimatedBand(recordedRaw))) {
+        retake = true;
+        rows.push({label:'Cambridge 18 · Test 1',b,t,date:recordedListening.date,
+          scores:{Listening:estimatedBand(recordedRaw)},raw:{Listening:recordedRaw}});
+      } else {
+        raw.Listening = recordedRaw;
+        scores.Listening ??= estimatedBand(recordedRaw);
+        dates.push(recordedListening.date);
+      }
+    }
+    if (!Object.keys(raw).length && !skills.some(s=>scores[s]!=null)) continue;
+    rows.push({label:'Cambridge '+b+' · Test '+t+(retake?' · Retake':''),b,t,date:dates.sort().at(-1) || '',scores,raw});
+  }
+  rows.sort((a,b)=>a.date.localeCompare(b.date));
+  if (localTracker && window.ieltsMockBands) rows.unshift({label:'Initial mock',scores:window.ieltsMockBands,raw:{}});
+  return rows;
+}
+function scoreChart() {
+  const section = node('section',undefined,'score-chart');
+  section.append(node('h2','Band progress'));
+  const table = node('table');
+  table.setAttribute('aria-label','IELTS practice bands by test, on a scale from 0 to 9');
+  const header = table.createTHead().insertRow();
+  for (const title of ['Test',...skills,'Overall']) {
+    const th = node('th',title); th.scope='col'; header.append(th);
+  }
+  const body = table.createTBody();
+  for (const entry of scoreHistory()) {
+    const row = body.insertRow(), label = node('th');
+    label.scope='row';
+    label.append(entry.b ? link(entry.label,url(entry.b,entry.t)) : entry.label);
+    if (entry.date) {
+      const time = node('time',new Date(entry.date+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}));
+      time.dateTime=entry.date; label.append(time);
+    }
+    row.append(label);
+    for (const s of [...skills,'Overall']) {
+      const value = s==='Overall' ? overallBand(entry.scores) : entry.scores[s];
+      const td = row.insertCell(); td.dataset.skill=s;
+      const number = node('strong',value==null?'—':value.toFixed(1));
+      if (value==null) number.setAttribute('aria-label','Awaiting score');
+      td.append(number);
+      if (entry.raw[s]!=null) td.append(node('small',entry.raw[s]+'/40'));
+      if (value!=null) {
+        const bar=node('span',undefined,'band-track'), fill=node('span');
+        bar.setAttribute('aria-hidden','true');
+        fill.style.width=(100*value/9)+'%'; bar.append(fill); td.append(bar);
+      }
+    }
+  }
+  section.append(table,node('p','Listening and Reading bands are estimated from complete tests. Overall uses all four bands from the same test.','quiet'));
+  return section;
+}
+function recordedScoreCard() {
+  const box=node('section',undefined,'recorded-score');
+  box.append(node('h2','Recorded Listening result'),node('strong',recordedRaw+'/40 · estimated band '+estimatedBand(recordedRaw)),
+    node('p','3 Dec 2026'),
+    node('small','Practice marking accepts “helicopter” for question 33. The printed key gives “helicopters”.'));
+  return box;
+}

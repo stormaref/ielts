@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>IELTS practice</title></head>
+<body><p>Open the <a href="/ielts/index.html">IELTS practice dashboard</a>.</p>
+<script>
+const path=decodeURI(location.pathname);
+const old=path.match(/^(.*)\/Cambridge Practice Tests\/Cambridge IELTS (18|19|20|21) Academic\/Test ([1-4])(?:\/(Source text))?(?:\/(Listening|Reading|Writing|Speaking|index)\.html)?\/?$/);
+if (old) {
+  const target=new URL(old[1]+'/index.html',location.origin);
+  target.search=new URLSearchParams(location.search);
+  target.searchParams.set('book',old[2]);target.searchParams.set('test',old[3]);
+  if(old[4])target.searchParams.set('view','materials');
+  if(old[5] && old[5]!=='index')target.searchParams.set('skill',old[5]);
+  location.replace(target);
+}
+</script></body></html>

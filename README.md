@@ -5,3 +5,5 @@
 Cambridge IELTS Academic books 18–21 include 16 computer practice tests across all four skills. Each test also links to its extracted text, answer keys, transcripts and figures. Mark a Reading passage or Listening part to see a score, or save a Writing or Speaking response for review. Use **Download test results** to take your answers and scores with you. Speaking recordings have their own download button.
 
 The Pages tracker is read-only. Online attempts stay in the browser. To manage scores for Cambridge 18–21, open the local project’s `index.html` and select **Import results**. The local study library lives in `Cambridge Practice Tests/`, with a `Source text/` folder in each test directory.
+
+The dashboard, results, materials and test sections share one entry point. Query-string routes work on GitHub Pages, and the local app also supports fragment navigation. The app loads question content from `practice/tests/` when a test opens. It runs from `index.html` without a build step.
