@@ -119,7 +119,6 @@ const writingSubmissions = [
         ],
         "strength": "You naturally test a position against a counterargument. Your concession about daily life gives your disagreement credibility. Develop the strongest curiosity example for one more sentence before moving to another scientist."
       }
-    ],
-    "moderation": "Independent second assessment: Task 1 achievement 5, with agreement on the other seven criterion marks. That gives a combined estimate of 5.5. The final review awards 6 for Task 1 achievement because the change in Indonesia’s ranking and the forecast leaders form an attempted overview. The key uncertainty is how clearly those comparisons summarise the whole chart."
+    ]
   }
 ];

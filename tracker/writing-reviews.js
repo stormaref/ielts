@@ -29,9 +29,6 @@ function renderReviewLibrary() {
     const buttons=node('div',undefined,'study-actions');
     for(const task of item.tasks) buttons.append(link('Review Task '+task.number+' · '+task.title,reviewUrl(item,task.number),'button'));
     box.append(buttons);
-    if(item.moderation){
-      const detail=node('details');detail.append(node('summary','Second assessment'),node('p',item.moderation));box.append(detail);
-    }
     content.append(box);
   }
 }

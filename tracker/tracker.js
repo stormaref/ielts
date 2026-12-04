@@ -4,7 +4,7 @@ const localTracker = location.protocol === 'file:' || ['localhost','127.0.0.1','
 if (localTracker) {
   const personal = document.createElement('script');
   personal.src = 'personal.js';
-  personal.onload=()=>{if (!practice && !inTest) render();};
+  personal.onload=()=>{if (!practice && !materials) render();};
   document.head.append(personal);
 }
 let params,book,test,skill,inTest,practice,materials,testId,testFolder;
@@ -237,6 +237,14 @@ function renderTest() {
   const hasListening=book===recordedListening.book && test===recordedListening.test;
   if (hasListening) content.append(recordedScoreCard());
   if (hasListening) content.append(node('h2','Current attempt','attempt-heading'));
+  const speaking=speakingEstimateFor(book,test);
+  if (speaking) {
+    const result=node('section',undefined,'recorded-score');
+    result.append(node('h2','Recorded Speaking result'),node('strong','Provisional band '+speaking.band.toFixed(1)),
+      node('p',new Date(speaking.date+'T12:00:00Z').toLocaleDateString('en-GB',
+        {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})+' · Take 1'),node('small','Estimated from the transcripts. Pronunciation is unassessed.'));
+    content.insertBefore(result,content.querySelector('.attempt-heading'));
+  }
   const grid=node('div',undefined,'test-grid');
   for(const s of skills) {
     const box=node('article',undefined,'skill-card'), head=node('div',undefined,'cardhead');
@@ -283,6 +291,8 @@ function libraryTest(b,t) {
     bands.Writing=writingEstimate(latest);
     marks.push('Writing '+bands.Writing.toFixed(1)+' estimated');
   }
+  const speaking=speakingEstimateFor(b,t);
+  if (speaking && bands.Speaking==null) marks.push('Speaking '+speaking.band.toFixed(1)+' provisional');
   const overall=overallBand(bands);
   if(overall!=null)marks.unshift('Overall '+overall);
   score.textContent=marks.join(' · ') || '—';
