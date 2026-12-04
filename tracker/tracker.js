@@ -244,7 +244,11 @@ function renderTest() {
     intro.lastChild.target='_blank';
   }
   content.append(intro);
-  if (book===recordedListening.book && test===recordedListening.test) content.append(recordedScoreCard(),node('h2','Current attempt','attempt-heading'));
+  const writingReviews=reviewsForTest(book,test);
+  const hasListening=book===recordedListening.book && test===recordedListening.test;
+  if (hasListening) content.append(recordedScoreCard());
+  appendWritingResults(content,writingReviews);
+  if (hasListening || writingReviews.length) content.append(node('h2','Current attempt','attempt-heading'));
   const grid=node('div',undefined,'test-grid');
   for(const s of skills) {
     const box=node('article',undefined,'skill-card'), head=node('div',undefined,'cardhead');
@@ -281,6 +285,11 @@ function libraryTest(b,t) {
   if(b===recordedListening.book && t===recordedListening.test && !rawTotal(b,t,'Listening') && bands.Listening==null) {
     marks.unshift('Listening '+recordedRaw+'/40 recorded');
     bands.Listening=estimatedBand(recordedRaw);
+  }
+  const latest=reviewsForTest(b,t).filter(i=>writingEstimate(i)!=null).at(-1);
+  if (latest && bands.Writing==null) {
+    bands.Writing=writingEstimate(latest);
+    marks.push('Writing '+bands.Writing.toFixed(1)+' estimated');
   }
   const overall=overallBand(bands);
   if(overall!=null)marks.unshift('Overall '+overall);
@@ -342,6 +351,7 @@ function render() {
   if(practice)return;
   content.replaceChildren();
   if(materials)renderMaterials();
+  else if(inTest && params.get('view')==='writing-review')renderWritingReview();
   else if(inTest)renderTest();
   else renderLibrary();
 }

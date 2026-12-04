@@ -164,3 +164,23 @@ body.inpractice { display:flex; height:100dvh; flex-direction:column }
   .score-chart td::before { content:attr(data-skill); display:block; font-size:.75rem; color:var(--muted) }
 }
 .attempt-heading { margin:1.5rem 0 .75rem; font-size:1.45rem }
+
+.review-task-link,.review-tabs a { display:inline-block; margin:.45rem 1rem .45rem 0 }
+.review-tabs { margin-top:1rem }
+.review-tabs a { border-bottom:2px solid transparent; padding:.4rem 0; text-decoration:none }
+.review-tabs a[aria-current=page] { border-color:currentColor; font-weight:700 }
+.review-meta { color:var(--muted); margin:.3rem 0 1rem }
+.writing-review-columns { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:1rem }
+.submitted-writing,.writing-feedback,.review-detail { background:white; border:1px solid var(--line); border-radius:12px; padding:clamp(1rem,2.2vw,2.1rem) }
+.writing-review-columns > * { min-width:0; max-height:74vh; overflow:auto }
+.submitted-text { white-space:pre-wrap; font:1.1rem/1.8 Georgia,serif; overflow-wrap:anywhere }
+button.writing-excerpt { display:inline; font:inherit; padding:0; margin:0; background:#fff1c6; color:inherit; border:0; border-radius:2px; text-align:inherit; white-space:inherit }
+button.writing-excerpt:focus,.excerpt-comment:focus { outline:3px solid #25676a; outline-offset:2px }
+.excerpt-comment { margin:1rem 0; border-top:1px solid var(--line); padding:.7rem .2rem; scroll-margin:1rem }
+.excerpt-comment p,.review-detail p { line-height:1.55; margin:.4rem 0 .6rem }
+.excerpt-comment .quoted-excerpt { text-align:left; color:#523c1b; background:#fff6dc; border:0; padding:.4rem .6rem; font:inherit }
+.review-detail { margin-top:1rem }
+@media(max-width:760px) {
+  .writing-review-columns { grid-template-columns:1fr }
+  .writing-review-columns > * { max-height:none; overflow:visible }
+}

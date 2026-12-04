@@ -7,3 +7,5 @@ Cambridge IELTS Academic books 18–21 include 16 computer practice tests across
 The Pages tracker is read-only. Online attempts stay in the browser. To manage scores for Cambridge 18–21, open the local project’s `index.html` and select **Import results**. The local study library lives in `Cambridge Practice Tests/`, with a `Source text/` folder in each test directory.
 
 The dashboard, results, materials and test sections share one entry point. Query-string routes work on GitHub Pages, and the local app also supports fragment navigation. The app loads question content from `practice/tests/` when a test opens. It runs from `index.html` without a build step.
+
+Reviewed Writing submissions are archived in `tracker/writing-submissions.js`. Add a dated entry with a unique ID for each reviewed draft, its original text, four criterion marks, their rationales and comments anchored to exact excerpts. Use the same pattern name when a habit recurs across responses. Review links and scores are derived from these records. Publishing an entry makes its contents public.
