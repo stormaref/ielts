@@ -19,17 +19,6 @@ const practicePacks=Object.create(null);
 const loadingPacks=new Map();
 const objective = s => s==='Reading' || s==='Listening';
 const states = ['Not started','In progress','Completed','Needs review','Reviewed','Skipped'];
-function node(tag,text,cls) {
-  const el = document.createElement(tag);
-  if (text !== undefined) el.textContent = text;
-  if (cls) el.className = cls;
-  return el;
-}
-function link(text,url,cls) {
-  const a=node('a',text,cls);
-  a.href=url;
-  return a;
-}
 function url(b,t,s,part) {
   const p=new URLSearchParams({book:b,test:t});
   if(s) p.set('skill',s);
@@ -256,8 +245,11 @@ function renderTest() {
     const label=band!=null?'Band '+band:estimate!=null?'Est. band '+estimate:'Band —';
     head.append(node('h2',s),node('span',label,'band'));
     box.append(head,node('p',skillSummary(book,test,s),'summaryline'));
-    if(s==='Writing' && writingReviews.length) box.append(link('Open writing review',reviewUrl(writingReviews.at(-1)),'button'));
-    for(let n=1;n<=partCounts[s];n++)box.append(resultLine(book,test,s,n,true));
+    for(let n=1;n<=partCounts[s];n++) {
+      const row=resultLine(book,test,s,n,true);
+      if(s==='Writing') appendTaskReviewButton(row,writingReviews,n);
+      box.append(row);
+    }
     if(localTracker) {
       const assessment=node('details',undefined,'assessment');
       assessment.append(node('summary',band==null?'Add assessed band':'Edit assessed band'),bandEditor(s));
@@ -368,7 +360,12 @@ function render() {
   if(!inTest && params.get('view')==='dictionary')renderDictionary();
   else if(!inTest && params.get('view')==='reviews')renderReviewLibrary();
   else if(materials)renderMaterials();
-  else if(inTest && params.get('view')==='writing-review')renderWritingReview();
+  else if(inTest && params.get('view')==='writing-review') {
+    const items=reviewsForTest(book,test);
+    const item=items.find(r=>r.id===params.get('submission')) || items.at(-1);
+    if(item) location.replace(reviewUrl(item,Number(params.get('part')) || item.tasks[0].number));
+    else renderReviewLibrary();
+  }
   else if(inTest)renderTest();
   else renderLibrary();
 }

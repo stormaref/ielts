@@ -195,3 +195,5 @@ td .gap input { min-width:0 }
 .annotation-popup p { margin:.4rem .6rem; font-size:.9rem; }
 .annotation-popup label { display:grid; gap:.3rem; padding:.3rem; font-weight:600; }
 .annotation-popup textarea { min-height:4.5rem; width:100%; }
+
+.task-review-button { display:inline-block; margin:.7rem 0; padding:.45rem .75rem; border:1px solid var(--line); border-radius:6px; color:var(--teal); text-decoration:none; font-weight:600; }

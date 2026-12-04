@@ -12,7 +12,11 @@ function writingEstimate(item) {
   return one && two ? practiceBand((taskMean(one)+2*taskMean(two))/3) : null;
 }
 function reviewUrl(item,part=item.tasks[0].number) {
-  return url(item.book,item.test)+'&view=writing-review&submission='+encodeURIComponent(item.id)+'&part='+part;
+  return 'reviews/task-'+part+'.html?submission='+encodeURIComponent(item.id);
+}
+function appendTaskReviewButton(container,items,number) {
+  const item=items.filter(r=>r.tasks.some(t=>t.number===number)).at(-1);
+  if(item)container.append(link('Review Task '+number,reviewUrl(item,number),'button task-review-button'));
 }
 function renderReviewLibrary() {
   document.getElementById('title').textContent='Writing reviews';
@@ -24,26 +28,26 @@ function renderReviewLibrary() {
       node('p',item.date+(estimate==null?'':' · Estimated Writing band '+estimate.toFixed(1))));
     const buttons=node('div',undefined,'study-actions');
     for(const task of item.tasks) buttons.append(link('Review Task '+task.number+' · '+task.title,reviewUrl(item,task.number),'button'));
-    box.append(buttons);content.append(box);
+    box.append(buttons);
+    if(item.moderation){
+      const detail=node('details');detail.append(node('summary','Second assessment'),node('p',item.moderation));box.append(detail);
+    }
+    content.append(box);
   }
 }
-function renderWritingReview() {
-  const items=reviewsForTest(book,test);
-  const item=items.find(i=>i.id===params.get('submission')) || items.at(-1);
+function renderWritingReview(number) {
+  const content=document.getElementById('content');
+  const id=new URLSearchParams(location.search).get('submission');
+  const items=writingSubmissions.filter(item=>item.tasks.some(task=>task.number===number));
+  const item=id ? items.find(r=>r.id===id) : items.slice().sort((a,b)=>a.date.localeCompare(b.date)).at(-1);
   content.append(link('← Writing reviews','index.html?view=reviews','button'));
-  if (!item) {content.append(node('p','No reviewed writing for this test yet.'));return;}
-  const task=item.tasks.find(t=>t.number===Number(params.get('part'))) || item.tasks[0];
-  document.getElementById('title').textContent='Writing review · Cambridge '+book+' · Test '+test;
-  const nav=node('nav',undefined,'review-tabs');
-  nav.setAttribute('aria-label','Reviewed tasks');
-  for (const t of item.tasks) {
-    const a=link('Task '+t.number+' · '+t.title,reviewUrl(item,t.number));
-    if (t===task) a.setAttribute('aria-current','page');
-    nav.append(a);
-  }
-  const estimate=writingEstimate(item);
-  content.append(nav,node('p',item.date+' · Task '+task.number+' estimate '+practiceBand(taskMean(task)).toFixed(1)+
-    (estimate==null?'':' · Combined Writing estimate '+estimate.toFixed(1)),'review-meta'));
+  if(!item){content.append(node('p','This task review is unavailable.'));return;}
+  const task=item.tasks.find(t=>t.number===number);
+  const title='Task '+number+' review · '+task.title;
+  document.title=title+' · Cambridge '+item.book+' Test '+item.test;
+  document.getElementById('title').textContent=title;
+  content.append(node('p','Cambridge '+item.book+' · Test '+item.test+' · '+item.date+
+    ' · Estimated task band '+practiceBand(taskMean(task)).toFixed(1),'review-meta'));
   const columns=node('div',undefined,'writing-review-columns');
   const essay=node('section',undefined,'submitted-writing'), notes=node('aside',undefined,'writing-feedback');
   essay.append(node('h2','Your submission'));
@@ -82,8 +86,7 @@ function renderWritingReview() {
   const labels=[task.number===1?'Task achievement':'Task response','Coherence and cohesion','Lexical resource','Grammatical range and accuracy'];
   task.rationales.forEach((reason,i)=>criteria.append(node('h3',labels[i]+' · '+task.scores[i]),node('p',reason)));
   criteria.append(node('p',task.strength));
-  if (item.moderation) criteria.append(node('h3','Second assessment'),node('p',item.moderation));
-  criteria.append(node('p','Practice estimates use the four criterion marks equally. The combined estimate weights Task 2 twice and rounds at the end.','quiet'));
+  criteria.append(node('p','This task estimate gives equal weight to the four criterion marks.','quiet'));
   content.append(criteria);
-  content.append(link('Open practice dictionary',dictionaryPageUrl('Academic Task '+task.number),'button'));
+  content.append(link('Open practice dictionary','index.html?view=dictionary&use='+encodeURIComponent('Academic Task '+task.number),'button'));
 }
