@@ -199,3 +199,24 @@ button.writing-excerpt:focus,.excerpt-comment:focus { outline:3px solid #25676a;
 .recall-card label { display:grid; gap:.3rem; margin:.7rem 0; }
 .recall-card input { border:1px solid #869c90; border-radius:5px; padding:.5rem; width:100%; }
 .recall-card form,.recall-answer { margin-bottom:1rem }
+
+.band-trend { margin:1rem 0 1.5rem }
+.band-trend figcaption { font-weight:650 }
+.trend-legend { display:flex; flex-wrap:wrap; gap:.65rem 1rem; margin:.75rem 0 .4rem }
+.trend-legend label { display:inline-flex; align-items:center; gap:.4rem; font-size:.87rem; cursor:pointer }
+.trend-legend input { margin:0; accent-color:var(--series) }
+.trend-legend label:has(:disabled) { color:var(--muted); cursor:default }
+.band-trend [data-series=Listening] { --series:#387360 }
+.band-trend [data-series=Reading] { --series:#326c91 }
+.band-trend [data-series=Writing] { --series:#9a592c }
+.band-trend [data-series=Speaking] { --series:#765389 }
+.band-trend [data-series=Overall] { --series:#283d45 }
+.trend-plot { display:grid; grid-template-columns:28px minmax(0,1fr); align-items:start }
+.trend-scroll { overflow-x:auto }
+.trend-plot svg { display:block }
+.trend-plot text { fill:var(--muted); font:12px system-ui,sans-serif }
+.trend-grid { stroke:var(--line) }
+.trend-line,.trend-dot { stroke:var(--series); stroke-width:2; stroke-linecap:round }
+.trend-dot { fill:var(--series) }
+.trend-dot.provisional { fill:white }
+[data-series=Overall] .trend-line { stroke-dasharray:6 4 }

@@ -3,9 +3,9 @@
 const recordedListening = {book:18, test:1, date:'2026-12-03', raw:38};
 const recordedRaw = recordedListening.raw;
 
+const recordedSpeaking = {book:18,test:1,band:6,date:'2026-12-04'};
 function speakingEstimateFor(book,test) {
-  const entry=window.ieltsSpeakingEstimate;
-  return entry?.book===book && entry.test===test ? entry : null;
+  return recordedSpeaking.book===book && recordedSpeaking.test===test ? recordedSpeaking : null;
 }
 
 // Approximate Academic practice bands from IDP's published raw-score table.
@@ -93,7 +93,9 @@ function scoreChart() {
     const th = node('th',title); th.scope='col'; header.append(th);
   }
   const body = table.createTBody();
-  for (const entry of scoreHistory()) {
+  const entries=scoreHistory();
+  section.append(lineChart(entries));
+  for (const entry of entries) {
     const row = body.insertRow(), label = node('th');
     label.scope='row';
     label.append(entry.b ? link(entry.label,url(entry.b,entry.t)) : entry.label);
@@ -104,7 +106,7 @@ function scoreChart() {
     row.append(label);
     for (const s of [...skills,'Overall']) {
       const provisional = s==='Speaking' && entry.scores.Speaking==null && entry.speaking;
-      const value = provisional ? provisional.band : s==='Overall' ? overallBand(entry.scores) : entry.scores[s];
+      const value = chartBand(entry,s);
       const td = row.insertCell(); td.dataset.skill=s;
       const number = node('strong',value==null?'—':value.toFixed(1));
       if (value==null) number.setAttribute('aria-label','Awaiting score');
