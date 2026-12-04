@@ -2,7 +2,7 @@
 
 function chartBand(entry,skill) {
   if (skill==='Overall') return overallBand(entry.scores);
-  return entry.scores[skill] ?? (skill==='Speaking' ? entry.speaking?.band : null);
+  return entry.scores[skill] ?? null;
 }
 
 function lineChart(entries) {
@@ -47,9 +47,8 @@ function lineChart(entries) {
       points.push({entry,i,value});
     });
     for (const {entry,i,value} of points) {
-      const provisional=skill==='Speaking' && entry.scores.Speaking==null;
-      const dot=svgElement('circle',{cx:x(i),cy:y(value),r:3.8,class:provisional?'trend-dot provisional':'trend-dot'});
-      dot.append(svgElement('title',{},entry.label+' · '+skill+' '+value.toFixed(1)+(provisional?' · provisional, pronunciation unassessed':'')));
+      const dot=svgElement('circle',{cx:x(i),cy:y(value),r:3.8,class:'trend-dot'});
+      dot.append(svgElement('title',{},entry.label+' · '+skill+' '+value.toFixed(1)));
       group.append(dot);
     }
     svg.append(group);

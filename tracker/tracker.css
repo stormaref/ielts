@@ -218,5 +218,8 @@ button.writing-excerpt:focus,.excerpt-comment:focus { outline:3px solid #25676a;
 .trend-grid { stroke:var(--line) }
 .trend-line,.trend-dot { stroke:var(--series); stroke-width:2; stroke-linecap:round }
 .trend-dot { fill:var(--series) }
-.trend-dot.provisional { fill:white }
+#route-loading { display:flex; align-items:center; justify-content:center; gap:.9rem; min-height:clamp(10rem,42vh,26rem); color:var(--green); font-weight:600 }
+#route-loading::before { content:""; width:1.7rem; height:1.7rem; flex:none; border:3px solid var(--line); border-top-color:var(--green); border-radius:50%; animation:route-spin .8s linear infinite }
+@keyframes route-spin { to { transform:rotate(1turn) } }
+@media (prefers-reduced-motion:reduce) { #route-loading::before { animation:none } }
 [data-series=Overall] .trend-line { stroke-dasharray:6 4 }

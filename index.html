@@ -4,20 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>IELTS practice tracker</title>
-  <link rel="stylesheet" href="tracker/tracker.css?v=trend1">
+  <link rel="stylesheet" href="tracker/tracker.css?v=scoring2">
   <script defer src="tracker/dom.js?v=taskpages1"></script>
   <script defer src="tracker/test-keys.js?v=library1"></script>
   <script defer src="tracker/catalogue.js?v=spa1"></script>
   <script defer src="tracker/writing-submissions.js?v=spacing1"></script>
   <script defer src="tracker/vocabulary.js?v=study2"></script>
   <script defer src="tracker/writing-reviews.js?v=spacing1"></script>
-  <script defer src="tracker/trend.js?v=1"></script>
-  <script defer src="tracker/progress.js?v=trend1"></script>
+  <script defer src="tracker/trend.js?v=scoring2"></script>
+  <script defer src="tracker/progress.js?v=scoring2"></script>
   <script defer src="practice/media.js?v=spa1"></script>
   <script defer src="practice/mic-signal.js?v=spa1"></script>
   <script defer src="practice/annotations.js?v=reading-tools4"></script>
   <script defer src="practice/practice.js?v=spacing1"></script>
-  <script defer src="tracker/tracker.js?v=spacing1"></script>
+  <script defer src="tracker/tracker.js?v=scoring2"></script>
 </head>
 <body>
   <header class="masthead">
@@ -29,7 +29,7 @@
       <a id="back" hidden>Test results ↗</a>
     </div>
   </header>
-  <main id="dashboard">
+  <main id="dashboard" hidden>
     <div class="heading">
       <h1 id="title">Practice dashboard</h1>
       <div class="actions"><button id="backup">Export results</button><button id="restore">Import results</button><input type="file" id="file" accept=".json,application/json" hidden></div>
@@ -37,6 +37,7 @@
     <p id="notice" aria-live="polite"></p>
     <div id="content"></div>
   </main>
+  <div id="route-loading" role="status"><span>Loading IELTS practice…</span></div>
   <div id="practice" hidden></div>
 </body>
 </html>

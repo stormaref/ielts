@@ -3,9 +3,17 @@
 const recordedListening = {book:18, test:1, date:'2026-12-03', raw:38};
 const recordedRaw = recordedListening.raw;
 
-const recordedSpeaking = {book:18,test:1,band:6,date:'2026-12-04'};
+// Personal practice scoring: use 80% of the nine available pronunciation points.
+function speakingPracticeBand(otherCriteriaMean) {
+  const pronunciation=9*0.8;
+  return practiceBand((3*otherCriteriaMean+pronunciation)/4);
+}
+const speakingReviews = [
+  {book:18,test:1,otherCriteriaMean:6,date:'2026-12-04',writingId:'18-1-2026-12-04'}
+];
 function speakingEstimateFor(book,test) {
-  return recordedSpeaking.book===book && recordedSpeaking.test===test ? recordedSpeaking : null;
+  const entry=speakingReviews.find(r=>r.book===book && r.test===test);
+  return entry ? {...entry,band:speakingPracticeBand(entry.otherCriteriaMean)} : null;
 }
 
 // Approximate Academic practice bands from IDP's published raw-score table.
@@ -56,8 +64,8 @@ function scoreHistory() {
       if (hasRecordedListening && submission.id===originalWritingId) {
         bands.Listening=estimatedBand(recordedRaw); rawMarks.Listening=recordedRaw;
       }
-      rows.push({label,b,t,date:submission.date,scores:bands,raw:rawMarks,
-        speaking:submission.id===originalWritingId ? speaking : null});
+      if (speaking?.writingId===submission.id) bands.Speaking=speaking.band;
+      rows.push({label,b,t,date:submission.date,scores:bands,raw:rawMarks});
     }
     const recorded = hasRecordedListening && (!latest || latest.id===originalWritingId);
     const archivedScores = {}, archivedRaw = {};
@@ -65,19 +73,20 @@ function scoreHistory() {
       archivedScores.Listening = estimatedBand(recordedRaw);
       archivedRaw.Listening = recordedRaw;
     }
+    const includeSpeaking=speaking && (!speaking.writingId || latest?.id===speaking.writingId);
+    if (includeSpeaking) archivedScores.Speaking=speaking.band;
     if (latest) archivedScores.Writing = writingEstimate(latest);
     const retake = (recorded && raw.Listening!=null && raw.Listening!==recordedRaw) ||
       Object.entries(archivedScores).some(([s,value])=>scores[s]!=null && scores[s]!==value);
-    const archiveDate=[latest?.date,recorded && recordedListening.date].filter(Boolean).sort().at(-1);
+    const archiveDate=[latest?.date,recorded && recordedListening.date,includeSpeaking && speaking.date].filter(Boolean).sort().at(-1);
     if (retake) {
-      rows.push({label,b,t,date:archiveDate,scores:archivedScores,raw:archivedRaw,speaking:recorded ? speaking : null});
+      rows.push({label,b,t,date:archiveDate,scores:archivedScores,raw:archivedRaw});
     } else {
       Object.assign(scores,archivedScores); Object.assign(raw,archivedRaw);
       if (archiveDate) dates.push(archiveDate);
     }
     if (!Object.keys(raw).length && !skills.some(s=>scores[s]!=null)) continue;
-    rows.push({label:'Cambridge '+b+' · Test '+t+(retake?' · Retake':''),b,t,date:dates.sort().at(-1) || '',scores,raw,
-      speaking:recorded && !retake ? speaking : null});
+    rows.push({label:'Cambridge '+b+' · Test '+t+(retake?' · Retake':''),b,t,date:dates.sort().at(-1) || '',scores,raw});
   }
   rows.sort((a,b)=>a.date.localeCompare(b.date));
   if (localTracker && window.ieltsMockBands) rows.unshift({label:'Initial mock',scores:window.ieltsMockBands,raw:{}});
@@ -105,13 +114,11 @@ function scoreChart() {
     }
     row.append(label);
     for (const s of [...skills,'Overall']) {
-      const provisional = s==='Speaking' && entry.scores.Speaking==null && entry.speaking;
       const value = chartBand(entry,s);
       const td = row.insertCell(); td.dataset.skill=s;
       const number = node('strong',value==null?'—':value.toFixed(1));
       if (value==null) number.setAttribute('aria-label','Awaiting score');
       td.append(number);
-      if (provisional) td.append(node('small','Provisional · pronunciation unassessed'));
       if (entry.raw[s]!=null) td.append(node('small',entry.raw[s]+'/40'));
       if (value!=null) {
         const bar=node('span',undefined,'band-track'), fill=node('span');

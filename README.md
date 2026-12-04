@@ -11,3 +11,5 @@ The dashboard, results, materials and test sections share one entry point. Query
 Reviewed Writing submissions are archived in `tracker/writing-submissions.js`. Add a dated entry with a unique ID for each reviewed draft, its original text, four criterion marks, their rationales and comments anchored to exact excerpts. Add expressions from the essay to the appropriate task group in `tracker/vocabulary.js`, with an exact source phrase where applicable, a definition and a gap-fill example. Review links and scores are derived from these records. Publishing an entry makes its contents public.
 
 Each reviewed Writing task has its own page under `reviews/`. The submission ID in the link selects the reviewed draft.
+
+For this tracker’s Speaking practice reviews, use 80% of the nine pronunciation points (7.2). Record the estimated mean of fluency and coherence, lexical resource, and grammatical range and accuracy in `speakingReviews` in `tracker/progress.js`. The tracker gives each of the four criteria equal weight and rounds the final practice band to the nearest half.

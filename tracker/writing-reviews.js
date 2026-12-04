@@ -34,6 +34,7 @@ function renderReviewLibrary() {
 }
 function renderWritingReview(number) {
   const content=document.getElementById('content');
+  content.replaceChildren();
   const id=new URLSearchParams(location.search).get('submission');
   const items=writingSubmissions.filter(item=>item.tasks.some(task=>task.number===number));
   const item=id ? items.find(r=>r.id===id) : items.slice().sort((a,b)=>a.date.localeCompare(b.date)).at(-1);

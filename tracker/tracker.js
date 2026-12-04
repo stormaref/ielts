@@ -240,9 +240,9 @@ function renderTest() {
   const speaking=speakingEstimateFor(book,test);
   if (speaking) {
     const result=node('section',undefined,'recorded-score');
-    result.append(node('h2','Recorded Speaking result'),node('strong','Provisional band '+speaking.band.toFixed(1)),
+    result.append(node('h2','Recorded Speaking result'),node('strong','Practice band '+speaking.band.toFixed(1)),
       node('p',new Date(speaking.date+'T12:00:00Z').toLocaleDateString('en-GB',
-        {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})+' · Take 1'),node('small','Estimated from the transcripts. Pronunciation is unassessed.'));
+        {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})+' · Take 1'));
     content.insertBefore(result,content.querySelector('.attempt-heading'));
   }
   const grid=node('div',undefined,'test-grid');
@@ -292,7 +292,10 @@ function libraryTest(b,t) {
     marks.push('Writing '+bands.Writing.toFixed(1)+' estimated');
   }
   const speaking=speakingEstimateFor(b,t);
-  if (speaking && bands.Speaking==null) marks.push('Speaking '+speaking.band.toFixed(1)+' provisional');
+  if (speaking && bands.Speaking==null) {
+    bands.Speaking=speaking.band;
+    marks.push('Speaking '+speaking.band.toFixed(1));
+  }
   const overall=overallBand(bands);
   if(overall!=null)marks.unshift('Overall '+overall);
   score.textContent=marks.join(' · ') || '—';
@@ -531,7 +534,9 @@ async function openRoute() {
   document.getElementById('location').textContent=practice?title+' · '+skill:'Academic';
   document.body.classList.toggle('inpractice',practice);
   document.getElementById('dashboard').hidden=practice;
-  practiceHost.hidden=!practice;
+  const loading=document.getElementById('route-loading');
+  loading.hidden=!(practice || materials);
+  practiceHost.hidden=true;
   const back=document.getElementById('back');
   back.hidden=!practice;back.href=url(book,test);
   const download=document.getElementById('practice-export');
@@ -543,20 +548,32 @@ async function openRoute() {
   message(!localTracker && !practice && !studyTitle?'Read-only tracker. Online practice stays in this browser. Download your results to import them into your local tracker.':'');
   if (practice || materials) {
     const target=practice?practiceRoot:content;
-    target.append(node('p','Loading test…'));
+    loading.querySelector('span').textContent=materials?'Loading test materials…':'Loading '+skill.toLowerCase()+' practice…';
     try {
       const pack=await loadPack(testId);
       if (version!==routeVersion)return;
-      if (practice) unmountPractice=mountPractice(practiceHost,practiceRoot,book,test,skill,pack[skill],Number(params.get('part')));
-      else render();
+      if (practice) {
+        unmountPractice=mountPractice(practiceHost,practiceRoot,book,test,skill,pack[skill],Number(params.get('part')));
+        const stylesheet=practiceRoot.querySelector('link[rel=stylesheet]');
+        if (!stylesheet.sheet) await new Promise((resolve,reject)=>{
+          stylesheet.onload=resolve;
+          stylesheet.onerror=()=>reject(new Error('Practice stylesheet unavailable'));
+        });
+      } else render();
     } catch (error) {
       if (version!==routeVersion)return;
       console.error(error);
+      if (unmountPractice) {unmountPractice();unmountPractice=null;}
       const retry=node('button','Retry');retry.onclick=openRoute;
       target.replaceChildren(node('p','This test could not load.'),retry);
+    } finally {
+      if (version===routeVersion) {
+        loading.hidden=true;
+        practiceHost.hidden=!practice;
+      }
     }
   } else render();
-  window.scrollTo(0,0);
+  if (version===routeVersion) window.scrollTo(0,0);
 }
 
 document.addEventListener('click',event=>{
