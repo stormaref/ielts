@@ -184,3 +184,17 @@ button.writing-excerpt:focus,.excerpt-comment:focus { outline:3px solid #25676a;
   .writing-review-columns { grid-template-columns:1fr }
   .writing-review-columns > * { max-height:none; overflow:visible }
 }
+
+.study-actions { display:flex; flex-wrap:wrap; gap:.55rem; margin-block:.8rem; }
+.study-actions[hidden] { display:none }
+.tips-grid,.dictionary-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:.8rem; margin:1rem 0; }
+.tips-grid article,.vocab-entry,.recall-card { background:white; border:1px solid var(--line); border-radius:10px; padding:1rem 1.15rem; }
+.tips-grid h3 { color:var(--green); margin-bottom:.3rem }
+.vocab-entry h2,.recall-card h2 { font-size:1.5rem; margin:.45rem 0 .6rem; }
+.vocab-entry p,.recall-card p { margin:.45rem 0 }
+.word-origin { display:block; color:var(--muted); font-size:.88rem }
+.model-example,.recall-answer { border-left:3px solid #9db69f; padding-left:.75rem; }
+.recall-card { max-width:45rem; margin-top:1rem }
+.recall-card label { display:grid; gap:.3rem; margin:.7rem 0; }
+.recall-card input { border:1px solid #869c90; border-radius:5px; padding:.5rem; width:100%; }
+.recall-card form,.recall-answer { margin-bottom:1rem }

@@ -34,17 +34,13 @@ const writingSubmissions = [
             "label": "Direct openings",
             "quote": "Starting from the beginning, we can that",
             "reason": "This opening delays the comparison and leaves a verb missing after “can”. Begin with the observation.",
-            "revision": "In 1970, the Philippines had the highest urban share, at just over 30%.",
-            "pattern": "Direct openings",
-            "insight": "You often introduce the act of explaining before giving the observation. Try starting the paragraph at the first comparison or claim; the reader can follow the shift from its content."
+            "revision": "In 1970, the Philippines had the highest urban share, at just over 30%."
           },
           {
             "label": "Subject and verb",
             "quote": "Malaysia were exactly 30%",
             "reason": "The percentage describes residents. Choosing the measured quantity as your subject also makes agreement easier.",
-            "revision": "Exactly 30% of Malaysia’s population lived in cities.",
-            "pattern": "Subject and verb",
-            "insight": "In both pieces, the verb becomes less reliable when the subject is distant or imprecise. Before proofreading the whole sentence, read just its subject and main verb together."
+            "revision": "Exactly 30% of Malaysia’s population lived in cities."
           },
           {
             "label": "Trend vocabulary",
@@ -94,9 +90,7 @@ const writingSubmissions = [
             "label": "Subject and verb",
             "quote": "The effects of science on people's lives over time, is",
             "reason": "The head noun is plural (“effects”), and the comma separates it from its verb.",
-            "revision": "The effects of science on daily life are easy to see.",
-            "pattern": "Subject and verb",
-            "insight": "In both pieces, the verb becomes less reliable when the subject is distant or imprecise. Before proofreading the whole sentence, read just its subject and main verb together."
+            "revision": "The effects of science on daily life are easy to see."
           },
           {
             "label": "Paragraph focus",
@@ -108,9 +102,7 @@ const writingSubmissions = [
             "label": "Direct openings",
             "quote": "Now let us shed a light on the other belief, which I personally admire.",
             "reason": "The reader already knows another reason is coming. Say what the reason is and use the rest of the paragraph to develop it.",
-            "revision": "A second reason to protect basic research is that scientists cannot predict every use of a discovery.",
-            "pattern": "Direct openings",
-            "insight": "You often introduce the act of explaining before giving the observation. Try starting the paragraph at the first comparison or claim; the reader can follow the shift from its content."
+            "revision": "A second reason to protect basic research is that scientists cannot predict every use of a discovery."
           },
           {
             "label": "Past conditional",

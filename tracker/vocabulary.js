@@ -1,0 +1,133 @@
+'use strict';
+
+// Each group can be extended when another submitted essay is reviewed.
+// Each example uses {} where the target expression belongs.
+const vocabularyGroups = [
+  {submission:'18-1-2026-12-04',task:1,use:'Academic Task 1',entries:[
+    ['stood at','Collocation','was at a particular numerical level','Malaysia were exactly 30%','In 1970, the figure for Malaysia {} 30%.'],
+    ['edged up','Collocation','increased by a small amount','experienced a slight increase','The urban share of the Philippines {} between 1970 and 1980.'],
+    ['at a similar rate','Collocation','at roughly the same speed','at almost same velocity','For a time, the two urban shares increased {}.'],
+    ['converged','Verb','came together after being different','met eachother in just below 30%','The figures for Thailand and Indonesia {} at around 30% in 2000.'],
+    ['overtook','Verb','moved ahead of a previously higher figure','became equal in percentage','After the two figures drew level, Indonesia {} the Philippines.'],
+    ['peaked at','Collocation','reached the highest value during the period','which had been its peak back then','Before declining, the figure for the Philippines {} just under 50% in 1990.'],
+    ['is projected to','Collocation','is expected to reach a future level according to a forecast','the same increase would happen','Malaysia’s urban share {} exceed 80% by 2040.'],
+    ['percentage points','Measurement','the arithmetic difference between two percentages',null,'A rise from 30% to 40% is an increase of ten {}.']
+  ]},
+  {submission:'18-1-2026-12-04',task:2,use:'Academic Task 2',entries:[
+    ['pursue knowledge','Collocation','actively seek a deeper understanding','science ought to be seeken','Researchers should be free to {} before its practical value is clear.'],
+    ['give priority to','Collocation','treat something as more important than competing aims','limiting them to only do so','A government may {} medical research while still funding basic physics.'],
+    ['breakthroughs','Noun','important advances that substantially change what is possible','breaking changes','Work motivated by curiosity can lead to scientific {}.'],
+    ['by-product','Noun','a secondary result of an activity','a side product of science and technology','A practical invention can be a {} of basic research.'],
+    ['driven by curiosity','Collocation','motivated by the desire to understand something','sheer curiosity','Some discoveries begin with a question {}.'],
+    ['shed light on','Idiom · neutral','help explain or clarify something','shed a light on the other belief','Research into gravity can {} how planets move.'],
+    ['indispensable','Adjective','so important that something would be difficult to do without it','indispencible','Reliable measurements are {} to a scientific investigation.'],
+    ['have far-reaching implications','Collocation','have important consequences across different areas',null,'A discovery in theoretical physics can {} for other disciplines.'],
+    ['in its own right','Idiom · neutral','because of its own qualities, independently of other benefits','for the sake of science itself','Understanding the universe has value {}.']
+  ]},
+  {submission:'18-1-2026-12-04',task:2,use:'Speaking',entries:[
+    ['take its toll on','Idiom · neutral','gradually harm or weaken something','can takes its toll on','A long commute can {} my health.'],
+    ['in the long run','Idiom · conversational','over a long period, after the immediate effects',null,'The research was expensive, but I think it paid off {}.'],
+    ['a double-edged sword','Idiom · conversational','something with both a benefit and a drawback',null,'For me, working from home is {}: I save time, but I miss my colleagues.'],
+    ['get to the bottom of','Idiom · conversational','find the real cause of a problem',null,'I like science because I enjoy trying to {} a mystery.'],
+    ['a case in point','Idiom · neutral','a specific example that illustrates a claim',null,'Some inventions find unexpected uses. My phone’s navigation system is {}.']
+  ]}
+];
+const vocabulary = vocabularyGroups.flatMap(group=>group.entries.map(([term,type,meaning,original,example])=>
+  ({term,type,meaning,original,example,use:group.use,submission:group.submission,task:group.task})));
+
+function dictionaryPageUrl(filter='All') {
+  const p=new URLSearchParams({view:'dictionary'});
+  if(filter!=='All')p.set('use',filter);
+  return 'index.html?'+p;
+}
+function dictionaryLabel(entry) {
+  return entry.use+' · '+entry.type;
+}
+function renderDictionary() {
+  document.getElementById('title').textContent='Practice dictionary';
+  const uses=['All',...new Set(vocabulary.map(e=>e.use))];
+  const use=uses.includes(params.get('use'))?params.get('use'):'All';
+  const entries=vocabulary.filter(e=>use==='All' || e.use===use);
+  const nav=node('nav',undefined,'review-tabs');
+  nav.setAttribute('aria-label','Vocabulary use');
+  for(const name of uses){
+    const a=link(name,dictionaryPageUrl(name));
+    if(name===use)a.setAttribute('aria-current','page');
+    nav.append(a);
+  }
+  const summary=node('p',undefined,'quiet'), panel=node('div',undefined,'vocab-panel');
+  const start=node('button','Practise these entries'), retry=node('button','Practise missed entries');
+  const controls=node('div',undefined,'study-actions');
+  controls.append(start,retry);
+  content.append(link('← Dashboard','index.html'),nav,summary,controls,panel);
+  function rating(entry) {
+    try {return localStorage.getItem('ielts.vocab.v1/'+entry.term);} catch {return null;}
+  }
+  function refresh(){
+    const count=entries.filter(e=>rating(e)==='recalled').length;
+    summary.textContent=entries.length+' entries · '+count+' recalled';
+    retry.hidden=!entries.some(e=>rating(e)==='again');
+  }
+  function browse(){
+    refresh(); controls.hidden=false; panel.replaceChildren();
+    const list=node('div',undefined,'dictionary-grid');
+    for(const entry of entries){
+      const card=node('article',undefined,'vocab-entry');
+      card.append(node('small',dictionaryLabel(entry)),node('h2',entry.term),node('p',entry.meaning));
+      if(entry.original){
+        const source=writingSubmissions.find(s=>s.id===entry.submission);
+        const attribution=source?'Cambridge '+source.book+' · Test '+source.test+' · Task '+entry.task:'In your essay';
+        card.append(node('p',attribution+' · “'+entry.original+'”','word-origin'));
+      }
+      else card.append(node('small','Suggested extension','word-origin'));
+      const example=node('p',undefined,'model-example');
+      const [before,after]=entry.example.split('{}');
+      example.append(before,node('strong',entry.term),after);
+      card.append(example);list.append(card);
+    }
+    panel.append(list);
+  }
+  function practiceEntries(pool){
+    if(!pool.length)return;
+    controls.hidden=true;
+    let i=0, correct=0;
+    function show(){
+      panel.replaceChildren();
+      const card=node('section',undefined,'recall-card');
+      const exit=node('button','Back to dictionary');
+      exit.onclick=browse;
+      panel.append(card);
+      if(i===pool.length){
+        card.append(node('h2','Practice complete'),node('p',correct+' of '+pool.length+' recalled this round.'),exit);
+        exit.focus();return;
+      }
+      const entry=pool[i];
+      const prompt=node('h2',entry.example.replace('{}','______'));
+      const form=node('form'), input=node('input'), label=node('label','Your expression');
+      input.autocomplete='off';input.spellcheck=false;label.append(input);
+      const reveal=node('button','Reveal expression');reveal.type='submit';form.append(label,reveal);
+      card.append(node('small',(i+1)+' / '+pool.length+' · '+dictionaryLabel(entry)),prompt,node('p',entry.meaning),form,exit);
+      input.focus();
+      form.onsubmit=event=>{
+        event.preventDefault();input.readOnly=true;reveal.remove();
+        const answer=node('div',undefined,'recall-answer'), actions=node('div',undefined,'study-actions');
+        answer.append(node('strong',entry.term),node('p',entry.example.replace('{}',entry.term)));
+        for(const [key,title] of [['again','Practise again'],['recalled','I recalled it']]){
+          const b=node('button',title);b.type='button';
+          b.onclick=()=>{
+            try {localStorage.setItem('ielts.vocab.v1/'+entry.term,key);} catch {}
+            if(key==='recalled')correct++;
+            i++;refresh();show();
+          };actions.append(b);
+        }
+        answer.append(actions);form.replaceWith(answer);
+        if(input.value.trim())answer.prepend(node('p','Your answer: '+input.value.trim()));
+        actions.firstChild.focus();
+      };
+    }
+    show();
+  }
+  start.onclick=()=>practiceEntries(entries);
+  retry.onclick=()=>practiceEntries(entries.filter(e=>rating(e)==='again'));
+  browse();
+}

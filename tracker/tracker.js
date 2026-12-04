@@ -151,7 +151,7 @@ function resultLine(b,t,s,n,editable) {
   row.append(node('span',partLabels[s]+' '+n),node('strong',state,'status state-'+state.toLowerCase().replace(/ /g,'-')));
   if(r?.correct!=null && r.total && state!=='Skipped')row.append(node('span',r.correct+' / '+r.total+' correct'));
   if(r?.words!=null)row.append(node('span',r.words+' words'));
-  if(r?.feedback)row.append(node('small',r.feedback));
+  if(r?.feedback && s!=='Writing')row.append(node('small',r.feedback));
   if(editable)row.append(link(state==='Not started'?'Start':'Open',url(b,t,s,n),'button'));
   if(r?.review?.length)row.append(answerReview(r.review));
   if(editable && localTracker) {
@@ -247,8 +247,7 @@ function renderTest() {
   const writingReviews=reviewsForTest(book,test);
   const hasListening=book===recordedListening.book && test===recordedListening.test;
   if (hasListening) content.append(recordedScoreCard());
-  appendWritingResults(content,writingReviews);
-  if (hasListening || writingReviews.length) content.append(node('h2','Current attempt','attempt-heading'));
+  if (hasListening) content.append(node('h2','Current attempt','attempt-heading'));
   const grid=node('div',undefined,'test-grid');
   for(const s of skills) {
     const box=node('article',undefined,'skill-card'), head=node('div',undefined,'cardhead');
@@ -257,6 +256,7 @@ function renderTest() {
     const label=band!=null?'Band '+band:estimate!=null?'Est. band '+estimate:'Band —';
     head.append(node('h2',s),node('span',label,'band'));
     box.append(head,node('p',skillSummary(book,test,s),'summaryline'));
+    if(s==='Writing' && writingReviews.length) box.append(link('Open writing review',reviewUrl(writingReviews.at(-1)),'button'));
     for(let n=1;n<=partCounts[s];n++)box.append(resultLine(book,test,s,n,true));
     if(localTracker) {
       const assessment=node('details',undefined,'assessment');
@@ -308,7 +308,22 @@ function libraryTest(b,t) {
   return box;
 }
 function renderLibrary() {
-  content.append(scoreChart(),overview());
+  const nav=node('nav',undefined,'study-actions');
+  nav.setAttribute('aria-label','Study tools');
+  nav.append(link('Practice dictionary',dictionaryPageUrl(),'button'),link('Writing reviews','index.html?view=reviews','button'));
+  const tips=node('section',undefined,'skill-tips');
+  tips.append(node('h2','What to practise'));
+  const grid=node('div',undefined,'tips-grid');
+  for(const [name,tip] of [
+    ['Listening','Replay one missed item at normal speed. Write the exact phrase you hear, including any plural ending, then check the transcript.'],
+    ['Reading','For True / False / Not Given, underline the exact comparison in the statement. Find a sentence that confirms or contradicts it before choosing True or False.'],
+    ['Writing','For a graph, write a two-sentence overview before listing figures. For an essay, check that each paragraph answers the exact claim. Proofread each subject and verb together.'],
+    ['Speaking','Record a two-minute Part 2 answer. Give one specific example and listen back for a phrase you repeated. Retell it using one natural alternative from your dictionary.']
+  ]) {
+    const card=node('article');card.append(node('h3',name),node('p',tip));grid.append(card);
+  }
+  tips.append(grid);
+  content.append(nav,scoreChart(),tips,overview());
   const heading=node('div',undefined,'library-heading');
   heading.append(node('h2','Test library'),node('span','4 books · 16 tests','quiet'));
   content.append(heading);
@@ -350,7 +365,9 @@ function renderLibrary() {
 function render() {
   if(practice)return;
   content.replaceChildren();
-  if(materials)renderMaterials();
+  if(!inTest && params.get('view')==='dictionary')renderDictionary();
+  else if(!inTest && params.get('view')==='reviews')renderReviewLibrary();
+  else if(materials)renderMaterials();
   else if(inTest && params.get('view')==='writing-review')renderWritingReview();
   else if(inTest)renderTest();
   else renderLibrary();
@@ -499,7 +516,9 @@ async function openRoute() {
   testId=book+'-'+test;
   testFolder='./Cambridge Practice Tests/Cambridge IELTS '+book+' Academic/Test '+test+'/';
   selectedBook=libraryBooks.includes(Number(params.get('library')))?Number(params.get('library')):18;
-  const title=inTest?'Cambridge '+book+' · Test '+test:'Practice dashboard';
+  const studyView=!inTest && params.get('view');
+  const studyTitle=studyView==='dictionary'?'Practice dictionary':studyView==='reviews'?'Writing reviews':'';
+  const title=inTest?'Cambridge '+book+' · Test '+test:studyTitle || 'Practice dashboard';
   document.title=(practice?skill+' · ':materials?'Extracted materials · ':'')+title;
   document.getElementById('title').textContent=title;
   document.getElementById('location').textContent=practice?title+' · '+skill:'Academic';
@@ -510,9 +529,11 @@ async function openRoute() {
   back.hidden=!practice;back.href=url(book,test);
   const download=document.getElementById('practice-export');
   download.hidden=!practice;download.onclick=()=>exportResults(true);
+  backup.hidden=Boolean(studyTitle);
+  restore.hidden=!localTracker || Boolean(studyTitle);
   backup.textContent=inTest?'Download test results':'Export results';
   content.replaceChildren();practiceRoot.replaceChildren();
-  message(!localTracker && !practice?'Read-only tracker. Online practice stays in this browser. Download your results to import them into your local tracker.':'');
+  message(!localTracker && !practice && !studyTitle?'Read-only tracker. Online practice stays in this browser. Download your results to import them into your local tracker.':'');
   if (practice || materials) {
     const target=practice?practiceRoot:content;
     target.append(node('p','Loading test…'));

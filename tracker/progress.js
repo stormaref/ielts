@@ -50,7 +50,7 @@ function scoreHistory() {
       if (hasRecordedListening && submission.id===originalWritingId) {
         bands.Listening=estimatedBand(recordedRaw); rawMarks.Listening=recordedRaw;
       }
-      rows.push({label,b,t,date:submission.date,scores:bands,raw:rawMarks,submission});
+      rows.push({label,b,t,date:submission.date,scores:bands,raw:rawMarks});
     }
     const recorded = hasRecordedListening && (!latest || latest.id===originalWritingId);
     const archivedScores = {}, archivedRaw = {};
@@ -63,13 +63,13 @@ function scoreHistory() {
       Object.entries(archivedScores).some(([s,value])=>scores[s]!=null && scores[s]!==value);
     const archiveDate=[latest?.date,recorded && recordedListening.date].filter(Boolean).sort().at(-1);
     if (retake) {
-      rows.push({label,b,t,date:archiveDate,scores:archivedScores,raw:archivedRaw,submission:latest});
+      rows.push({label,b,t,date:archiveDate,scores:archivedScores,raw:archivedRaw});
     } else {
       Object.assign(scores,archivedScores); Object.assign(raw,archivedRaw);
       if (archiveDate) dates.push(archiveDate);
     }
     if (!Object.keys(raw).length && !skills.some(s=>scores[s]!=null)) continue;
-    rows.push({label:'Cambridge '+b+' · Test '+t+(retake?' · Retake':''),b,t,date:dates.sort().at(-1) || '',scores,raw,submission:retake?null:latest});
+    rows.push({label:'Cambridge '+b+' · Test '+t+(retake?' · Retake':''),b,t,date:dates.sort().at(-1) || '',scores,raw});
   }
   rows.sort((a,b)=>a.date.localeCompare(b.date));
   if (localTracker && window.ieltsMockBands) rows.unshift({label:'Initial mock',scores:window.ieltsMockBands,raw:{}});
@@ -99,11 +99,7 @@ function scoreChart() {
       const td = row.insertCell(); td.dataset.skill=s;
       const number = node('strong',value==null?'—':value.toFixed(1));
       if (value==null) number.setAttribute('aria-label','Awaiting score');
-      if (s==='Writing' && entry.submission) {
-        const review=link('',reviewUrl(entry.submission));
-        review.setAttribute('aria-label','Review Writing estimate '+value.toFixed(1));
-        review.append(number);td.append(review);
-      } else td.append(number);
+      td.append(number);
       if (entry.raw[s]!=null) td.append(node('small',entry.raw[s]+'/40'));
       if (value!=null) {
         const bar=node('span',undefined,'band-track'), fill=node('span');

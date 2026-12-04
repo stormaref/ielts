@@ -111,14 +111,6 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
     });
   }
 
-  if (skill==='Writing') {
-    const reviews=reviewsForTest(book,test);
-    sections.forEach((section,index)=>{
-      const item=reviews.filter(r=>r.tasks.some(t=>t.number===index+1)).at(-1);
-      if (item) section.querySelector('.response').append(link('Review submitted response',reviewUrl(item,index+1)));
-    });
-  }
-
   let activeRecorder = null;
   let readingTools;
   function showPart(n) {
