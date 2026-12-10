@@ -13,7 +13,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
     : '<button id="timer">Start timer</button>';
   const clockMarkup=skill==='Listening'?'':`<div class="clock"><span id="clock" aria-label="Time remaining"></span>${timerControls}</div>`;
   host.dataset.skill=skill;
-  root.innerHTML=`<link rel="stylesheet" href="practice/practice.css?v=inline1">
+  root.innerHTML=`<link rel="stylesheet" href="practice/practice.css?v=voice1">
     <main><div class="toolbar"><h1>${skill}</h1><nav aria-label="Test sections">${nav}</nav>${clockMarkup}</div>
     <div class="parts" aria-label="${skill} parts">${tabs}</div>${data.tracks || ''}${data.parts.join('')}</main>
     <footer><span id="save-state" role="status"></span><button id="submit-part"></button><span id="result-notice" role="status"></span><button id="download">${objective(skill)?'Download marked answers':'Download answers'}</button></footer>`;
@@ -202,7 +202,10 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
     if (!sections[n-1]) n = 1;
     sections.forEach((section, i) => {
       section.hidden = i !== n-1;
-      if (section.hidden) section.querySelectorAll('audio').forEach(player => player.pause());
+      if (section.hidden) {
+        section.querySelector('.recorder')?.dispatchEvent(new Event('leave-part'));
+        section.querySelectorAll('audio').forEach(player => player.pause());
+      }
     });
     root.querySelectorAll('[data-tab]').forEach(btn => btn.setAttribute('aria-pressed', String(Number(btn.dataset.tab) === n)));
     root.querySelectorAll('.listening-track').forEach(track => {
@@ -216,6 +219,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
     if (host.dataset.ready) sections[n-1].querySelectorAll('[data-src]').forEach(asset=>loadMedia(asset,life.signal));
   }
   root.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => {
+    if (Number(btn.dataset.tab) === state.tab) return;
     if (activeRecorder?.state === 'recording') activeRecorder.stop();
     showPart(Number(btn.dataset.tab));
     changeAddress(url(book,test,skill,state.tab),true);
@@ -317,7 +321,8 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
   });
 
   for (const box of root.querySelectorAll('.recorder')) {
-    const btn = box.querySelector('button');
+    const btn = box.querySelector('.record');
+    box.closest('.response').prepend(box);
     const note = box.querySelector('.rec-status');
     const clips = box.querySelector('.clips');
     let takeNumber = 0, generation = 0, currentRecorder;
@@ -347,14 +352,10 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
       btn.textContent = 'Record response';
       btn.disabled = false;
     });
-    btn.addEventListener('click', async () => {
-      if (activeRecorder?.state === 'recording') { activeRecorder.stop(); return; }
-      btn.disabled = true;
+    function startRecording(stream, label, onLevel) {
       const takeGeneration = generation;
-      let stream, recorder;
+      let recorder;
       try {
-        stream = await navigator.mediaDevices.getUserMedia({audio:true});
-        if (closed || takeGeneration !== generation || box.closest('.section').hidden) return;
         recorder = new MediaRecorder(stream);
         const buffers = [];
         let started, refresh;
@@ -370,6 +371,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
           if (activeRecorder === recorder) activeRecorder = null;
           stream.getTracks().forEach(track => track.stop());
           if (closed || takeGeneration !== generation) return;
+          examiner.manualBusy(false);
           delete box.dataset.recording;
           const recordedSeconds = updateElapsed();
           const mimeType = buffers[0]?.type || recorder.mimeType;
@@ -386,7 +388,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
           const clip = document.createElement('div');
           clip.className = 'recorded-clip';
           const title = document.createElement('strong');
-          title.textContent = 'Take ' + (++takeNumber);
+          title.textContent = (label ? label + ' · ' : '') + 'Take ' + (++takeNumber);
           const actions = document.createElement('div');
           actions.className = 'clip-actions';
           const download = document.createElement('button');
@@ -433,11 +435,41 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
         btn.textContent = 'Stop recording';
         note.textContent = 'Recording…';
         box.dataset.recording = 'true';
-        window.showMicrophoneSignal?.(box.querySelector('.mic-signal'), recorder);
+        window.showMicrophoneSignal?.(box.querySelector('.mic-signal'), recorder, onLevel);
+        return true;
+      } catch {
+        if (takeGeneration === generation) note.textContent = 'Microphone unavailable. Check browser permission or record on your phone.';
+        return false;
+      }
+    }
+
+    function stopRecording() {
+      const recorder = currentRecorder;
+      if (recorder?.state !== 'recording') return;
+      const stopped = new Promise(resolve => recorder.addEventListener('stop',resolve,{once:true}));
+      recorder.stop();
+      return stopped;
+    }
+    const examiner = mountExaminer(box,book,test,{start:startRecording,stop:stopRecording},
+      {start:startSpeakingTimer,stop:stopSpeakingTimer},life.signal);
+    box.addEventListener('restart-part', () => examiner.manualBusy(false));
+    btn.addEventListener('click', async () => {
+      if (activeRecorder?.state === 'recording') { activeRecorder.stop(); return; }
+      const takeGeneration = generation;
+      examiner.manualBusy(true);
+      btn.disabled = true;
+      let stream, started = false;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({audio:true});
+        if (closed || takeGeneration !== generation || box.closest('.section').hidden) return;
+        started = startRecording(stream);
       } catch {
         if (takeGeneration === generation) note.textContent = 'Microphone unavailable. Check browser permission or record on your phone.';
       } finally {
-        if (stream && recorder?.state !== 'recording') stream.getTracks().forEach(track => track.stop());
+        if (!started) {
+          stream?.getTracks().forEach(track => track.stop());
+          if (takeGeneration === generation) examiner.manualBusy(false);
+        }
         if (takeGeneration === generation) btn.disabled = false;
       }
     });
@@ -454,14 +486,14 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
   for (const [index,label] of paneLabels[skill].entries()) {
     const btn = document.createElement('button');
     btn.textContent = label;
-    btn.setAttribute('aria-pressed',String(index===0));
+    btn.setAttribute('aria-pressed',String(index===(skill==='Speaking'?1:0)));
     btn.onclick = () => {
       host.dataset.pane = index===0?'prompt':'response';
       for (const item of panePicker.children) item.setAttribute('aria-pressed',String(item===btn));
     };
     panePicker.append(btn);
   }
-  host.dataset.pane = 'prompt';
+  host.dataset.pane = skill==='Speaking'?'response':'prompt';
   root.querySelector('.parts').after(panePicker);
   const restart = document.createElement('button');
   restart.id = 'restart-skill';

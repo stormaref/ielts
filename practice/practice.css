@@ -203,3 +203,17 @@ fieldset > .answer-correction,.match + .answer-correction { display:table; margi
 .response input.missed-answer,.response select.missed-answer { outline:2px solid #a24625; outline-offset:1px }
 
 .sheet-review-link { color:var(--teal); text-underline-offset:.2em }
+
+.examiner { background:var(--pale); border:1px solid var(--line); border-radius:10px; padding:1rem; margin-bottom:1rem; }
+.examiner h3 { margin:0; }
+.examiner .turn-status { margin:.4rem 0; color:var(--teal); }
+.turn-question:not(:empty) { font-size:1.1rem; line-height:1.5; margin:.8rem 0; }
+.turn-question:empty { display:none; }
+.turn-actions { display:flex; flex-wrap:wrap; gap:.7rem; margin-top:.75rem; }
+.turn-main { font-weight:700; }
+.prep-clock { font-variant-numeric:tabular-nums; font-weight:700; }
+.recorder[data-conversation] > .record { display:none; }
+.recorder { margin-bottom:1rem; }
+.turn-auto { display:flex; align-items:center; gap:.5rem; margin-top:.75rem; font-size:.9rem; }
+.turn-auto input { accent-color:var(--teal); }
+.recorder[data-conversation] .clips .play-toggle,.recorder[data-conversation] .clips input[type=range] { visibility:hidden; }
