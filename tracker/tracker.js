@@ -278,7 +278,8 @@ function renderTest() {
     const result=node('section',undefined,'recorded-score');
     result.append(node('h2','Recorded Speaking result'),node('strong','Practice band '+speaking.band.toFixed(1)),
       node('p',new Date(speaking.date+'T12:00:00Z').toLocaleDateString('en-GB',
-        {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})+' · Take 1'));
+        {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})+' · '+(speaking.coverage || 'Take 1')));
+    if (speaking.feedback) result.append(node('p',speaking.feedback));
     content.insertBefore(result,content.querySelector('.attempt-heading'));
   }
   const grid=node('div',undefined,'test-grid');

@@ -22,7 +22,10 @@ function speakingPracticeBand(otherCriteriaMean) {
   return practiceBand((3*otherCriteriaMean+pronunciation)/4);
 }
 const speakingReviews = [
-  {book:18,test:1,otherCriteriaMean:6,date:'2026-12-04',writingId:'18-1-2026-12-04'}
+  {book:18,test:1,otherCriteriaMean:6,date:'2026-12-04',writingId:'18-1-2026-12-04'},
+  {book:18,test:2,otherCriteriaMean:(6+7+6)/3,date:'2026-12-10',writingId:'18-2-2026-12-10',
+    coverage:'4 recordings across Parts 1–3',
+    feedback:'Your two-minute description connected a childhood visit to your sense of heritage. In the gallery discussion, give your position first, then explain how an admission fee could help an artist cover costs.'}
 ];
 function speakingEstimateFor(book,test) {
   const entry=speakingReviews.find(r=>r.book===book && r.test===test);

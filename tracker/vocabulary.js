@@ -31,6 +31,11 @@ const vocabularyGroups = [
     ['get to the bottom of','Idiom · conversational','find the real cause of a problem',null,'I like science because I enjoy trying to {} a mystery.'],
     ['a case in point','Idiom · neutral','a specific example that illustrates a claim',null,'Some inventions find unexpected uses. My phone’s navigation system is {}.']
   ]},
+  {submission:'18-2-2026-12-10',task:2,use:'Speaking',entries:[
+    ['commissioned', 'Verb', 'formally asked for something to be made or built', null, 'The ruler {} a palace and hired local craftspeople to build it.'],
+    ['charge admission', 'Collocation', 'ask visitors to pay to enter', null, 'Some independent galleries {} to help pay for exhibitions.'],
+    ['cover their costs', 'Collocation', 'earn enough to pay their expenses', null, 'Ticket sales can help independent artists {}.']
+  ]},
   {submission:'18-2-2026-12-10',task:1,use:'Academic Task 1',entries:[
     ["income bracket", "Collocation", "a range of incomes used to group households", "annual compensation", "The largest {} in 2015 was the group earning at least $100,000."],
     ["remained broadly stable", "Collocation", "changed very little over a period", "had been the same number", "The number in the $50,000–$74,999 bracket {} at about 21 million."],
