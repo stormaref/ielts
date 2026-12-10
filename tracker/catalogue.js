@@ -51,3 +51,24 @@ function scorePart(book, test, skill, part, answers) {
   }
   return {correct,answered,total:last-first+1,review};
 }
+
+function markedAnswerSheet(book,test,skill,answers) {
+  const parts=testKeys[book+'-'+test].ranges[skill].map((_,i)=>scorePart(book,test,skill,i+1,answers));
+  const correct=parts.reduce((sum,part)=>sum+part.correct,0);
+  const total=parts.reduce((sum,part)=>sum+part.total,0);
+  const lines=['Cambridge '+book+' - Test '+test+' · '+skill,'Score: '+correct+'/'+total,''];
+  for (const part of parts) {
+    for (const q of part.review) {
+      const number=q.question.replace('–','-');
+      const answer=answers['q'+number];
+      lines.push('Question '+number,(Array.isArray(answer)?answer.join(', '):answer) || '(blank)');
+      if (q.points<q.max) {
+        const status=q.points?'Partly correct ('+q.points+'/'+q.max+')':q.response?'Incorrect':'Unanswered';
+        const key=q.max===1?'Correct answer: '+q.key:'Correct answers: '+q.key+' (either order)';
+        lines.push(status+' — '+key);
+      }
+      lines.push('');
+    }
+  }
+  return lines.join('\n');
+}

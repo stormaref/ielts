@@ -16,7 +16,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
   root.innerHTML=`<link rel="stylesheet" href="practice/practice.css?v=spacing1">
     <main><div class="toolbar"><h1>${skill}</h1><nav aria-label="Test sections">${nav}</nav>${clockMarkup}</div>
     <div class="parts" aria-label="${skill} parts">${tabs}</div>${data.tracks || ''}${data.parts.join('')}</main>
-    <footer><span id="save-state" role="status"></span><button id="submit-part"></button><span id="result-notice" role="status"></span><button id="download">Download answers</button></footer>`;
+    <footer><span id="save-state" role="status"></span><button id="submit-part"></button><span id="result-notice" role="status"></span><button id="download">${objective(skill)?'Download marked answers':'Download answers'}</button></footer>`;
   const responseNotice=root.getElementById('result-notice');
   const savePart=root.getElementById('submit-part');
   savePart.textContent=(objective(skill)?'Mark this ':'Save this ')+partType;
@@ -217,13 +217,18 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
   const clockInterval = clock ? setInterval(tick, 500) : null;
 
   root.getElementById('download').addEventListener('click', () => {
-    const lines = [testName + ' · ' + skill, ''];
-    for (const name of names) {
-      const answer = state.answers[name];
-      const title = name.replace(/^q/, 'Question ').replace(/^task/, 'Writing task ').replace(/^notes/, 'Speaking notes, part ');
-      lines.push(title, (Array.isArray(answer) ? answer.join(', ') : answer) || '(blank)', '');
+    let sheet;
+    if (objective(skill)) {
+      sheet=markedAnswerSheet(book,test,skill,state.answers);
+    } else {
+      const lines=[testName+' · '+skill,''];
+      for (const name of names) {
+        const title=name.replace(/^task/,'Writing task ').replace(/^notes/,'Speaking notes, part ');
+        lines.push(title,state.answers[name] || '(blank)','');
+      }
+      sheet=lines.join('\n');
     }
-    const url = URL.createObjectURL(new Blob([lines.join('\n')], {type:'text/plain;charset=utf-8'}));
+    const url = URL.createObjectURL(new Blob([sheet], {type:'text/plain;charset=utf-8'}));
     const link = document.createElement('a');
     link.href = url;
     link.download = testName + ' - ' + skill + '.txt';
