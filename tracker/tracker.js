@@ -244,6 +244,18 @@ function renderTest() {
   }
   content.append(intro);
   const writingReviews=reviewsForTest(book,test);
+  const published=node('nav',undefined,'study-actions');
+  published.setAttribute('aria-label','Published answers');
+  for (const section of ['Listening','Reading']) {
+    if (publishedAnswerSheets[book+'-'+test+'/'+section]) {
+      published.append(link(section+' answer sheet',answerSheetUrl(book,test,section),'button'));
+    }
+  }
+  const reviewedWriting=writingReviews.at(-1);
+  if (reviewedWriting) for (const task of reviewedWriting.tasks) {
+    published.append(link('Writing Task '+task.number,reviewUrl(reviewedWriting,task.number),'button'));
+  }
+  if (published.childElementCount) content.append(node('h2','Published answers'),published);
   const hasListening=book===recordedListening.book && test===recordedListening.test;
   if (hasListening) content.append(recordedScoreCard());
   const readings=readingResultsFor(book,test);
@@ -253,7 +265,6 @@ function renderTest() {
       node('strong',reading.raw+'/40 · estimated band '+estimatedBand(reading.raw).toFixed(1)),node('p',reading.date));
     content.append(result);
   }
-  const reviewedWriting=writingReviews.at(-1);
   if (reviewedWriting) {
     const result=node('section',undefined,'recorded-score');
     result.append(node('h2','Reviewed Writing result'));

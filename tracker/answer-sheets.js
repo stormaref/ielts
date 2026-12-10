@@ -133,6 +133,36 @@ const publishedAnswerSheets={
     "q38": "Roman",
     "q39": "Paris",
     "q40": "outwards"
+  },
+  "18-2/Listening": {
+    "q1": "training",
+    "q2": "discount",
+    "q3": "taxi",
+    "q4": "service",
+    "q5": "English",
+    "q6": "Wivenhoe",
+    "q7": "equipment",
+    "q8": "9.75",
+    "q9": "deliveries",
+    "q10": "sunday",
+    "q11-12": [
+      "B",
+      "E"
+    ],
+    "q13-14": [
+      "B",
+      "D"
+    ],
+    "q15": "G",
+    "q16": "C",
+    "q17": "D",
+    "q18": "B",
+    "q19": "H",
+    "q20": "A",
+    "q21": "C",
+    "q22": "A",
+    "q23": "B",
+    "q24": "A"
   }
 };
 

@@ -3,6 +3,7 @@
 const recordedListening = {book:18, test:1, date:'2026-12-03', raw:38};
 const recordedRaw = recordedListening.raw;
 const readingResults = [
+  {book:18,test:1,date:'2026-12-04',raw:39,writingId:'18-1-2026-12-04'},
   {book:18,test:2,date:'2026-12-10',raw:37,writingId:'18-2-2026-12-10'}
 ];
 function readingResultsFor(book,test) {
