@@ -256,8 +256,8 @@ function renderTest() {
     published.append(link('Writing Task '+task.number,reviewUrl(reviewedWriting,task.number),'button'));
   }
   if (published.childElementCount) content.append(node('h2','Published answers'),published);
-  const hasListening=book===recordedListening.book && test===recordedListening.test;
-  if (hasListening) content.append(recordedScoreCard());
+  const listening=listeningResultFor(book,test);
+  if (listening) content.append(recordedScoreCard(listening));
   const readings=readingResultsFor(book,test);
   for (const reading of readings) {
     const result=node('section',undefined,'recorded-score');
@@ -272,7 +272,7 @@ function renderTest() {
     if (estimate!=null) result.append(node('strong','Estimated band '+estimate.toFixed(1)));
     result.append(node('p',reviewedWriting.date));content.append(result);
   }
-  if (hasListening || readings.length || reviewedWriting) content.append(node('h2','Current attempt','attempt-heading'));
+  if (listening || readings.length || reviewedWriting) content.append(node('h2','Current attempt','attempt-heading'));
   const speaking=speakingEstimateFor(book,test);
   if (speaking) {
     const result=node('section',undefined,'recorded-score');
@@ -319,9 +319,10 @@ function libraryTest(b,t) {
     if(band!=null || raw)marks.push(s+' '+(band!=null?'band '+band:raw.split(' ')[0]));
   }
   const bands=Object.fromEntries(skills.map(s=>[s,savedScore(b,t,s).band]));
-  if(b===recordedListening.book && t===recordedListening.test && !rawTotal(b,t,'Listening') && bands.Listening==null) {
-    marks.unshift('Listening '+recordedRaw+'/40 recorded');
-    bands.Listening=estimatedBand(recordedRaw);
+  const listening=listeningResultFor(b,t);
+  if(listening && !rawTotal(b,t,'Listening') && bands.Listening==null) {
+    marks.unshift('Listening '+listening.raw+'/40 recorded');
+    bands.Listening=estimatedBand(listening.raw);
   }
   const reading=readingResultsFor(b,t).at(-1);
   if (reading && bands.Reading==null && !rawTotal(b,t,'Reading')) {

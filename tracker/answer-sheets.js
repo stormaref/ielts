@@ -162,7 +162,25 @@ const publishedAnswerSheets={
     "q21": "C",
     "q22": "A",
     "q23": "B",
-    "q24": "A"
+    "q24": "C",
+    "q25-26": [
+      "B",
+      "D"
+    ],
+    "q27": "D",
+    "q28": "A",
+    "q29": "C",
+    "q30": "F",
+    "q31": "convenient",
+    "q32": "suits",
+    "q33": "tailor",
+    "q34": "profession",
+    "q35": "visible",
+    "q36": "string",
+    "q37": "waist",
+    "q38": "perfume",
+    "q39": "image",
+    "q40": "handbag"
   }
 };
 

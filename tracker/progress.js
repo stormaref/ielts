@@ -1,7 +1,13 @@
 'use strict';
 
-const recordedListening = {book:18, test:1, date:'2026-12-03', raw:38};
-const recordedRaw = recordedListening.raw;
+const listeningResults = [
+  {book:18,test:1,date:'2026-12-03',raw:38,writingId:'18-1-2026-12-04',
+    note:'Practice marking accepts “helicopter” for question 33. The printed key gives “helicopters”.'},
+  {book:18,test:2,date:'2026-12-10',raw:37,writingId:'18-2-2026-12-10'}
+];
+function listeningResultFor(book,test) {
+  return listeningResults.find(r=>r.book===book && r.test===test);
+}
 const readingResults = [
   {book:18,test:1,date:'2026-12-04',raw:39,writingId:'18-1-2026-12-04'},
   {book:18,test:2,date:'2026-12-10',raw:37,writingId:'18-2-2026-12-10'}
@@ -63,15 +69,14 @@ function scoreHistory() {
     const attempts = reviewsForTest(b,t).filter(item=>writingEstimate(item)!=null);
     const latest = attempts.at(-1);
     const label = 'Cambridge '+b+' · Test '+t;
-    const hasRecordedListening = b===recordedListening.book && t===recordedListening.test;
+    const listening=listeningResultFor(b,t);
     const speaking=speakingEstimateFor(b,t);
     const readings=readingResultsFor(b,t);
     const reading=readings.at(-1);
-    const originalWritingId = '18-1-2026-12-04';
     for (const submission of attempts.slice(0,-1)) {
       const bands={Writing:writingEstimate(submission)}, rawMarks={};
-      if (hasRecordedListening && submission.id===originalWritingId) {
-        bands.Listening=estimatedBand(recordedRaw); rawMarks.Listening=recordedRaw;
+      if (listening && submission.id===listening.writingId) {
+        bands.Listening=estimatedBand(listening.raw); rawMarks.Listening=listening.raw;
       }
       if (speaking?.writingId===submission.id) bands.Speaking=speaking.band;
       const pairedReading=readings.find(r=>r.writingId===submission.id);
@@ -81,11 +86,11 @@ function scoreHistory() {
       }
       rows.push({label,b,t,date:[submission.date,pairedReading?.date || ''].sort().at(-1),scores:bands,raw:rawMarks});
     }
-    const recorded = hasRecordedListening && (!latest || latest.id===originalWritingId);
+    const recorded = listening && (!latest || latest.id===listening.writingId);
     const archivedScores = {}, archivedRaw = {};
     if (recorded) {
-      archivedScores.Listening = estimatedBand(recordedRaw);
-      archivedRaw.Listening = recordedRaw;
+      archivedScores.Listening = estimatedBand(listening.raw);
+      archivedRaw.Listening = listening.raw;
     }
     const includeReading=reading && (!reading.writingId || latest?.id===reading.writingId);
     for (const attempt of readings) {
@@ -101,7 +106,7 @@ function scoreHistory() {
     if (latest) archivedScores.Writing = writingEstimate(latest);
     const retake = Object.entries(archivedRaw).some(([s,n])=>raw[s]!=null && raw[s]!==n) ||
       Object.entries(archivedScores).some(([s,value])=>scores[s]!=null && scores[s]!==value);
-    const archiveDate=[latest?.date,includeReading && reading.date,recorded && recordedListening.date,includeSpeaking && speaking.date].filter(Boolean).sort().at(-1);
+    const archiveDate=[latest?.date,includeReading && reading.date,recorded && listening.date,includeSpeaking && speaking.date].filter(Boolean).sort().at(-1);
     if (retake) {
       rows.push({label,b,t,date:archiveDate,scores:archivedScores,raw:archivedRaw});
     } else {
@@ -153,10 +158,10 @@ function scoreChart() {
   section.append(table,node('p','Listening and Reading bands are estimated from complete tests. Overall uses all four bands from the same test.','quiet'));
   return section;
 }
-function recordedScoreCard() {
+function recordedScoreCard(listening) {
   const box=node('section',undefined,'recorded-score');
-  box.append(node('h2','Recorded Listening result'),node('strong',recordedRaw+'/40 · estimated band '+estimatedBand(recordedRaw)),
-    node('p','3 Dec 2026'),
-    node('small','Practice marking accepts “helicopter” for question 33. The printed key gives “helicopters”.'));
+  box.append(node('h2','Recorded Listening result'),node('strong',listening.raw+'/40 · estimated band '+estimatedBand(listening.raw)),
+    node('p',listening.date));
+  if (listening.note) box.append(node('small',listening.note));
   return box;
 }
