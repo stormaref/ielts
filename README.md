@@ -2,7 +2,7 @@
 
 [Open the Academic IELTS practice site](https://stormaref.github.io/ielts/).
 
-Cambridge IELTS Academic books 18–21 include 16 computer practice tests across all four skills. Each test also links to its extracted text, answer keys, transcripts and figures. Mark a Reading passage or Listening part to see a score, or save a Writing or Speaking response for review. Use **Download test results** to take your answers and scores with you. Speaking recordings have their own download button.
+Cambridge IELTS Academic books 18–21 include 16 computer practice tests across all four skills. Each test also links to its extracted text, answer keys, transcripts and figures. Mark a Reading passage or Listening part to see a score, or save a Writing or Speaking response for review. Use **Download test results** to take your answers and scores with you. In Speaking, **Download all speaking answers (.zip)** includes the notes and every recorded take from the selected test, grouped by part. Each take also has an individual download button.
 
 The Pages tracker is read-only. Online attempts stay in the browser. To manage scores for Cambridge 18–21, open the local project’s `index.html` and select **Import results**. The local study library lives in `Cambridge Practice Tests/`, with a `Source text/` folder in each test directory.
 

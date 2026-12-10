@@ -16,7 +16,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
   root.innerHTML=`<link rel="stylesheet" href="practice/practice.css?v=saved-voice1">
     <main><div class="toolbar"><h1>${skill}</h1><nav aria-label="Test sections">${nav}</nav>${clockMarkup}</div>
     <div class="parts" aria-label="${skill} parts">${tabs}</div>${data.tracks || ''}${data.parts.join('')}</main>
-    <footer><span id="save-state" role="status"></span><button id="submit-part"></button><span id="result-notice" role="status"></span><button id="download">${objective(skill)?'Download marked answers':'Download answers'}</button></footer>`;
+    <footer><span id="save-state" role="status"></span><button id="submit-part"></button><span id="result-notice" role="status"></span><button id="download">${objective(skill)?'Download marked answers':skill==='Speaking'?'Download all speaking answers (.zip)':'Download answers'}</button></footer>`;
   const responseNotice=root.getElementById('result-notice');
   if (objective(skill)) root.querySelector('footer').append(link('Review answer sheet',answerSheetUrl(book,test,skill)+'&attempt=browser','sheet-review-link'));
   const savePart=root.getElementById('submit-part');
@@ -304,7 +304,10 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
   }
   const clockInterval = clock ? setInterval(tick, 500) : null;
 
-  root.getElementById('download').addEventListener('click', () => {
+  const recordingScope = n => book+'-'+test+'/'+n;
+  const clipLists = [];
+  const downloadAnswers = root.getElementById('download');
+  downloadAnswers.addEventListener('click', async () => {
     let sheet;
     if (objective(skill)) {
       sheet=markedAnswerSheet(book,test,skill,state.answers);
@@ -316,15 +319,51 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
       }
       sheet=lines.join('\n');
     }
-    const url = URL.createObjectURL(new Blob([sheet], {type:'text/plain;charset=utf-8'}));
+    let blob = new Blob([sheet], {type:'text/plain;charset=utf-8'});
+    let extension = 'txt';
+    if (skill === 'Speaking') {
+      if (activeRecorder?.state === 'recording') {
+        responseNotice.textContent = 'Stop recording to include your current reply in the download.';
+        return;
+      }
+      downloadAnswers.disabled = true;
+      responseNotice.textContent = 'Preparing speaking download…';
+      try {
+        const files = [{path:'Speaking notes.txt',blob}];
+        const counts = [];
+        let storageUnavailable = false;
+        for (const [i,list] of clipLists.entries()) {
+          const {takes,fromPage} = await list();
+          storageUnavailable ||= fromPage;
+          counts.push(takes.length);
+          const paths = new Set();
+          for (const take of takes) {
+            const name = (take.label ? take.label+' - ' : '')+'Take '+take.number+(take.partial?' (recovered)':'');
+            const ext = speakingAudioExtension(take.blob.type || take.mime);
+            let path = 'Part '+(i+1)+'/'+name+'.'+ext;
+            for (let n=2;paths.has(path);n++) path = 'Part '+(i+1)+'/'+name+' ('+n+').'+ext;
+            paths.add(path);
+            files.push({path,blob:take.blob});
+          }
+        }
+        blob = await speakingZip(files);
+        extension = 'zip';
+        responseNotice.textContent = 'Recordings included · '+counts.map((n,i)=>'Part '+(i+1)+': '+n).join(' · ')+
+          (storageUnavailable ? '. Browser storage unavailable. Included the replies loaded on this page.' : '');
+      } catch (error) {
+        responseNotice.textContent = 'Could not prepare the speaking download. '+(error.message || 'Please try again.');
+        return;
+      } finally { downloadAnswers.disabled = false; }
+    }
+    if (closed) return;
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = testName + ' - ' + skill + '.txt';
+    link.download = testName + ' - ' + skill + '.' + extension;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   });
 
-  const recordingScope = n => book+'-'+test+'/'+n;
   for (const box of root.querySelectorAll('.recorder')) {
     const btn = box.querySelector('.record');
     box.closest('.response').prepend(box);
@@ -333,6 +372,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
     const scope = recordingScope(box.dataset.part);
     let takeNumber = 0, generation = 0, currentRecorder, takeFinished;
     let restoring = true;
+    const visibleTakes = new Map();
     const elapsed = document.createElement('span');
     elapsed.className = 'rec-elapsed';
     elapsed.setAttribute('role', 'timer');
@@ -340,6 +380,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
     elapsed.hidden = true;
     btn.after(elapsed);
     function discardClip(clip) {
+      visibleTakes.delete(clip.dataset.take);
       const player = clip.querySelector('audio');
       player.pause();
       stopSpeakingTimer(player);
@@ -365,6 +406,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
       const mimeType = blob.type || take.mime;
       const existing = [...clips.children].find(el => el.dataset.take === take.id);
       if (existing) discardClip(existing);
+      visibleTakes.set(take.id,{id:take.id,label:take.label,number:take.number,created:take.created,mime:take.mime,partial:take.partial,blob,saved});
       const player = document.createElement('audio');
       player.addEventListener('playing', () => startSpeakingTimer(player));
       for (const event of ['pause','ended','waiting','emptied','error']) {
@@ -388,7 +430,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
       download.onclick = () => {
         const link = document.createElement('a');
         link.href = url;
-        const extension = mimeType.split(';')[0].split('/')[1] || 'webm';
+        const extension = speakingAudioExtension(mimeType);
         link.download = testName + ' - Speaking Part ' + box.dataset.part + ' - ' + title.textContent + '.' + extension;
         link.click();
       };
@@ -537,7 +579,20 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
       },life.signal);
     btn.disabled = true;
     examiner.manualBusy(true);
-    restoreClips();
+    const restored = restoreClips();
+    clipLists.push(async () => {
+      // A stopped recorder can still be writing its final chunk.
+      const finishing = currentRecorder?.state === 'inactive' ? takeFinished : undefined;
+      await Promise.all([restored,finishing]);
+      try {
+        const saved = await speakingRecordings.load(scope);
+        const takes = new Map(saved.map(take => [take.id,take]));
+        for (const take of visibleTakes.values()) if (!take.saved) takes.set(take.id,take);
+        return {takes:[...takes.values()].sort((a,b)=>a.created-b.created),fromPage:false};
+      } catch {
+        return {takes:[...visibleTakes.values()],fromPage:true};
+      }
+    });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && currentRecorder?.state === 'recording') currentRecorder.requestData();
     },{signal:life.signal});
