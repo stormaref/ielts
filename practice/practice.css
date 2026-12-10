@@ -197,3 +197,9 @@ td .gap input { min-width:0 }
 .annotation-popup textarea { min-height:4.5rem; width:100%; }
 
 .task-review-button { display:inline-block; margin:.7rem 0; padding:.45rem .75rem; border:1px solid var(--line); border-radius:6px; color:var(--teal); text-decoration:none; font-weight:600; }
+
+.answer-correction { display:inline-block; max-width:100%; margin:.2rem .35rem; padding:.15rem .5rem; border-left:3px solid #a24625; background:#fff0e8; color:#713318; font:500 .85rem/1.5 system-ui,sans-serif; white-space:normal; overflow-wrap:anywhere; vertical-align:middle }
+fieldset > .answer-correction,.match + .answer-correction { display:table; margin:.35rem 0 }
+.response input.missed-answer,.response select.missed-answer { outline:2px solid #a24625; outline-offset:1px }
+
+.sheet-review-link { color:var(--teal); text-underline-offset:.2em }

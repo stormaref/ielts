@@ -223,3 +223,9 @@ button.writing-excerpt:focus,.excerpt-comment:focus { outline:3px solid #25676a;
 @keyframes route-spin { to { transform:rotate(1turn) } }
 @media (prefers-reduced-motion:reduce) { #route-loading::before { animation:none } }
 [data-series=Overall] .trend-line { stroke-dasharray:6 4 }
+
+.sheet-link { display:inline-block; margin-bottom:.75rem }
+.marked-sheet { margin:1rem 0; padding:1.25rem; border:1px solid var(--line); border-radius:12px; background:white }
+.marked-sheet > details { margin-top:1rem }
+#content:has(.marked-sheet) > label { display:block; margin-block:1rem }
+.answer-error { display:block; color:#903d24; font-size:.75rem; font-weight:650 }

@@ -13,11 +13,12 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
     : '<button id="timer">Start timer</button>';
   const clockMarkup=skill==='Listening'?'':`<div class="clock"><span id="clock" aria-label="Time remaining"></span>${timerControls}</div>`;
   host.dataset.skill=skill;
-  root.innerHTML=`<link rel="stylesheet" href="practice/practice.css?v=spacing1">
+  root.innerHTML=`<link rel="stylesheet" href="practice/practice.css?v=inline1">
     <main><div class="toolbar"><h1>${skill}</h1><nav aria-label="Test sections">${nav}</nav>${clockMarkup}</div>
     <div class="parts" aria-label="${skill} parts">${tabs}</div>${data.tracks || ''}${data.parts.join('')}</main>
     <footer><span id="save-state" role="status"></span><button id="submit-part"></button><span id="result-notice" role="status"></span><button id="download">${objective(skill)?'Download marked answers':'Download answers'}</button></footer>`;
   const responseNotice=root.getElementById('result-notice');
+  if (objective(skill)) root.querySelector('footer').append(link('Review answer sheet',answerSheetUrl(book,test,skill)+'&attempt=browser','sheet-review-link'));
   const savePart=root.getElementById('submit-part');
   savePart.textContent=(objective(skill)?'Mark this ':'Save this ')+partType;
   const storageKey = 'cambridge-academic-' + book + '-test-' + test + '-v1-' + skill;
@@ -89,6 +90,48 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
     });
   }
 
+  function clearCorrection(panel,name) {
+    const note=panel.querySelector('#feedback-'+name);
+    if (!note) return;
+    for (const field of panel.querySelectorAll('[name="'+name+'"]')) {
+      const ids=(field.getAttribute('aria-describedby') || '').split(' ').filter(id=>id && id!==note.id);
+      if (ids.length) field.setAttribute('aria-describedby',ids.join(' '));
+      else field.removeAttribute('aria-describedby');
+      field.classList.remove('missed-answer');
+    }
+    note.remove();
+  }
+
+  function showCorrections(n) {
+    if (!objective(skill)) return;
+    const panel=sections[n-1];
+    for (const note of panel.querySelectorAll('.answer-correction')) clearCorrection(panel,note.dataset.field);
+    const saved=report(book,test,skill,n);
+    if (!saved?.review || saved.status==='Skipped') return;
+    for (const q of saved.review) {
+      if (q.points===q.max) continue;
+      const name='q'+String(q.question).replace('–','-');
+      const inputs=[...panel.querySelectorAll('[name="'+name+'"]')];
+      if (!inputs.length) continue;
+      const value=state.answers[name];
+      const current=Array.isArray(value)?value.join(', '):value;
+      if (normalize(current)!==normalize(q.response)) continue;
+      const first=inputs[0], choice=first.type==='radio' || first.type==='checkbox';
+      const note=node('span',undefined,'answer-correction');
+      note.id='feedback-'+name; note.dataset.field=name;
+      const status=q.points?'Partly correct ('+q.points+'/'+q.max+')':q.response?'Incorrect':'Unanswered';
+      note.append(node('strong',status),' · Correct '+(q.max===1?'answer: ':'answers: ')+q.key);
+      if (choice && first.closest('fieldset')) first.closest('fieldset').append(note);
+      else (first.closest('label') || first).after(note);
+      for (const field of inputs) {
+        field.setAttribute('aria-describedby',[field.getAttribute('aria-describedby'),note.id].filter(Boolean).join(' '));
+        if (!choice || (field.checked && !q.key.split(', ').some(v=>normalize(v)===normalize(field.value)))) {
+          field.classList.add('missed-answer');
+        }
+      }
+    }
+  }
+
   function restoreFields() {
     for (const el of fields) {
       const value = state.answers[el.name];
@@ -105,6 +148,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
       } else {
         state.answers[el.name] = el.value;
       }
+      if (objective(skill)) clearCorrection(el.closest('.section'),el.name);
       state.editedAt = Date.now();
       updateCounts();
       persist();
@@ -133,6 +177,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
       else if (host.dataset.ready) loadMedia(audio,life.signal);
     });
     state.tab = n;
+    showCorrections(n);
     if (host.dataset.ready) sections[n-1].querySelectorAll('[data-src]').forEach(asset=>loadMedia(asset,life.signal));
   }
   root.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => {
@@ -427,6 +472,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
       if(blanks && !confirm('Mark this '+partType+' with unanswered questions? You can revise it and mark it again.'))return;
     }
     responseNotice.textContent = markPart(book,test,skill,state.tab,state);
+    showCorrections(state.tab);
   };
   function restartPart(n) {
     const saved=read(draftKey);
@@ -443,7 +489,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
     sections[n-1].querySelector('.recorder')?.dispatchEvent(new Event('restart-part'));
     const audio=root.querySelector('.listening-track[data-track="'+n+'"] audio');
     if(audio){audio.pause();audio.currentTime=0;}
-    restoreFields();updateCounts();persist();
+    restoreFields();showCorrections(n);updateCounts();persist();
     responseNotice.textContent=partName(n)+' restarted.';
   }
   const draft=read(draftKey);

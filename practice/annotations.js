@@ -36,7 +36,7 @@ function mountReadingTools(root, draft, save, signal) {
     const runs = [];
     let start = 0, text;
     while ((text = walk.nextNode())) {
-      if (!text.length || text.parentElement.closest('button,input,textarea,select,script,style,.media-transfer')) continue;
+      if (!text.length || text.parentElement.closest('button,input,textarea,select,script,style,.media-transfer,.answer-correction')) continue;
       runs.push({text, start, end:start + text.length});
       start += text.length;
     }

@@ -114,14 +114,16 @@ function answerReview(questions) {
   heading.append(node('strong',missed ? missed+' to review' : 'All answers correct'),filter);
   const table=node('table');
   const head=table.createTHead().insertRow();
-  for(const col of ['Question','Your answer','Answer key','Marks']) {
+  for(const col of ['Question','Your answer','Correct answer','Marks']) {
     const th=node('th',col); th.scope='col'; head.append(th);
   }
   const body=table.createTBody();
   for(const q of questions) {
     const row=body.insertRow();
     row.dataset.correct=String(q.points===q.max);
-    row.append(node('th',q.question),node('td',q.response||'Blank'),node('td',q.key),node('td',q.points+' / '+q.max));
+    const response=node('td',q.response||'Blank');
+    if(q.points<q.max) response.append(node('small',q.points?'Partly correct':q.response?'Incorrect':'Unanswered','answer-error'));
+    row.append(node('th',q.question),response,node('td',q.key),node('td',q.points+' / '+q.max));
     row.firstChild.scope='row';
   }
   const filterRows=()=>{
@@ -268,6 +270,7 @@ function renderTest() {
     const label=band!=null?'Band '+band:estimate!=null?'Est. band '+estimate:'Band —';
     head.append(node('h2',s),node('span',label,'band'));
     box.append(head,node('p',skillSummary(book,test,s),'summaryline'));
+    if (objective(s)) box.append(link('Review '+s+' answers',answerSheetUrl(book,test,s),'button sheet-link'));
     for(let n=1;n<=partCounts[s];n++) {
       const row=resultLine(book,test,s,n,true);
       if(s==='Writing') appendTaskReviewButton(row,writingReviews,n);
@@ -392,6 +395,7 @@ function render() {
   content.replaceChildren();
   if(!inTest && params.get('view')==='dictionary')renderDictionary();
   else if(!inTest && params.get('view')==='reviews')renderReviewLibrary();
+  else if(inTest && params.get('view')==='answers' && objective(params.get('section')))renderAnswerSheet(params.get('section'));
   else if(materials)renderMaterials();
   else if(inTest && params.get('view')==='writing-review') {
     const items=reviewsForTest(book,test);
