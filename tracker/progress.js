@@ -39,7 +39,7 @@ function savedScore(b,t,s) {
   const dates = band != null ? [assessment.updated] : [];
   if (objective(s)) {
     const parts = Array.from({length:partCounts[s]},(_,i)=>report(b,t,s,i+1));
-    if (parts.every(p=>p && p.status!=='Skipped' && Number.isInteger(p.correct)) &&
+    if (parts.every(p=>p && p.status!=='Skipped' && markedCount(p)===p.total && Number.isInteger(p.correct)) &&
         parts.reduce((sum,p)=>sum+p.total,0)===40) {
       raw = parts.reduce((sum,p)=>sum+p.correct,0);
       if (band == null) band = estimatedBand(raw);

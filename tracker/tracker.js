@@ -40,6 +40,10 @@ function read(key) {
       write(key,value);
     }
   }
+  // Older exports kept the key even when a question had an empty slot.
+  if (Array.isArray(value?.review)) {
+    for (const q of value.review) if (answeredSlots(q)<q.max) q.key='';
+  }
   return value;
 }
 function write(key,value) {
@@ -75,6 +79,7 @@ function partState(b,t,s,n) {
   const r=report(b,t,s,n);
   const ans=snapshot(b,t,s,n,draft(b,t,s).answers);
   if(r?.snapshot && JSON.stringify(r.snapshot)!==JSON.stringify(ans)) return 'Revised draft';
+  if(r?.status==='Completed' && r.review && markedCount(r)<r.total) return 'In progress';
   if(r) return r.status;
   return hasContent(ans)?'In progress':'Not started';
 }
@@ -84,9 +89,9 @@ function numeric(max,value,step=1) {
 }
 function rawTotal(b,t,s) {
   const records=Array.from({length:partCounts[s]},(_,i)=>report(b,t,s,i+1));
-  const marked=records.filter(r=>r?.correct!=null && r?.total>0 && r.status!=='Skipped');
+  const marked=records.filter(r=>r?.correct!=null && markedCount(r)>0 && r.status!=='Skipped');
   if(!marked.length)return '';
-  return marked.reduce((v,r)=>v+r.correct,0)+'/'+marked.reduce((v,r)=>v+r.total,0)+' across '+marked.length+'/'+records.length+' marked';
+  return marked.reduce((v,r)=>v+r.correct,0)+'/'+marked.reduce((v,r)=>v+markedCount(r),0)+' across '+marked.length+'/'+records.length+' marked';
 }
 function skillSummary(b,t,s) {
   const band=read(id(b,t,s,'band'));
@@ -102,7 +107,8 @@ function skillSummary(b,t,s) {
 }
 function answerReview(questions) {
   const detail=node('details',undefined,'answer-review');
-  const missed=questions.filter(q=>q.points<q.max).length;
+  const missed=questions.filter(q=>q.points<answeredSlots(q)).length;
+  const incomplete=questions.some(q=>answeredSlots(q)<q.max);
   detail.append(node('summary','Review saved answers'));
   const heading=node('div',undefined,'review-head');
   const showMisses=node('input');
@@ -111,7 +117,7 @@ function answerReview(questions) {
   showMisses.disabled=missed===0;
   const filter=node('label');
   filter.append(showMisses,' Missed only');
-  heading.append(node('strong',missed ? missed+' to review' : 'All answers correct'),filter);
+  heading.append(node('strong',missed ? missed+' to review' : incomplete?'No incorrect responses':'All answers correct'),filter);
   const table=node('table');
   const head=table.createTHead().insertRow();
   for(const col of ['Question','Your answer','Correct answer','Marks']) {
@@ -120,14 +126,16 @@ function answerReview(questions) {
   const body=table.createTBody();
   for(const q of questions) {
     const row=body.insertRow();
-    row.dataset.correct=String(q.points===q.max);
-    const response=node('td',q.response||'Blank');
-    if(q.points<q.max) response.append(node('small',q.points?'Partly correct':q.response?'Incorrect':'Unanswered','answer-error'));
-    row.append(node('th',q.question),response,node('td',q.key),node('td',q.points+' / '+q.max));
+    const filled=answeredSlots(q);
+    row.dataset.correct=filled?String(q.points===filled):'unanswered';
+    const response=node('td',filled?q.response:'Unanswered');
+    if(q.points<filled) response.append(node('small',q.points?'Partly correct':'Incorrect','answer-error'));
+    if(filled && filled<q.max) response.append(node('small','1 choice unanswered'));
+    row.append(node('th',q.question),response,node('td',filled===q.max?q.key:''),node('td',filled?q.points+' / '+filled:'—'));
     row.firstChild.scope='row';
   }
   const filterRows=()=>{
-    for(const row of body.rows)row.hidden=showMisses.checked && row.dataset.correct==='true';
+    for(const row of body.rows)row.hidden=showMisses.checked && row.dataset.correct!=='false';
   };
   showMisses.onchange=filterRows;
   filterRows();
@@ -140,7 +148,7 @@ function resultLine(b,t,s,n,editable) {
   const row=node('div',undefined,'partline');
   const state=partState(b,t,s,n), r=report(b,t,s,n);
   row.append(node('span',partLabels[s]+' '+n),node('strong',state,'status state-'+state.toLowerCase().replace(/ /g,'-')));
-  if(r?.correct!=null && r.total && state!=='Skipped')row.append(node('span',r.correct+' / '+r.total+' correct'));
+  if(r?.correct!=null && r.total && state!=='Skipped')row.append(node('span',scoreSummary([r])));
   if(r?.words!=null)row.append(node('span',r.words+' words'));
   if(r?.feedback && s!=='Writing')row.append(node('small',r.feedback));
   if(editable)row.append(link(state==='Not started'?'Start':'Open',url(b,t,s,n),'button'));
@@ -414,7 +422,7 @@ function allRecords() {
       if(k?.startsWith(prefix))collected[k.slice(prefix.length)]=read(k.slice(prefix.length));
     }
   } catch {}
-  for(const [k,v] of memory)collected[k]=v;
+  for(const k of memory.keys())collected[k]=read(k);
   return Object.fromEntries(Object.entries(collected).filter(([,value])=>value!==null));
 }
 function exportResults(testOnly) {
@@ -443,8 +451,9 @@ function validDraft(v) {
     (typeof a==='string' || Array.isArray(a) && a.every(x=>typeof x==='string')));
 }
 function validRecord(key,v) {
-  const m=/^(18|19|20|21)-[1-4]\/(Reading|Writing|Listening|Speaking)\/(band|draft|part)(?:\/([1-4]))?$/.exec(key);
+  const m=/^(18|19|20|21)-[1-4]\/(Reading|Writing|Listening|Speaking)\/(band|draft|part|playback)(?:\/([1-4]))?$/.exec(key);
   if(!m || !isObj(v))return false;
+  if(m[3]==='playback') return m[2]==='Listening' && Boolean(m[4]) && Number.isFinite(v.seconds) && v.seconds>=0;
   if(m[3]==='draft')return !m[4] && validDraft(v);
   if(m[3]==='band')return !m[4] && (v.value===null || Number.isInteger(v.value*2) && typeof v.value==='number' && v.value>=0 && v.value<=9);
   return Number(m[4])>=1 && Number(m[4])<=partCounts[m[2]] && states.includes(v.status) &&
@@ -481,7 +490,8 @@ function markPart(book,test,skill,n,state) {
   let text;
   if(objective(skill)){
     Object.assign(result,scorePart(book,test,skill,n,answers));
-    text=result.correct+' / '+result.total+' correct · '+(result.total-result.answered)+' unanswered';
+    text=scoreSummary([result]);
+    if (result.answered<result.total) result.status='In progress';
   } else {
     if(skill==='Writing')result.words=(answers['task'+n]||'').trim().split(/\s+/).filter(Boolean).length;
     text='Saved for review';
@@ -496,7 +506,10 @@ function restartSkill(b,t,s) {
   const stamp=Date.now();
   write(id(b,t,s,'draft'),{answers:{},tab:1,attemptStartedAt:stamp,editedAt:stamp});
   clearRecord(id(b,t,s,'band'));
-  for(let n=1;n<=partCounts[s];n++)clearRecord(id(b,t,s,'part',n));
+  for(let n=1;n<=partCounts[s];n++) {
+    clearRecord(id(b,t,s,'part',n));
+    if (s==='Listening') clearRecord(id(b,t,s,'playback',n));
+  }
   navigate(url(b,t,s),true);
 }
 

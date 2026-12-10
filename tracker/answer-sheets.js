@@ -173,15 +173,14 @@ function renderAnswerSheet(skill) {
     sheet.replaceChildren();
     const marked=parts.filter(Boolean);
     if (!marked.length) {sheet.append(node('p','Open a downloaded answer sheet to see your answers and corrections here.'));return;}
-    const correct=marked.reduce((sum,p)=>sum+p.correct,0), total=marked.reduce((sum,p)=>sum+p.total,0);
-    sheet.append(node('h2',correct+' / '+total+' correct'));
+    sheet.append(node('h2',scoreSummary(marked)));
     parts.forEach((part,index)=>{
       if (!part) return;
       const detail=answerReview(part.review);
       detail.open=true;
       const filter=detail.querySelector('input[type=checkbox]');
       filter.checked=false;filter.dispatchEvent(new Event('change'));
-      detail.querySelector('summary').textContent=partLabels[skill]+' '+(index+1)+' · '+part.correct+'/'+part.total;
+      detail.querySelector('summary').textContent=partLabels[skill]+' '+(index+1)+' · '+scoreSummary([part]);
       sheet.append(detail);
     });
   }
@@ -194,12 +193,12 @@ function renderAnswerSheet(skill) {
   const parts=Array.from({length:partCounts[skill]},(_,i)=>{
     const n=i+1,record=report(book,test,skill,n);
     const answers=snapshot(book,test,skill,n,draft(book,test,skill).answers);
-    if (hasContent(answers)) return scorePart(book,test,skill,n,answers);
+    if (Object.keys(answers).length) return scorePart(book,test,skill,n,answers);
     return record?.review ? record : null;
   });
-  const useBrowser=params.get('attempt')==='browser' && parts.some(Boolean);
+  const useBrowser=params.get('attempt')==='browser';
   display(published && !useBrowser?mark(published):parts);
-  if (published && parts.some(Boolean)) {
+  if (published && (useBrowser || parts.some(Boolean))) {
     error.textContent=useBrowser?'This browser’s answers':'Published sheet';
     const choices=node('div',undefined,'study-actions');
     for (const [label,getParts] of [['Published sheet',()=>mark(published)],['This browser’s answers',()=>parts]]) {

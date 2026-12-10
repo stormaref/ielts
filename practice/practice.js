@@ -109,7 +109,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
     const saved=report(book,test,skill,n);
     if (!saved?.review || saved.status==='Skipped') return;
     for (const q of saved.review) {
-      if (q.points===q.max) continue;
+      if (q.points>=answeredSlots(q)) continue;
       const name='q'+String(q.question).replace('–','-');
       const inputs=[...panel.querySelectorAll('[name="'+name+'"]')];
       if (!inputs.length) continue;
@@ -119,8 +119,8 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
       const first=inputs[0], choice=first.type==='radio' || first.type==='checkbox';
       const note=node('span',undefined,'answer-correction');
       note.id='feedback-'+name; note.dataset.field=name;
-      const status=q.points?'Partly correct ('+q.points+'/'+q.max+')':q.response?'Incorrect':'Unanswered';
-      note.append(node('strong',status),' · Correct '+(q.max===1?'answer: ':'answers: ')+q.key);
+      const status=q.points?'Partly correct ('+q.points+'/'+q.max+')':'Incorrect';
+      note.append(node('strong',status),q.key?' · Correct '+(q.max===1?'answer: ':'answers: ')+q.key:' · 1 choice unanswered');
       if (choice && first.closest('fieldset')) first.closest('fieldset').append(note);
       else (first.closest('label') || first).after(note);
       for (const field of inputs) {
@@ -162,6 +162,41 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
 
   let activeRecorder = null;
   let readingTools;
+  const flushListening=[];
+  if (skill==='Listening') {
+    for (const track of root.querySelectorAll('.listening-track')) {
+      const audio=track.querySelector('audio');
+      const key=id(book,test,skill,'playback',Number(track.dataset.track));
+      let ready=false, lastSaved=0, lastWrite=0;
+      function savePosition() {
+        if (!ready || audio.readyState<1 || !Number.isFinite(audio.currentTime)) return;
+        const seconds=audio.currentTime;
+        if (seconds===lastSaved || (read(draftKey)?.attemptStartedAt || 0)>(state.attemptStartedAt || 0)) return;
+        if (seconds>0) write(key,{seconds});
+        else clearRecord(key);
+        lastSaved=seconds;
+        lastWrite=Date.now();
+      }
+      audio.addEventListener('loadstart',()=>{ready=false;},{signal:life.signal});
+      audio.addEventListener('loadedmetadata',()=>{
+        const seconds=read(key)?.seconds;
+        if (Number.isFinite(seconds) && seconds>0) {
+          audio.currentTime=Number.isFinite(audio.duration)?Math.min(seconds,audio.duration):seconds;
+        }
+        lastSaved=audio.currentTime;
+        ready=true;
+      },{signal:life.signal});
+      for (const event of ['pause','seeked','ended']) audio.addEventListener(event,savePosition,{signal:life.signal});
+      audio.addEventListener('timeupdate',()=>{
+        if (Date.now()-lastWrite>=5000) savePosition();
+      },{signal:life.signal});
+      flushListening.push(savePosition);
+    }
+    const flush=()=>flushListening.forEach(save=>save());
+    window.addEventListener('pagehide',flush,{signal:life.signal});
+    document.addEventListener('visibilitychange',()=>{if (document.hidden) flush();},{signal:life.signal});
+  }
+
   function showPart(n) {
     readingTools?.close();
     if (!sections[n-1]) n = 1;
@@ -488,7 +523,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
     clearRecord(id(book,test,skill,'part',n));
     sections[n-1].querySelector('.recorder')?.dispatchEvent(new Event('restart-part'));
     const audio=root.querySelector('.listening-track[data-track="'+n+'"] audio');
-    if(audio){audio.pause();audio.currentTime=0;}
+    if(audio){clearRecord(id(book,test,skill,'playback',n));audio.pause();audio.currentTime=0;}
     restoreFields();showCorrections(n);updateCounts();persist();
     responseNotice.textContent=partName(n)+' restarted.';
   }
@@ -509,6 +544,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
 
   return () => {
     if(state.mediaTimer){pauseTimer();persist();}
+    flushListening.forEach(save=>save());
     closed=true;
     life.abort();
     clearInterval(clockInterval);
