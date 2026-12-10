@@ -120,5 +120,125 @@ const writingSubmissions = [
         "strength": "You naturally test a position against a counterargument. Your concession about daily life gives your disagreement credibility. Develop the strongest curiosity example for one more sentence before moving to another scientist."
       }
     ]
+  },
+  {
+    "id": "18-2-2026-12-10",
+    "book": 18,
+    "test": 2,
+    "date": "2026-12-10",
+    "tasks": [
+      {
+        "number": 1,
+        "title": "US households by annual income",
+        "text": "The chart at hand depicts the number of households in the US, categorized by their annual compensation back in 2007, 2011 and 2015. \n\nFirst let us focus on the less than 25,000 dollars group. This group started with just above 25 million in 2007 and increased to almost 28 million in 2011 which again decreaed to more than 27 million by 2015. This group was always among the top 3 groups with most number of households. When it comes to the 25-50 thousand dollars group, it started above the previous group we discussed back in 2007 with more than 26 million and kept increasing to 30 millions by 2011, which like the previous group we discussed, it experienced a slight decrease back in 2015 and became approximately 28 million. Next group is the most solid group, with almost no change through the entire period. 50-75 group had been the same number from 2007 to 2015 with about 21 million. next group is  75-100 which did not experience a lot off changes either. Starting from below 15 million back in 200, which became slightly lower in 2011 and again reached exactly to 15 million by 2015. Last but not least, we have the 100 or higher group, which had the highest share among all back in 2007 with below 30 million. In 2011, however, two other groups took the lead and it became thits with about 27 million. Between 2011 and 2015 it experienced a big flop in number and increased to more than 32 million which agani was the highest among all back then.",
+        "scores": [
+          6,
+          5,
+          6,
+          5
+        ],
+        "rationales": [
+          "You cover all five bands and identify both the stability of the middle bands and the change in leadership. Most figures are close enough to the bars. These comparisons are scattered through the report. Bring them together in an overview so the reader can see which changes mattered most.",
+          "Working up the income scale gives the report a logical order. The single detail paragraph and repeated references to “the previous group we discussed” make the reader look back to identify comparisons.",
+          "You can describe rankings and small changes with phrases such as “took the lead” and “a slight decrease”. “Compensation” narrows the measure to pay, and “flop” suggests failure where the bar rises. Both change the meaning.",
+          "You attempt relative clauses and comparisons, but some longer sentences have an extra subject or lack a main clause. The unit in “30 millions” and the tense in “had been the same number” also need attention."
+        ],
+        "comments": [
+          {
+            "label": "Name the measure",
+            "quote": "annual compensation",
+            "reason": "The bars group households by income from all sources. Compensation usually means pay for work.",
+            "revision": "The chart compares the number of US households in five annual income brackets in 2007, 2011 and 2015."
+          },
+          {
+            "label": "Bring your strongest comparisons forward",
+            "quote": "two other groups took the lead",
+            "reason": "You noticed the temporary change in leadership. Combine it with the pattern in the middle bands immediately after the introduction.",
+            "revision": "Overall, the $100,000-or-more bracket was the largest in 2007 and 2015, while the $25,000–$49,999 bracket led in 2011. The two middle-income brackets changed little."
+          },
+          {
+            "label": "Make one direct comparison",
+            "quote": "30 millions by 2011, which like the previous group we discussed, it experienced a slight decrease",
+            "reason": "Use “million” after a number. Giving both lower-income groups a shared verb also fixes the competing subjects “which” and “it”.",
+            "revision": "Both lower-income groups grew between 2007 and 2011, reaching about 29 million and 30 million households respectively. Both then declined slightly."
+          },
+          {
+            "label": "Use the household count as the subject",
+            "quote": "50-75 group had been the same number",
+            "reason": "The group itself is a category. Its size is the quantity you can compare across the three years. The simple past covers all three observations.",
+            "revision": "The number of households earning $50,000–$74,999 remained broadly stable at about 21 million."
+          },
+          {
+            "label": "Give the sentence a main verb",
+            "quote": "Starting from below 15 million back in 200, which became slightly lower in 2011 and again reached exactly to 15 million by 2015.",
+            "reason": "“Starting” leaves the sentence unfinished, and “200” loses the last digit of the year. The chart supports rounded figures.",
+            "revision": "The $75,000–$99,999 bracket dipped from roughly 14 million in 2007 to around 13–14 million in 2011, then reached about 15 million in 2015."
+          },
+          {
+            "label": "Match the verb to the bars",
+            "quote": "it experienced a big flop in number and increased to more than 32 million",
+            "reason": "“Flop” suggests failure. The final two bars show the strongest rise on the chart.",
+            "revision": "The number of households earning at least $100,000 rose from about 28 million in 2011 to around 33 million in 2015."
+          }
+        ],
+        "strength": "You notice changes of rank, as you did in Test 1. Before drafting, underline the sentence you would keep if you could report only one comparison. Use it for the overview. Then give the two stable brackets one short detail paragraph."
+      },
+      {
+        "number": 2,
+        "title": "Breadth or specialisation at university",
+        "text": "Some, myself included, are of the belief that university students ought to learn other matters beside their main subjects, while others believe it is crucial for them to dedicate their whole time and attention on studying for a qualification.  \n\nIt goes without saying that university degrees are required for students to be able to get a job later, but is that all that matters? Little did I know, if we limit these students to just what university planned for them to be able to get a qualification, it would take its toll on their academic life. Some believe that each person should have a T-shaped skill set, which means they ought to have a vast but shallow knowledge in different realms and become an expert in one of them. I believe this is not possible for students to explore new matters if they dedicate their whole time and attention just to blindly get a qualification from university. \n\nNow what if we encourage them to explore other subjects beside what they have to study to get a certificate? In today's era, new discoveries in science often happen in the relation of multiple subjects. Take math as an example. Some fields like linear algebra or optimization were almost quite inactive untill a brilliant mind named Hinton found a relation between them and other fields in mathematics and created the fundumentals of machine learning which quickly expanded as a new field and paved the way for deep learning and large language models like ChatGPT, which nowadays are an indispensible part of our life. So I personally believe it is crucial for the students around the world to explore other fields and not just blindly follow a predefined curriculum to get a qualification. \n\nOn balance, although getting a qualification might be of utmost necessity for some to be able to get a job, moving the boundaries of science require some talented students who love to explore different realms of science to discover a connection between them.",
+        "scores": [
+          6,
+          6,
+          6,
+          6
+        ],
+        "rationales": [
+          "Your preference is clear throughout, and the T-shaped skill set gives the breadth argument substance. You acknowledge that a qualification helps students get jobs, then immediately question that view. Explain one reason its supporters would find convincing, such as the time needed for supervised clinical training.",
+          "The opening, body and conclusion form a recognisable argument. The second paragraph starts with the case for a qualification but spends most of its length defending breadth. Give each body paragraph a clear job so the reader can follow both views.",
+          "“T-shaped skill set” and “paved the way for” express useful ideas naturally. Some learned expressions are less precise in context, especially “Little did I know”. Repeated “matters” and “realms” could be replaced with the specific subject or skill. Spelling slips are noticeable but meaning remains clear.",
+          "You use conditionals, relative clauses and concessions, and many sentences are easy to follow. Prepositions, agreement in “moving the boundaries of science require”, and the long chain of clauses in the Hinton example limit control."
+        ],
+        "comments": [
+          {
+            "label": "Match the preposition to the verb",
+            "quote": "dedicate their whole time and attention on studying",
+            "reason": "“Dedicate” takes “to”, while “focus” takes “on”. Choose one pattern and keep its preposition.",
+            "revision": "Students may prefer to devote their time and attention to studying for a qualification."
+          },
+          {
+            "label": "Give the other view a fair paragraph",
+            "quote": "university degrees are required for students to be able to get a job later, but is that all that matters?",
+            "reason": "This introduces the strongest reason for specialisation, then turns away before explaining it. Use a degree with a concrete training requirement.",
+            "revision": "For a nursing student, an elective can mean fewer hours on clinical placement. Those hours offer supervised practice in recognising and responding to changes in a patient’s condition."
+          },
+          {
+            "label": "Use an idiom only when its meaning fits",
+            "quote": "Little did I know",
+            "reason": "This phrase introduces something the speaker only discovered later. Here you are making a prediction about a restricted curriculum.",
+            "revision": "If students study only what their degree requires, they may miss useful connections with other subjects."
+          },
+          {
+            "label": "Keep the useful metaphor",
+            "quote": "a T-shaped skill set",
+            "reason": "This is one of your most effective phrases. Explain the horizontal and vertical dimensions with an example from one degree.",
+            "revision": "An engineering graduate could combine deep technical expertise with enough economics to judge whether a design is affordable."
+          },
+          {
+            "label": "Demonstrate the connection",
+            "quote": "Some fields like linear algebra or optimization were almost quite inactive untill a brilliant mind named Hinton found a relation between them",
+            "reason": "Calling two fields inactive and crediting one person makes the example depend on a sweeping historical claim. Show how knowledge from a second field changes what a student can do.",
+            "revision": "A computing student who takes linear algebra can understand how a neural network represents data as matrices. That insight helps the student interpret what the software is doing."
+          },
+          {
+            "label": "Check the head of the subject",
+            "quote": "moving the boundaries of science require",
+            "reason": "The subject is the activity “moving”, so the verb is singular. Tie the conclusion back to students’ actual choice of courses.",
+            "revision": "Exploring another discipline gives students tools they can bring back to their main field, provided they can still meet their core course requirements."
+          }
+        ],
+        "strength": "Your examples are most persuasive when you explain a mechanism. The T-shaped skill set does that in one sentence. Use the same move for the view you disagree with: explain who benefits from specialisation, what they gain, and why a competing elective might come at a cost."
+      }
+    ]
   }
 ];

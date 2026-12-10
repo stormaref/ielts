@@ -236,7 +236,15 @@ function renderTest() {
   const writingReviews=reviewsForTest(book,test);
   const hasListening=book===recordedListening.book && test===recordedListening.test;
   if (hasListening) content.append(recordedScoreCard());
-  if (hasListening) content.append(node('h2','Current attempt','attempt-heading'));
+  const reviewedWriting=writingReviews.at(-1);
+  if (reviewedWriting) {
+    const result=node('section',undefined,'recorded-score');
+    result.append(node('h2','Reviewed Writing result'));
+    const estimate=writingEstimate(reviewedWriting);
+    if (estimate!=null) result.append(node('strong','Estimated band '+estimate.toFixed(1)));
+    result.append(node('p',reviewedWriting.date));content.append(result);
+  }
+  if (hasListening || reviewedWriting) content.append(node('h2','Current attempt','attempt-heading'));
   const speaking=speakingEstimateFor(book,test);
   if (speaking) {
     const result=node('section',undefined,'recorded-score');
@@ -322,7 +330,7 @@ function renderLibrary() {
   for(const [name,tip] of [
     ['Listening','Replay one missed item at normal speed. Write the exact phrase you hear, including any plural ending, then check the transcript.'],
     ['Reading','For True / False / Not Given, underline the exact comparison in the statement. Find a sentence that confirms or contradicts it before choosing True or False.'],
-    ['Writing','For a graph, write a two-sentence overview before listing figures. For an essay, check that each paragraph answers the exact claim. Proofread each subject and verb together.'],
+    ['Writing','For a chart, put the biggest change and the steadiest group in your overview. For a “discuss both views” essay, give each side one reason and a concrete example before explaining your preference.'],
     ['Speaking','Record a two-minute Part 2 answer. Give one specific example and listen back for a phrase you repeated. Retell it using one natural alternative from your dictionary.']
   ]) {
     const card=node('article');card.append(node('h3',name),node('p',tip));grid.append(card);

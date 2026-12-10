@@ -30,6 +30,19 @@ const vocabularyGroups = [
     ['a double-edged sword','Idiom · conversational','something with both a benefit and a drawback',null,'For me, working from home is {}: I save time, but I miss my colleagues.'],
     ['get to the bottom of','Idiom · conversational','find the real cause of a problem',null,'I like science because I enjoy trying to {} a mystery.'],
     ['a case in point','Idiom · neutral','a specific example that illustrates a claim',null,'Some inventions find unexpected uses. My phone’s navigation system is {}.']
+  ]},
+  {submission:'18-2-2026-12-10',task:1,use:'Academic Task 1',entries:[
+    ["income bracket", "Collocation", "a range of incomes used to group households", "annual compensation", "The largest {} in 2015 was the group earning at least $100,000."],
+    ["remained broadly stable", "Collocation", "changed very little over a period", "had been the same number", "The number in the $50,000–$74,999 bracket {} at about 21 million."],
+    ["regained the lead", "Collocation", "returned to first place after another group briefly moved ahead", "was the highest among all back then", "The highest-income bracket {} in 2015."],
+    ["rose sharply", "Collocation", "increased noticeably over a short period", "experienced a big flop in number", "Between 2011 and 2015, the number in the top bracket {} to roughly 33 million."]
+  ]},
+  {submission:'18-2-2026-12-10',task:2,use:'Academic Task 2',entries:[
+    ["devote time to", "Verb pattern", "give time to an activity; follow “to” with a noun or an -ing form", "dedicate their whole time and attention on studying", "Students on clinical placements must {} practising under supervision."],
+    ["core requirements", "Collocation", "the compulsory elements of a course or degree", "what university planned for them", "An elective can broaden a degree once students have met its {}."],
+    ["at the intersection of", "Academic expression", "where two fields meet or overlap", "in the relation of multiple subjects", "Medical imaging draws on research {} physics and medicine."],
+    ["draw on", "Phrasal verb", "make use of knowledge, experience or another resource", "explore other fields", "A computer scientist can {} linear algebra to understand a model’s predictions."],
+    ["strike a balance", "Idiom · neutral", "give two competing needs an appropriate share of attention", "dedicate their whole time and attention just to blindly get a qualification", "An elective can help students {} between breadth and depth."]
   ]}
 ];
 const vocabulary = vocabularyGroups.flatMap(group=>group.entries.map(([term,type,meaning,original,example])=>
