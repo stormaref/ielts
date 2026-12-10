@@ -236,6 +236,13 @@ function renderTest() {
   const writingReviews=reviewsForTest(book,test);
   const hasListening=book===recordedListening.book && test===recordedListening.test;
   if (hasListening) content.append(recordedScoreCard());
+  const readings=readingResultsFor(book,test);
+  for (const reading of readings) {
+    const result=node('section',undefined,'recorded-score');
+    result.append(node('h2','Recorded Reading result'),
+      node('strong',reading.raw+'/40 · estimated band '+estimatedBand(reading.raw).toFixed(1)),node('p',reading.date));
+    content.append(result);
+  }
   const reviewedWriting=writingReviews.at(-1);
   if (reviewedWriting) {
     const result=node('section',undefined,'recorded-score');
@@ -244,7 +251,7 @@ function renderTest() {
     if (estimate!=null) result.append(node('strong','Estimated band '+estimate.toFixed(1)));
     result.append(node('p',reviewedWriting.date));content.append(result);
   }
-  if (hasListening || reviewedWriting) content.append(node('h2','Current attempt','attempt-heading'));
+  if (hasListening || readings.length || reviewedWriting) content.append(node('h2','Current attempt','attempt-heading'));
   const speaking=speakingEstimateFor(book,test);
   if (speaking) {
     const result=node('section',undefined,'recorded-score');
@@ -293,6 +300,11 @@ function libraryTest(b,t) {
   if(b===recordedListening.book && t===recordedListening.test && !rawTotal(b,t,'Listening') && bands.Listening==null) {
     marks.unshift('Listening '+recordedRaw+'/40 recorded');
     bands.Listening=estimatedBand(recordedRaw);
+  }
+  const reading=readingResultsFor(b,t).at(-1);
+  if (reading && bands.Reading==null && !rawTotal(b,t,'Reading')) {
+    bands.Reading=estimatedBand(reading.raw);
+    marks.push('Reading '+reading.raw+'/40 recorded');
   }
   const latest=reviewsForTest(b,t).filter(i=>writingEstimate(i)!=null).at(-1);
   if (latest && bands.Writing==null) {

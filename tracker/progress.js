@@ -2,6 +2,12 @@
 
 const recordedListening = {book:18, test:1, date:'2026-12-03', raw:38};
 const recordedRaw = recordedListening.raw;
+const readingResults = [
+  {book:18,test:2,date:'2026-12-10',raw:37,writingId:'18-2-2026-12-10'}
+];
+function readingResultsFor(book,test) {
+  return readingResults.filter(r=>r.book===book && r.test===test).sort((a,b)=>a.date.localeCompare(b.date));
+}
 
 // Personal practice scoring: use 80% of the nine available pronunciation points.
 function speakingPracticeBand(otherCriteriaMean) {
@@ -58,6 +64,8 @@ function scoreHistory() {
     const label = 'Cambridge '+b+' · Test '+t;
     const hasRecordedListening = b===recordedListening.book && t===recordedListening.test;
     const speaking=speakingEstimateFor(b,t);
+    const readings=readingResultsFor(b,t);
+    const reading=readings.at(-1);
     const originalWritingId = '18-1-2026-12-04';
     for (const submission of attempts.slice(0,-1)) {
       const bands={Writing:writingEstimate(submission)}, rawMarks={};
@@ -65,7 +73,12 @@ function scoreHistory() {
         bands.Listening=estimatedBand(recordedRaw); rawMarks.Listening=recordedRaw;
       }
       if (speaking?.writingId===submission.id) bands.Speaking=speaking.band;
-      rows.push({label,b,t,date:submission.date,scores:bands,raw:rawMarks});
+      const pairedReading=readings.find(r=>r.writingId===submission.id);
+      if (pairedReading) {
+        rawMarks.Reading=pairedReading.raw;
+        bands.Reading=estimatedBand(pairedReading.raw);
+      }
+      rows.push({label,b,t,date:[submission.date,pairedReading?.date || ''].sort().at(-1),scores:bands,raw:rawMarks});
     }
     const recorded = hasRecordedListening && (!latest || latest.id===originalWritingId);
     const archivedScores = {}, archivedRaw = {};
@@ -73,12 +86,21 @@ function scoreHistory() {
       archivedScores.Listening = estimatedBand(recordedRaw);
       archivedRaw.Listening = recordedRaw;
     }
+    const includeReading=reading && (!reading.writingId || latest?.id===reading.writingId);
+    for (const attempt of readings) {
+      if ((includeReading && attempt===reading) || attempts.some(w=>w.id===attempt.writingId)) continue;
+      rows.push({label,b,t,date:attempt.date,scores:{Reading:estimatedBand(attempt.raw)},raw:{Reading:attempt.raw}});
+    }
+    if (includeReading) {
+      archivedRaw.Reading=reading.raw;
+      archivedScores.Reading=estimatedBand(reading.raw);
+    }
     const includeSpeaking=speaking && (!speaking.writingId || latest?.id===speaking.writingId);
     if (includeSpeaking) archivedScores.Speaking=speaking.band;
     if (latest) archivedScores.Writing = writingEstimate(latest);
-    const retake = (recorded && raw.Listening!=null && raw.Listening!==recordedRaw) ||
+    const retake = Object.entries(archivedRaw).some(([s,n])=>raw[s]!=null && raw[s]!==n) ||
       Object.entries(archivedScores).some(([s,value])=>scores[s]!=null && scores[s]!==value);
-    const archiveDate=[latest?.date,recorded && recordedListening.date,includeSpeaking && speaking.date].filter(Boolean).sort().at(-1);
+    const archiveDate=[latest?.date,includeReading && reading.date,recorded && recordedListening.date,includeSpeaking && speaking.date].filter(Boolean).sort().at(-1);
     if (retake) {
       rows.push({label,b,t,date:archiveDate,scores:archivedScores,raw:archivedRaw});
     } else {
