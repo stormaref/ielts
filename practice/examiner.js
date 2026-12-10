@@ -1,6 +1,6 @@
 'use strict';
 
-function mountExaminer(box, book, test, recording, timers, signal) {
+function mountExaminer(box, book, test, recording, timers, progress, signal) {
   const part = Number(box.dataset.part);
   const article = box.closest('.section').querySelector('article');
   const questions = part === 2
@@ -19,13 +19,6 @@ function mountExaminer(box, book, test, recording, timers, signal) {
   const status = panel.querySelector('.turn-status');
   const question = panel.querySelector('.turn-question');
   const clock = panel.querySelector('.prep-clock');
-  const autoLabel = document.createElement('label');
-  const auto = document.createElement('input');
-  auto.type = 'checkbox';
-  auto.checked = true;
-  autoLabel.className = 'turn-auto';
-  autoLabel.append(auto, ' Ask the next question after I pause for 4 seconds');
-  if (part !== 2) panel.querySelector('.turn-actions').after(autoLabel);
   let cueList;
   if (part === 2) {
     const hints = [...article.querySelectorAll('li,p')].filter(el => el.tagName === 'LI' || /^and explain/i.test(el.textContent));
@@ -42,6 +35,8 @@ function mountExaminer(box, book, test, recording, timers, signal) {
   audio.preload = 'auto';
   panel.append(audio);
   let phase, index = 0, run = 0, stream, interval, beginCue = false;
+
+  let microphoneReady, aloudOnly = false;
 
   function display(next, message, action) {
     phase = next;
@@ -69,33 +64,34 @@ function mountExaminer(box, book, test, recording, timers, signal) {
     stream?.getTracks().forEach(track => track.stop());
     stream = null;
     question.textContent = '';
-    display(complete ? 'complete' : 'idle', complete ? 'Part complete.' : 'Hear each prompt, then answer aloud.', complete ? 'Practise again' : 'Start conversation');
+    const next = progress.read();
+    if (complete || next === questions.length) display('complete','Part complete.','Practise again');
+    else if (next > 0 && next < questions.length) display('idle','Next up · Question ' + (next+1) + ' of ' + questions.length,'Resume conversation');
+    else display('idle','Hear each prompt, then answer aloud.','Start conversation');
   }
 
-  function answer() {
+  async function answer() {
+    const token = run;
     clearInterval(interval);
     timers.stop(audio);
+    if (!aloudOnly && !stream) {
+      display('request','Allow microphone access to record your reply.','');
+      await microphoneReady;
+      if (token !== run) return;
+      if (!stream) {
+        display('permission','Microphone unavailable. Check permission or practise aloud.','Try microphone again');
+        return;
+      }
+    }
     const name = part === 2 ? 'Long turn' : 'Question ' + (index + 1);
     const last = index + 1 === questions.length;
-    display('reply', stream ? 'Your turn · recording' : 'Your turn · practising aloud', last ? 'Finish part' : 'Finish answer');
-    const token = run;
+    display('reply', stream ? 'Your turn · recording' : 'Your turn · practising aloud', stream ? 'Stop recording' : last ? 'Finish part' : 'Finish answer');
     if (stream) {
       stream.getAudioTracks().forEach(track => { track.enabled = true; });
       const copy = stream.clone();
-      let voiced = 0, lastVoice = 0, sampleAt = performance.now();
-      function onLevel(rms) {
-        if (phase !== 'reply' || token !== run || part === 2) return;
-        const now = performance.now();
-        if (rms >= 0.015) {
-          if (now - lastVoice > 1000 && voiced < 400) voiced = 0;
-          voiced += Math.min(100, now - sampleAt);
-          lastVoice = now;
-        } else if (auto.checked && voiced >= 400 && now - lastVoice >= 4000) {
-          finishAnswer();
-        }
-        sampleAt = now;
-      }
-      if (!recording.start(copy, name, onLevel)) {
+      if (!recording.start(copy, name)) {
+        primary.textContent = last ? 'Finish part' : 'Finish answer';
+        aloudOnly = true;
         copy.getTracks().forEach(track => track.stop());
         stream.getTracks().forEach(track => track.stop());
         stream = null;
@@ -153,44 +149,51 @@ function mountExaminer(box, book, test, recording, timers, signal) {
     timers.stop(audio);
     await finished;
     if (token !== run) return;
-    if (++index === questions.length) stop(true);
+    progress.save(++index);
+    if (index === questions.length) stop(true);
     else playPrompt();
   }
 
-  async function start() {
-    const token = ++run;
-    index = 0;
-    box.querySelectorAll('.recorded-clip audio').forEach(player => player.pause());
-    display('request', 'Allow microphone access to record your replies.', '');
+  async function requestMicrophone(token) {
     try {
-      if (!window.MediaRecorder) throw Error('Recording unavailable');
+      if (!window.MediaRecorder) return;
       const mic = await navigator.mediaDevices.getUserMedia({audio:true});
       if (token !== run) { mic.getTracks().forEach(track => track.stop()); return; }
       stream = mic;
       stream.getAudioTracks().forEach(track => { track.enabled = false; });
-      playPrompt();
-    } catch {
-      if (token === run) display('permission', 'Microphone unavailable. Check your browser permission or answer aloud.', 'Try microphone again');
-    }
+    } catch { /* Offer retry or aloud practice when it is the learner's turn. */ }
+  }
+
+  function start() {
+    const token = ++run;
+    const next = progress.read();
+    index = next >= 0 && next < questions.length ? next : 0;
+    if (!index && next) progress.save(0);
+    box.querySelectorAll('.recorded-clip audio').forEach(player => player.pause());
+    aloudOnly = false;
+    playPrompt();
+    microphoneReady = requestMicrophone(token);
   }
 
   audio.addEventListener('playing', () => { if (phase === 'prompt') timers.start(audio); });
   audio.addEventListener('waiting', () => timers.stop(audio));
   primary.onclick = () => {
     if (phase === 'reply') finishAnswer();
+    else if (phase === 'permission') { microphoneReady = requestMicrophone(run); answer(); }
     else if (phase === 'prepare') playPrompt(true);
     else if (phase === 'blocked') playPrompt(beginCue);
     else if (phase === 'unavailable') afterQuestion();
     else start();
   };
   end.onclick = () => stop();
-  aloud.onclick = () => playPrompt();
+  aloud.onclick = () => { aloudOnly = true; answer(); };
   box.addEventListener('play', event => {
     if (event.target !== audio && box.hasAttribute('data-conversation')) event.target.pause?.();
   }, true);
   const leave = () => { if (phase !== 'idle' && phase !== 'complete') stop(); };
   box.addEventListener('restart-part', () => stop());
   box.addEventListener('leave-part', leave);
+  box.addEventListener('enter-part', start);
   window.addEventListener('pagehide', leave, {signal});
   signal.addEventListener('abort', leave, {once:true});
   stop();

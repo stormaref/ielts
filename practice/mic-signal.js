@@ -1,6 +1,6 @@
 'use strict';
 
-function showMicrophoneSignal(canvas, recorder, onLevel) {
+function showMicrophoneSignal(canvas, recorder) {
   const pen = canvas?.getContext('2d');
   if (!pen || !window.AudioContext) return;
 
@@ -25,7 +25,6 @@ function showMicrophoneSignal(canvas, recorder, onLevel) {
       let sum = 0;
       for (const sample of samples) sum += sample * sample;
       const rms = Math.sqrt(sum / samples.length);
-      onLevel?.(rms);
       history.copyWithin(0, 1);
       history[history.length - 1] = Math.min(1, Math.sqrt(rms) * 2);
       pen.clearRect(0, 0, canvas.width, canvas.height);

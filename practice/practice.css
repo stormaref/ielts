@@ -214,6 +214,4 @@ fieldset > .answer-correction,.match + .answer-correction { display:table; margi
 .prep-clock { font-variant-numeric:tabular-nums; font-weight:700; }
 .recorder[data-conversation] > .record { display:none; }
 .recorder { margin-bottom:1rem; }
-.turn-auto { display:flex; align-items:center; gap:.5rem; margin-top:.75rem; font-size:.9rem; }
-.turn-auto input { accent-color:var(--teal); }
 .recorder[data-conversation] .clips .play-toggle,.recorder[data-conversation] .clips input[type=range] { visibility:hidden; }

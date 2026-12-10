@@ -13,7 +13,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
     : '<button id="timer">Start timer</button>';
   const clockMarkup=skill==='Listening'?'':`<div class="clock"><span id="clock" aria-label="Time remaining"></span>${timerControls}</div>`;
   host.dataset.skill=skill;
-  root.innerHTML=`<link rel="stylesheet" href="practice/practice.css?v=voice1">
+  root.innerHTML=`<link rel="stylesheet" href="practice/practice.css?v=saved-voice1">
     <main><div class="toolbar"><h1>${skill}</h1><nav aria-label="Test sections">${nav}</nav>${clockMarkup}</div>
     <div class="parts" aria-label="${skill} parts">${tabs}</div>${data.tracks || ''}${data.parts.join('')}</main>
     <footer><span id="save-state" role="status"></span><button id="submit-part"></button><span id="result-notice" role="status"></span><button id="download">${objective(skill)?'Download marked answers':'Download answers'}</button></footer>`;
@@ -222,6 +222,10 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
     if (Number(btn.dataset.tab) === state.tab) return;
     if (activeRecorder?.state === 'recording') activeRecorder.stop();
     showPart(Number(btn.dataset.tab));
+    if (skill === 'Speaking') {
+      panePicker.children[1].click();
+      sections[state.tab-1].querySelector('.recorder').dispatchEvent(new Event('enter-part'));
+    }
     changeAddress(url(book,test,skill,state.tab),true);
     persist();
   }));
@@ -320,12 +324,15 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   });
 
+  const recordingScope = n => book+'-'+test+'/'+n;
   for (const box of root.querySelectorAll('.recorder')) {
     const btn = box.querySelector('.record');
     box.closest('.response').prepend(box);
     const note = box.querySelector('.rec-status');
     const clips = box.querySelector('.clips');
-    let takeNumber = 0, generation = 0, currentRecorder;
+    const scope = recordingScope(box.dataset.part);
+    let takeNumber = 0, generation = 0, currentRecorder, takeFinished;
+    let restoring = true;
     const elapsed = document.createElement('span');
     elapsed.className = 'rec-elapsed';
     elapsed.setAttribute('role', 'timer');
@@ -352,80 +359,151 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
       btn.textContent = 'Record response';
       btn.disabled = false;
     });
-    function startRecording(stream, label, onLevel) {
+
+    function renderClip(take, blob, saved = true) {
+      const url = URL.createObjectURL(blob);
+      const mimeType = blob.type || take.mime;
+      const existing = [...clips.children].find(el => el.dataset.take === take.id);
+      if (existing) discardClip(existing);
+      const player = document.createElement('audio');
+      player.addEventListener('playing', () => startSpeakingTimer(player));
+      for (const event of ['pause','ended','waiting','emptied','error']) {
+        player.addEventListener(event, () => stopSpeakingTimer(player));
+      }
+      player.dataset.src = url;
+      player.dataset.seconds = take.seconds;
+      player.setAttribute('aria-label','Speaking part '+box.dataset.part+' recording');
+
+      const clip = document.createElement('div');
+      clip.className = 'recorded-clip';
+      clip.dataset.take = take.id;
+      const title = document.createElement('strong');
+      title.textContent = (take.label ? take.label + ' · ' : '') + 'Take ' + take.number;
+      const actions = document.createElement('div');
+      actions.className = 'clip-actions';
+      const download = document.createElement('button');
+      download.type = 'button';
+      download.textContent = 'Download';
+      download.setAttribute('aria-label', 'Download ' + title.textContent);
+      download.onclick = () => {
+        const link = document.createElement('a');
+        link.href = url;
+        const extension = mimeType.split(';')[0].split('/')[1] || 'webm';
+        link.download = testName + ' - Speaking Part ' + box.dataset.part + ' - ' + title.textContent + '.' + extension;
+        link.click();
+      };
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = 'Remove';
+      remove.setAttribute('aria-label', 'Remove ' + title.textContent);
+      remove.onclick = async () => {
+        if (!confirm('Remove ' + title.textContent + ' from Speaking Part ' + box.dataset.part + '?')) return;
+        try { await speakingRecordings.remove(scope,take.id); }
+        catch {
+          if (saved) { note.textContent = 'Could not remove this saved reply. Please try again.'; return; }
+        }
+        discardClip(clip);
+        if (!box.dataset.recording) {
+          const last = clips.querySelector('.recorded-clip:last-child audio');
+          elapsed.hidden = !last;
+          if (last) elapsed.textContent = mediaTime(Number(last.dataset.seconds));
+          btn.textContent = last ? 'Record again' : 'Record response';
+          note.textContent = 'Recording removed.';
+        }
+        btn.focus();
+      };
+      actions.append(download,remove);
+      clip.append(title,player,actions);
+      if (take.partial) clip.append(node('small','Recovered from an interrupted recording.'));
+      if (!saved) clip.append(node('small','Browser storage unavailable. Download this reply to keep it.'));
+      clips.append(clip);
+      loadMedia(player,life.signal);
+      takeNumber = Math.max(takeNumber,take.number);
+    }
+
+    async function restoreClips() {
+      const version = generation;
+      try {
+        const takes = await speakingRecordings.load(scope);
+        if (closed || generation !== version) return;
+        for (const take of takes) renderClip(take,take.blob);
+        if (takes.length) {
+          elapsed.hidden = false;
+          elapsed.textContent = mediaTime(takes.at(-1).seconds);
+          btn.textContent = 'Record again';
+          note.textContent = 'Recordings saved in this browser.';
+        }
+      } catch {
+        note.textContent = 'Browser storage unavailable. Download your replies to keep them.';
+      } finally {
+        restoring = false;
+        if (!closed && generation === version) { btn.disabled = false; examiner.manualBusy(false); }
+      }
+    }
+
+    window.addEventListener('speaking-reply-saved', e => {
+      if (e.detail.take.scope === scope) renderClip(e.detail.take,e.detail.blob);
+    },{signal:life.signal});
+    function startRecording(stream, label) {
       const takeGeneration = generation;
       let recorder;
       try {
         recorder = new MediaRecorder(stream);
         const buffers = [];
+        const take = {scope,id:crypto.randomUUID(),number:++takeNumber,label:label || '',created:Date.now(),mime:recorder.mimeType};
+        let opened;
+        let settle;
+        takeFinished = new Promise(resolve => { settle = resolve; });
         let started, refresh;
         function updateElapsed() {
           const seconds = (performance.now() - started) / 1000;
           elapsed.textContent = mediaTime(seconds);
           return seconds;
         }
-        recorder.ondataavailable = event => { if (event.data.size) buffers.push(event.data); };
-        recorder.onstop = () => {
-          clearInterval(refresh);
-          stopSpeakingTimer(recorder);
-          if (activeRecorder === recorder) activeRecorder = null;
-          stream.getTracks().forEach(track => track.stop());
-          if (closed || takeGeneration !== generation) return;
-          examiner.manualBusy(false);
-          delete box.dataset.recording;
-          const recordedSeconds = updateElapsed();
-          const mimeType = buffers[0]?.type || recorder.mimeType;
-          const url = URL.createObjectURL(new Blob(buffers, {type:mimeType}));
-          const player = document.createElement('audio');
-          player.addEventListener('playing', () => startSpeakingTimer(player));
-          for (const event of ['pause','ended','waiting','emptied','error']) {
-            player.addEventListener(event, () => stopSpeakingTimer(player));
+        recorder.ondataavailable = async event => {
+          if (!event.data.size || takeGeneration !== generation) return;
+          const piece = buffers.push(event.data);
+          const seconds = (performance.now() - started) / 1000;
+          if (await opened && takeGeneration === generation) {
+            try { await speakingRecordings.checkpoint(take,piece,event.data,seconds); }
+            catch { if (!closed) note.textContent = 'Checkpoint unavailable. Finish and download this reply.'; }
           }
-          player.dataset.src = url;
-          player.dataset.seconds = recordedSeconds;
-          player.setAttribute('aria-label','Speaking part '+box.dataset.part+' recording');
-
-          const clip = document.createElement('div');
-          clip.className = 'recorded-clip';
-          const title = document.createElement('strong');
-          title.textContent = (label ? label + ' · ' : '') + 'Take ' + (++takeNumber);
-          const actions = document.createElement('div');
-          actions.className = 'clip-actions';
-          const download = document.createElement('button');
-          download.type = 'button';
-          download.textContent = 'Download';
-          download.setAttribute('aria-label', 'Download ' + title.textContent);
-          download.onclick = () => {
-            const link = document.createElement('a');
-            link.href = url;
-            const extension = mimeType.split(';')[0].split('/')[1] || 'webm';
-            link.download = testName + ' - Speaking Part ' + box.dataset.part + ' - ' + title.textContent + '.' + extension;
-            link.click();
-          };
-          const remove = document.createElement('button');
-          remove.type = 'button';
-          remove.textContent = 'Remove';
-          remove.setAttribute('aria-label', 'Remove ' + title.textContent);
-          remove.onclick = () => {
-            if (!confirm('Remove ' + title.textContent + ' from Speaking Part ' + box.dataset.part + '?')) return;
-            discardClip(clip);
-            if (!box.dataset.recording) {
-              const last = clips.querySelector('.recorded-clip:last-child audio');
-              elapsed.hidden = !last;
-              if (last) elapsed.textContent = mediaTime(Number(last.dataset.seconds));
-              btn.textContent = last ? 'Record again' : 'Record response';
-              note.textContent = 'Recording removed.';
-            }
-            btn.focus();
-          };
-          actions.append(download,remove);
-          clip.append(title,player,actions);
-          clips.append(clip);
-          loadMedia(player,life.signal);
-          btn.textContent = 'Record again';
-          note.textContent = 'Download to keep this recording.';
         };
-        recorder.start();
+        recorder.onstop = async () => {
+          try {
+            clearInterval(refresh);
+            stopSpeakingTimer(recorder);
+            if (activeRecorder === recorder) activeRecorder = null;
+            stream.getTracks().forEach(track => track.stop());
+            if (takeGeneration !== generation) return;
+            if (!closed) { btn.disabled = true; note.textContent = 'Saving reply…'; }
+            const mimeType = buffers[0]?.type || recorder.mimeType;
+            const seconds = (performance.now() - started) / 1000;
+            const blob = new Blob(buffers,{type:mimeType});
+            let saved = false;
+            if (blob.size && await opened && takeGeneration === generation) {
+              try {
+                saved = await speakingRecordings.finish(take,blob,seconds);
+              } catch { /* Keep the in-memory take available for download. */ }
+            }
+            if (takeGeneration !== generation) return;
+            const finishedTake = {...take,seconds};
+            if (closed) {
+              if (saved) window.dispatchEvent(new CustomEvent('speaking-reply-saved',{detail:{take:finishedTake,blob}}));
+              return;
+            }
+            examiner.manualBusy(false);
+            btn.disabled = false;
+            delete box.dataset.recording;
+            if (!blob.size) { note.textContent = 'No audio was captured. Please record again.'; return; }
+            renderClip(finishedTake,blob,saved);
+            elapsed.textContent = mediaTime(seconds);
+            btn.textContent = 'Record again';
+            note.textContent = saved ? 'Saved in this browser.' : 'Download this reply before leaving.';
+          } finally { settle(); }
+        };
+        recorder.start(1000);
+        opened = speakingRecordings.start(take).then(() => true, () => false);
         started = performance.now();
         updateElapsed();
         elapsed.hidden = false;
@@ -435,7 +513,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
         btn.textContent = 'Stop recording';
         note.textContent = 'Recording…';
         box.dataset.recording = 'true';
-        window.showMicrophoneSignal?.(box.querySelector('.mic-signal'), recorder, onLevel);
+        window.showMicrophoneSignal?.(box.querySelector('.mic-signal'), recorder);
         return true;
       } catch {
         if (takeGeneration === generation) note.textContent = 'Microphone unavailable. Check browser permission or record on your phone.';
@@ -445,16 +523,28 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
 
     function stopRecording() {
       const recorder = currentRecorder;
-      if (recorder?.state !== 'recording') return;
-      const stopped = new Promise(resolve => recorder.addEventListener('stop',resolve,{once:true}));
-      recorder.stop();
-      return stopped;
+      if (recorder?.state === 'recording') recorder.stop();
+      return takeFinished;
     }
     const examiner = mountExaminer(box,book,test,{start:startRecording,stop:stopRecording},
-      {start:startSpeakingTimer,stop:stopSpeakingTimer},life.signal);
+      {start:startSpeakingTimer,stop:stopSpeakingTimer},{
+        read: () => state.speakingTurns?.[box.dataset.part] || 0,
+        save(next) {
+          state.speakingTurns = {...state.speakingTurns,[box.dataset.part]:next};
+          state.editedAt = Date.now();
+          persist();
+        }
+      },life.signal);
+    btn.disabled = true;
+    examiner.manualBusy(true);
+    restoreClips();
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && currentRecorder?.state === 'recording') currentRecorder.requestData();
+    },{signal:life.signal});
     box.addEventListener('restart-part', () => examiner.manualBusy(false));
     btn.addEventListener('click', async () => {
-      if (activeRecorder?.state === 'recording') { activeRecorder.stop(); return; }
+      if (restoring) return;
+      if (activeRecorder?.state === 'recording') { btn.disabled = true; activeRecorder.stop(); return; }
       const takeGeneration = generation;
       examiner.manualBusy(true);
       btn.disabled = true;
@@ -500,11 +590,16 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
   restart.type = 'button';
   restart.textContent = 'Restart ' + skill;
   root.querySelector('footer').append(restart);
-  restart.onclick = () => {
-    const contents = skill === 'Speaking' ? 'recordings in this session, notes' : skill === 'Reading' ? 'answers and annotations' : 'answers';
+  restart.onclick = async () => {
+    const contents = skill === 'Speaking' ? 'recordings saved in this browser, notes' : skill === 'Reading' ? 'answers and annotations' : 'answers';
     if (!confirm('Restart ' + skill + ' for ' + testName + '? This clears your ' + contents +
         ', saved results and feedback for all ' + sections.length + ' parts of this skill.')) return;
     restart.disabled = true;
+    if (skill === 'Speaking') {
+      try { await speakingRecordings.clear(sections.map((_,i) => recordingScope(i+1))); }
+      catch { restart.disabled = false; responseNotice.textContent = 'Could not clear saved recordings. Please try again.'; return; }
+      sections.forEach(section => section.querySelector('.recorder').dispatchEvent(new Event('restart-part')));
+    }
     restartSkill(book,test,skill);
   };
   const partName = n => partType[0].toUpperCase() + partType.slice(1) + ' ' + n;
@@ -541,16 +636,21 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
     responseNotice.textContent = markPart(book,test,skill,state.tab,state);
     showCorrections(state.tab);
   };
-  function restartPart(n) {
+  async function restartPart(n) {
     const saved=read(draftKey);
     if ((saved?.attemptStartedAt || 0)!==(state.attemptStartedAt || 0)) {
       responseNotice.textContent='This attempt changed in another tab. Reload before restarting.';
       return;
     }
+    if (skill === 'Speaking') {
+      try { await speakingRecordings.clear([recordingScope(n)]); }
+      catch { responseNotice.textContent='Could not clear saved recordings. Please try again.'; return; }
+    }
     const answers={...(saved?.answers || state.answers)};
     for(const key of Object.keys(snapshot(book,test,skill,n,answers))) delete answers[key];
     state.answers=answers;
     readingTools?.clear(n);
+    if (state.speakingTurns) delete state.speakingTurns[n];
     state.attemptStartedAt=state.editedAt=Math.max(Date.now(),(state.attemptStartedAt || 0)+1);
     clearRecord(id(book,test,skill,'part',n));
     sections[n-1].querySelector('.recorder')?.dispatchEvent(new Event('restart-part'));
