@@ -62,17 +62,24 @@
 
   let editor;
   const commandButtons=document.querySelectorAll('[data-command]');
-  const colorControls=document.querySelectorAll('select[data-color]');
-  for(const select of colorControls) {
-    const name=select.dataset.color;
-    select.add(new Option(name==='highlight'?'None':'Default',''));
-    for(const color of Object.keys(WordReviewTools.colorPalettes[name])) {
-      const label=color==='lightGray'?'Light gray':color[0].toUpperCase()+color.slice(1);
-      select.add(new Option(label,color));
+  const palettes=document.querySelectorAll('[data-palette]');
+  for(const palette of palettes) {
+    const name=palette.dataset.palette;
+    const resetLabel=name==='highlight'?'Clear highlight':'Reset text color';
+    const colors=WordReviewTools.colorPalettes[name];
+    for(const color of [...Object.keys(colors),'']) {
+      const label=color==='lightGray'?'Light gray':color;
+      const action=color?(name==='highlight'?'Highlight: ':'Text color: ')+label:resetLabel;
+      const swatch=node('button',undefined,'color-swatch');
+      swatch.type='button';
+      swatch.value=color;
+      swatch.title=action;
+      swatch.setAttribute('aria-label',action);
+      if(color) swatch.style.setProperty('--swatch',colors[color]);
+      swatch.onpointerdown=event=>{if(event.button===0) event.preventDefault();};
+      swatch.onclick=()=>editor.setColor(name,color);
+      palette.append(swatch);
     }
-    const mixed=new Option('Mixed','mixed');
-    mixed.disabled=true;select.add(mixed);
-    select.onchange=()=>editor.setColor(name,select.value);
   }
   function toolbar() {
     if(!editor) return;
@@ -81,10 +88,9 @@
       if(name==='undo' || name==='redo') b.disabled=!editor.can(name);
       else b.setAttribute('aria-pressed',String(editor.pressed(name)));
     }
-    for(const select of colorControls) {
-      const name=select.dataset.color, color=editor.color(name);
-      select.value=color;
-      select.style.borderBottomColor=WordReviewTools.colorPalettes[name][color] || '';
+    for(const palette of palettes) {
+      const selected=editor.color(palette.dataset.palette);
+      for(const swatch of palette.children) swatch.setAttribute('aria-pressed',String(swatch.value===selected));
     }
     const range=editor.selection();
     el('add-comment').disabled=range.from===range.to;

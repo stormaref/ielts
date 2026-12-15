@@ -19,8 +19,17 @@
 .editor-bar button { border-color:transparent; min-height:2.25rem; background:transparent }
 .tool-group button { min-width:2.2rem; padding:.25rem; font-size:1.1rem }
 .tool-group i,.tool-group u,.tool-group b { font-family:Georgia,serif }
-.color-tools label { display:inline-flex; gap:.3rem; align-items:center; font-size:.8rem; font-weight:600; padding-inline:.2rem }
-.color-tools select { font:inherit; color:inherit; background:white; border:1px solid #becbc1; border-bottom:3px solid #becbc1; border-radius:5px; padding:.26rem; min-height:2rem }
+/* Keep the colors visible as a second row of the document toolbar. */
+.color-tools { flex-basis:100%; display:flex; flex-wrap:wrap; align-items:center; gap:.35rem 1.35rem; border-top:1px solid #d9e1db; margin-top:.2rem; padding-top:.45rem }
+.color-group,.swatch-list { display:flex; align-items:center; flex-wrap:wrap }
+.color-group { gap:.45rem; font-size:.82rem; font-weight:650 }
+.swatch-list { gap:2px }
+.editor-bar .color-swatch { position:relative; display:grid; place-items:center; width:1.8rem; height:1.8rem; min-height:0; padding:0; border:0; border-radius:6px; background:transparent }
+.color-swatch::before { content:""; width:1.1rem; height:1.1rem; border-radius:4px; border:1px solid #0003; background:var(--swatch,white) }
+[data-palette="textColor"] .color-swatch::before { border-radius:50% }
+.color-swatch[value=""]::before { background:linear-gradient(-45deg,white 44%,#a54042 47% 53%,white 56%) }
+.editor-bar .color-swatch[aria-pressed="true"] { outline:2px solid #234638; outline-offset:-2px; background:white }
+.editor-bar .color-swatch:focus-visible { outline:3px solid #1768b2; outline-offset:1px }
 .ProseMirror [data-highlight] .annotated,.ProseMirror [data-highlight] .inserted { background-color:transparent }
 .ProseMirror [data-textcolor] .inserted { color:inherit }
 .editor-bar button:hover,.editor-bar button[aria-pressed=true] { background:#dcebe2; color:#173c30 }
@@ -47,6 +56,9 @@
 .quote-button { width:100%; max-height:6rem; overflow:auto; text-align:left; background:#fff1ca; border:0; margin:0 0 .5rem; font-family:Georgia,serif; white-space:pre-wrap }
 @media(max-width:760px) {
   .editor-grid { grid-template-columns:1fr }
+  .color-tools { gap:.35rem 1rem }
+  .color-group { flex-wrap:nowrap }
+  .color-group > span { min-width:3.4rem }
   .editor-bar { gap:.2rem }
   .editor-bar button { font-size:.83rem; padding:.35rem }
   .editor-paper { padding:1.4rem }

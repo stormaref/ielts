@@ -6,11 +6,11 @@
   <base href="../">
   <title>Examiner workspace · IELTS Practice</title>
   <link rel="stylesheet" href="tracker/tracker.css?v=scoring2">
-  <link rel="stylesheet" href="tracker/examiner.css?v=editorcolors1">
+  <link rel="stylesheet" href="tracker/examiner.css?v=swatches1">
   <script defer src="tracker/dom.js?v=taskpages1"></script>
   <script defer src="tracker/writing-submissions.js?v=examiner1"></script>
   <script defer src="tracker/review-word.bundle.js?v=editorcolors1"></script>
-  <script defer src="tracker/examiner-workspace.js?v=editorcolors1"></script>
+  <script defer src="tracker/examiner-workspace.js?v=swatches1"></script>
 </head>
 <body class="document-workspace">
   <header class="masthead"><div class="mast-inner"><a class="brand" href="index.html">IELTS Practice</a><span id="location">Examiner workspace</span><a id="back-review" href="index.html?view=reviews">Writing reviews</a></div></header>
@@ -20,13 +20,13 @@
       <nav class="editor-bar" aria-label="Document tools">
         <div class="tool-group" aria-label="History"><button data-command="undo" aria-label="Undo" title="Undo">↶</button><button data-command="redo" aria-label="Redo" title="Redo">↷</button></div>
         <div class="tool-group" aria-label="Text style"><button data-command="bold" aria-label="Bold" title="Bold"><b>B</b></button><button data-command="italic" aria-label="Italic" title="Italic"><i>I</i></button><button data-command="underline" aria-label="Underline" title="Underline"><u>U</u></button></div>
-        <div class="tool-group color-tools">
-          <label>Highlight <select data-color="highlight" aria-label="Highlight color"></select></label>
-          <label>Text color <select data-color="textColor" aria-label="Text color"></select></label>
-        </div>
         <button id="add-comment" title="Select text to add a comment">Add comment</button>
         <button id="markup" aria-pressed="false">Show changes</button>
         <button id="export-review">Download Word review</button>
+        <div class="color-tools">
+          <div class="color-group" role="group" aria-labelledby="highlight-label"><span id="highlight-label">Highlight</span><div class="swatch-list" data-palette="highlight"></div></div>
+          <div class="color-group" role="group" aria-labelledby="ink-label"><span id="ink-label">Text color</span><div class="swatch-list" data-palette="textColor"></div></div>
+        </div>
       </nav>
       <div class="editor-grid">
         <article class="editor-paper"><h1 id="title"></h1><div id="essay"></div><footer><span id="count"></span><span id="save-status" role="status"></span></footer></article>
