@@ -229,3 +229,11 @@ button.writing-excerpt:focus,.excerpt-comment:focus { outline:3px solid #25676a;
 .marked-sheet > details { margin-top:1rem }
 #content:has(.marked-sheet) > label { display:block; margin-block:1rem }
 .answer-error { display:block; color:#903d24; font-size:.75rem; font-weight:650 }
+
+.examiner-badge { display:inline-flex; align-items:center; gap:.32rem; padding:.2rem .55rem; border-radius:5px; background:#e1f1e8; color:#19563d; font-family:inherit; font-size:.74rem; font-weight:650; line-height:1.4 }
+.examiner-badge::before { content:"✓"; font-size:.83rem }
+.score-reviews,.task-review-button { display:flex; align-items:center; gap:.45rem .65rem; flex-wrap:wrap }
+.score-reviews { margin-top:.45rem; font-size:.8rem; display:grid; grid-template-columns:repeat(2,max-content); justify-items:start }
+.score-reviews .examiner-badge { grid-column:1/-1 }
+.score-reviews a { text-underline-offset:.16em }
+.review-meta .examiner-badge { margin-inline-start:.65rem }

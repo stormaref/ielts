@@ -14,11 +14,30 @@
   el('back-review').textContent='← Essay and feedback';
 
   const originalParagraphs=task.text.split(/\n\s*\n/), original=originalParagraphs.join('\n');
-  const key='ielts-examiner-v1/'+item.id+'/'+task.number;
+  const review=examinerReview(item,task);
+  const previousKey='ielts-examiner-v1/'+item.id+'/'+task.number;
+  const useReview=review && params.get('draft')!=='previous';
+  const key=useReview?previousKey+'/examiner':previousKey;
+  if(reviewedByExaminer(item,task)) el('context').append(examinerBadge());
   let draft={version:2,original:task.text,document:WordReviewTools.paragraphDocument(originalParagraphs),
     comments:[],band:'',general:''};
   let status='Draft saves in this browser';
+  if(useReview) {
+    draft.document=review.document;
+    const revised=review.document.content.map(p=>p.content.map(r=>r.text).join('')).join('\n');
+    draft.comments=review.comments.map(comment=>({...comment,
+      source:WordReviewTools.mapPassage(revised,original,comment.from,comment.to)}));
+    draft.general=review.general;
+    draft.band=task.examinerBand?.toFixed(1) || '';
+    status='Examiner review loaded';
+  }
   try {
+    if(review && localStorage.getItem(previousKey)) {
+      const other=new URL(location.href);
+      if(useReview) other.searchParams.set('draft','previous');
+      else other.searchParams.delete('draft');
+      el('context').append(link(useReview?'Open previous draft':'Open examiner review',other.href,'draft-switch'));
+    }
     const saved=JSON.parse(localStorage.getItem(key));
     if(saved?.original===task.text) {
       if(saved.version===2) draft=saved;

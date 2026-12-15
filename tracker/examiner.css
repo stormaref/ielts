@@ -1,6 +1,9 @@
 .examiner-source { padding-bottom:1rem; margin-bottom:1.2rem; border-bottom:1px solid var(--line) }
-.examiner-source details { border-top:1px solid var(--line); padding:.55rem 0 }
-.examiner-source summary { cursor:pointer; font-weight:600 }
+.examiner-paragraph { margin-top:1.1rem }
+.examiner-paragraph button { font-size:.8rem; padding:.32rem .65rem }
+.examiner-source blockquote { margin:.5rem 0; padding:.5rem .7rem; background:#fff5d8; font-family:Georgia,serif }
+.editor-margin textarea { min-height:6rem }
+.editor-margin #overall-note { min-height:10rem }
 .examiner-source h3 { margin-top:1rem }
 .examiner-source ul { padding-left:1.3rem; margin:.5rem 0 }
 .word-paragraph { margin:.65rem 0 }
@@ -63,3 +66,5 @@
   .editor-bar button { font-size:.83rem; padding:.35rem }
   .editor-paper { padding:1.4rem }
 }
+
+.draft-switch { margin-inline-start:.75rem; font-size:.88rem; text-underline-offset:.18rem }

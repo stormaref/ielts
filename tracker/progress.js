@@ -87,7 +87,7 @@ function scoreHistory() {
         rawMarks.Reading=pairedReading.raw;
         bands.Reading=estimatedBand(pairedReading.raw);
       }
-      rows.push({label,b,t,date:[submission.date,pairedReading?.date || ''].sort().at(-1),scores:bands,raw:rawMarks});
+      rows.push({label,b,t,submission,date:[submission.date,pairedReading?.date || ''].sort().at(-1),scores:bands,raw:rawMarks});
     }
     const recorded = listening && (!latest || latest.id===listening.writingId);
     const archivedScores = {}, archivedRaw = {};
@@ -111,13 +111,13 @@ function scoreHistory() {
       Object.entries(archivedScores).some(([s,value])=>scores[s]!=null && scores[s]!==value);
     const archiveDate=[latest?.date,includeReading && reading.date,recorded && listening.date,includeSpeaking && speaking.date].filter(Boolean).sort().at(-1);
     if (retake) {
-      rows.push({label,b,t,date:archiveDate,scores:archivedScores,raw:archivedRaw});
+      rows.push({label,b,t,submission:latest,date:archiveDate,scores:archivedScores,raw:archivedRaw});
     } else {
       Object.assign(scores,archivedScores); Object.assign(raw,archivedRaw);
       if (archiveDate) dates.push(archiveDate);
     }
     if (!Object.keys(raw).length && !skills.some(s=>scores[s]!=null)) continue;
-    rows.push({label:'Cambridge '+b+' · Test '+t+(retake?' · Retake':''),b,t,date:dates.sort().at(-1) || '',scores,raw});
+    rows.push({label:'Cambridge '+b+' · Test '+t+(retake?' · Retake':''),b,t,submission:retake?null:latest,date:dates.sort().at(-1) || '',scores,raw});
   }
   rows.sort((a,b)=>a.date.localeCompare(b.date));
   if (localTracker && window.ieltsMockBands) rows.unshift({label:'Initial mock',scores:window.ieltsMockBands,raw:{}});
@@ -142,6 +142,17 @@ function scoreChart() {
     if (entry.date) {
       const time = node('time',new Date(entry.date+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}));
       time.dateTime=entry.date; label.append(time);
+    }
+    const reviewed=entry.submission?.tasks.filter(task=>reviewedByExaminer(entry.submission,task));
+    if(reviewed?.length) {
+      const reviews=node('span',undefined,'score-reviews');
+      reviews.append(examinerBadge());
+      for(const task of reviewed) {
+        const anchor=link('Writing Task '+task.number,reviewUrl(entry.submission,task.number));
+        anchor.setAttribute('aria-label',entry.label+' Writing Task '+task.number+' examiner review');
+        reviews.append(anchor);
+      }
+      label.append(reviews);
     }
     row.append(label);
     for (const s of [...skills,'Overall']) {

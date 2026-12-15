@@ -15,9 +15,14 @@ function writingEstimate(item) {
 function reviewUrl(item,part=item.tasks[0].number) {
   return 'reviews/task-'+part+'.html?submission='+encodeURIComponent(item.id);
 }
+function taskReviewLink(item,task,label) {
+  const button=link(label,reviewUrl(item,task.number),'button task-review-button');
+  if(reviewedByExaminer(item,task)) button.append(examinerBadge());
+  return button;
+}
 function appendTaskReviewButton(container,items,number) {
   const item=items.filter(r=>r.tasks.some(t=>t.number===number)).at(-1);
-  if(item)container.append(link('Review Task '+number,reviewUrl(item,number),'button task-review-button'));
+  if(item)container.append(taskReviewLink(item,item.tasks.find(t=>t.number===number),'Review Task '+number));
 }
 function renderReviewLibrary() {
   document.getElementById('title').textContent='Writing reviews';
@@ -28,7 +33,7 @@ function renderReviewLibrary() {
     box.append(node('h2','Cambridge '+item.book+' · Test '+item.test),
       node('p',item.date+(estimate==null?'':' · Estimated Writing band '+estimate.toFixed(1))));
     const buttons=node('div',undefined,'study-actions');
-    for(const task of item.tasks) buttons.append(link('Review Task '+task.number+' · '+task.title,reviewUrl(item,task.number),'button'));
+    for(const task of item.tasks) buttons.append(taskReviewLink(item,task,'Review Task '+task.number+' · '+task.title));
     box.append(buttons);
     content.append(box);
   }
@@ -47,28 +52,46 @@ function renderWritingReview(number) {
   document.getElementById('title').textContent=title;
   content.append(node('p','Cambridge '+item.book+' · Test '+item.test+' · '+item.date+
     (task.examinerBand != null ? ' · Examiner task band ' : ' · Estimated task band ')+practiceBand(taskScore(task)).toFixed(1),'review-meta'));
+  if(reviewedByExaminer(item,task)) content.querySelector('.review-meta').append(examinerBadge());
   const workspace = 'reviews/examiner.html?submission='+encodeURIComponent(item.id)+'&task='+number;
   content.append(link('Open examiner workspace',workspace,'button examiner-link'));
   const columns=node('div',undefined,'writing-review-columns');
   const essay=node('section',undefined,'submitted-writing'), notes=node('aside',undefined,'writing-feedback');
   essay.append(node('h2','Your submission'));
-  const examiner = examinerFeedback[item.id+'/'+number];
+  const examiner = examinerReview(item,task);
   if (examiner) {
     const section = node('section',undefined,'examiner-source');
-    section.append(node('h2','Examiner feedback'),node('p','From the Word document. Underlining shows the wording marked in red.','quiet'));
-    examiner.paragraphs.forEach((parts,i)=>{
-      const panel=node('details'), para=node('p',undefined,'word-paragraph');
-      panel.open=i===0;
-      for (const run of parts) para.append(typeof run==='string' ? run : node('em',run.red,'word-edit'));
-      const jump=node('button','Show original paragraph');
+    section.append(node('h2','Examiner feedback'));
+    let start=0;
+    for(const [i,paragraph] of examiner.document.content.entries()) {
+      const block=node('section',undefined,'examiner-paragraph');
+      const para=node('p',undefined,'word-paragraph');
+      for(const run of paragraph.content) {
+        const color=run.marks?.find(mark=>mark.type==='textColor');
+        para.append(color?.attrs.color==='red' ? node('em',run.text,'word-edit') : run.text);
+      }
+      const jump=node('button','Compare paragraph '+(i+1));
       jump.type='button';
-      jump.onclick=()=>{const target=document.getElementById('original-'+i);target.focus();target.scrollIntoView({block:'nearest'});};
-      panel.append(node('summary','Paragraph '+(i+1)+' · examiner’s wording'),para,jump);
-      section.append(panel);
-    });
-    const notesList=node('ul');
-    for(const note of examiner.notes) notesList.append(node('li',note));
-    section.append(node('h3','Examiner’s notes'),notesList);
+      jump.onclick=()=>{
+        const target=document.getElementById('original-'+i);
+        target.focus();target.scrollIntoView({block:'nearest'});
+      };
+      block.append(jump,para);
+      const end=start+para.textContent.length;
+      for(const comment of examiner.comments) {
+        if(comment.from<start || comment.from>=end) continue;
+        const card=node('div',undefined,'excerpt-comment');
+        card.append(node('blockquote',comment.quote),node('p',comment.text));
+        block.append(card);
+      }
+      start=end+1;
+      section.append(block);
+    }
+    if(examiner.general) {
+      const notesList=node('ul');
+      for(const note of examiner.general.split('\n')) notesList.append(node('li',note));
+      section.append(node('h3','Overall feedback'),notesList);
+    }
     notes.append(section);
   }
   notes.append(node('h2','Practice feedback'));

@@ -253,7 +253,7 @@ function renderTest() {
   }
   const reviewedWriting=writingReviews.at(-1);
   if (reviewedWriting) for (const task of reviewedWriting.tasks) {
-    published.append(link('Writing Task '+task.number,reviewUrl(reviewedWriting,task.number),'button'));
+    published.append(taskReviewLink(reviewedWriting,task,'Writing Task '+task.number));
   }
   if (published.childElementCount) content.append(node('h2','Published answers'),published);
   const listening=listeningResultFor(book,test);
@@ -350,7 +350,11 @@ function libraryTest(b,t) {
   for(const s of skills) {
     const group=node('div');
     group.append(node('h3',s),node('p',skillSummary(b,t,s),'summaryline'));
-    for(let n=1;n<=partCounts[s];n++)group.append(resultLine(b,t,s,n,false));
+    for(let n=1;n<=partCounts[s];n++) {
+      const row=resultLine(b,t,s,n,false);
+      if(s==='Writing') appendTaskReviewButton(row,reviewsForTest(b,t),n);
+      group.append(row);
+    }
     detail.append(group);
   }
   box.append(summary,detail);
