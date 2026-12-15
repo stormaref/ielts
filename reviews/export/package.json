@@ -1,0 +1,14 @@
+{
+  "name": "ielts-writing-review-export",
+  "private": true,
+  "scripts": {
+    "build": "esbuild word.js --bundle --minify --format=iife --global-name=WordReviewTools --target=es2020 --outfile=../../tracker/review-word.bundle.js"
+  },
+  "dependencies": {
+    "diff": "^9.0.0",
+    "docx": "^9.16.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

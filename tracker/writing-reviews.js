@@ -47,27 +47,56 @@ function renderWritingReview(number) {
   document.getElementById('title').textContent=title;
   content.append(node('p','Cambridge '+item.book+' · Test '+item.test+' · '+item.date+
     (task.examinerBand != null ? ' · Examiner task band ' : ' · Estimated task band ')+practiceBand(taskScore(task)).toFixed(1),'review-meta'));
+  const workspace = 'reviews/examiner.html?submission='+encodeURIComponent(item.id)+'&task='+number;
+  content.append(link('Open examiner workspace',workspace,'button examiner-link'));
   const columns=node('div',undefined,'writing-review-columns');
   const essay=node('section',undefined,'submitted-writing'), notes=node('aside',undefined,'writing-feedback');
   essay.append(node('h2','Your submission'));
-  notes.append(node('h2',task.examinerBand != null ? 'Practice feedback on your essay' : 'Feedback beside your text'));
+  const examiner = examinerFeedback[item.id+'/'+number];
+  if (examiner) {
+    const section = node('section',undefined,'examiner-source');
+    section.append(node('h2','Examiner feedback'),node('p','From the Word document. Underlining shows the wording marked in red.','quiet'));
+    examiner.paragraphs.forEach((parts,i)=>{
+      const panel=node('details'), para=node('p',undefined,'word-paragraph');
+      panel.open=i===0;
+      for (const run of parts) para.append(typeof run==='string' ? run : node('em',run.red,'word-edit'));
+      const jump=node('button','Show original paragraph');
+      jump.type='button';
+      jump.onclick=()=>{const target=document.getElementById('original-'+i);target.focus();target.scrollIntoView({block:'nearest'});};
+      panel.append(node('summary','Paragraph '+(i+1)+' · examiner’s wording'),para,jump);
+      section.append(panel);
+    });
+    const notesList=node('ul');
+    for(const note of examiner.notes) notesList.append(node('li',note));
+    section.append(node('h3','Examiner’s notes'),notesList);
+    notes.append(section);
+  }
+  notes.append(node('h2','Practice feedback'));
   const body=node('div',undefined,'submitted-text');
   const anchors=[], cards=[];
-  let position=0;
+  let offset=0;
   const located=task.comments.map((comment,i)=>({comment,i,start:task.text.indexOf(comment.quote)}))
     .sort((a,b)=>a.start-b.start);
-  for (const {comment,i,start} of located) {
-    if (start<position) continue;
-    body.append(task.text.slice(position,start));
-    const mark=node('button',comment.quote,'writing-excerpt');
-    mark.type='button';
-    mark.setAttribute('aria-label',comment.quote+' · Comment '+(i+1));
-    mark.onclick=()=>cards[i].focus();
-    anchors[i]=mark;
-    body.append(mark);
-    position=start+comment.quote.length;
+  for (const [n,paragraph] of task.text.split('\n\n').entries()) {
+    const p=node('p',undefined,'original-paragraph');
+    p.id='original-'+n;
+    p.tabIndex=-1;
+    let next=offset;
+    for (const {comment,i,start} of located) {
+      if (start<next || start+comment.quote.length>offset+paragraph.length) continue;
+      p.append(task.text.slice(next,start));
+      const mark=node('button',comment.quote,'writing-excerpt');
+      mark.type='button';
+      mark.setAttribute('aria-label',comment.quote+' · Comment '+(i+1));
+      mark.onclick=()=>cards[i].focus();
+      anchors[i]=mark;
+      p.append(mark);
+      next=start+comment.quote.length;
+    }
+    p.append(task.text.slice(next,offset+paragraph.length));
+    body.append(p);
+    offset+=paragraph.length+2;
   }
-  body.append(task.text.slice(position));
   essay.append(body);
   for(const [i,comment] of task.comments.entries()) {
     const card=node('section',undefined,'excerpt-comment');

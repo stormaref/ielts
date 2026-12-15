@@ -1,0 +1,35 @@
+#back-review { display:inline-block; margin-bottom:1rem }
+#context { margin-bottom:.45rem }
+.editor-bar,.editor-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem }
+.editor-bar { justify-content:space-between; margin:1.5rem 0 1rem }
+.editor-controls button[aria-pressed=true],#export-review,.examiner-link { color:white; background:#245247; border-color:#245247 }
+.editor-grid { display:grid; grid-template-columns:minmax(0,1.9fr) minmax(250px,1fr); gap:1.2rem; align-items:start }
+.editor-paper,.editor-margin section { background:#fff; border:1px solid var(--line); border-radius:12px; padding:clamp(1rem,3vw,2.4rem) }
+.editor-paper #help,.editor-margin .quiet,.examiner-source .quiet { margin:.6rem 0 1rem; font-size:.9rem }
+.editor-margin { display:grid; gap:1rem; min-width:0 }
+.editor-margin h2 { font-size:1.55rem }
+.editor-margin section { padding:1.2rem }
+.editor-margin label { display:block; margin:1rem 0 .35rem; font-weight:600; font-size:.9rem }
+.editor-margin textarea,.editor-margin select { width:100%; padding:.55rem; border:1px solid #aebeb5; border-radius:5px; background:#fff; color:inherit }
+.editor-margin textarea { resize:vertical }
+.editor-paragraph { padding:1rem 0; border-top:1px solid var(--line) }
+.editor-paragraph textarea,.change-preview,.word-paragraph { font:1.08rem/1.7 Georgia,serif; overflow-wrap:anywhere }
+.editor-paragraph textarea { display:block; width:100%; min-height:3rem; border:1px solid #aebeb5; border-radius:4px; padding:.4rem; resize:none; overflow:hidden; color:inherit; background:#fff }
+.editor-paragraph textarea[readonly] { border-color:transparent; padding-inline:0 }
+.editor-paragraph button { margin-top:.4rem }
+.change-preview,.word-paragraph { white-space:pre-wrap }
+.change-preview ins { background:#e5f1e3; color:#174a35 }
+.change-preview del { background:#fbebe8; color:#853934 }
+.margin-card { margin-top:1rem; border-top:1px solid var(--line); padding-top:.8rem }
+.quote-button { display:block; width:100%; overflow:auto; max-height:6rem; text-align:left; font-family:Georgia,serif; background:#fff5d8; margin:.5rem 0 }
+#save-status { font-size:.88rem; color:var(--muted) }
+.examiner-source { padding-bottom:1rem; margin-bottom:1.2rem; border-bottom:1px solid var(--line) }
+.examiner-source details { border-top:1px solid var(--line); padding:.55rem 0 }
+.examiner-source summary { cursor:pointer; font-weight:600 }
+.examiner-source h3 { margin-top:1rem }
+.examiner-source ul { padding-left:1.3rem; margin:.5rem 0 }
+.word-paragraph { margin:.65rem 0 }
+.word-edit { font-style:normal; text-decoration:underline; text-decoration-color:#a3382e; text-underline-offset:3px; color:#872e25 }
+.original-paragraph + .original-paragraph { margin-top:1em }
+.original-paragraph:focus { outline:2px solid #397167; outline-offset:4px }
+@media(max-width:760px) { .editor-grid { grid-template-columns:1fr } }

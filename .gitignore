@@ -32,3 +32,8 @@
 !/reviews/task-[12].html
 !/practice/examiner-audio/
 !/practice/examiner-audio/*.m4a
+!/reviews/examiner.html
+!/reviews/export/
+!/reviews/export/word.js
+!/reviews/export/package*.json
+!/reviews/export/THIRD-PARTY-NOTICES.txt

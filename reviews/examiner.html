@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <base href="../">
+  <title>Examiner workspace · IELTS Practice</title>
+  <link rel="stylesheet" href="tracker/tracker.css?v=scoring2">
+  <link rel="stylesheet" href="tracker/examiner.css?v=1">
+  <script defer src="tracker/dom.js?v=taskpages1"></script>
+  <script defer src="tracker/writing-submissions.js?v=examiner1"></script>
+  <script defer src="tracker/review-word.bundle.js?v=1"></script>
+  <script defer src="tracker/examiner-workspace.js?v=1"></script>
+</head>
+<body>
+  <header class="masthead"><div class="mast-inner"><a class="brand" href="index.html">IELTS Practice</a><span id="location">Examiner workspace</span></div></header>
+  <main id="dashboard">
+    <a id="back-review" href="index.html?view=reviews">← Writing reviews</a>
+    <p class="review-meta" id="context"></p><h1 id="title">Examiner workspace</h1>
+    <div id="workspace" hidden>
+      <div class="editor-bar">
+        <div id="modes" class="editor-controls" role="group" aria-label="Essay view"></div>
+        <button type="button" id="export-review">Download Word review</button>
+      </div>
+      <div class="editor-grid">
+        <section class="editor-paper"><h2 id="paper-heading"></h2><p class="quiet" id="help"></p><div id="paragraphs"></div></section>
+        <aside class="editor-margin">
+          <section><h2>Assessment</h2>
+            <label for="examiner-band">Task band (optional)</label><select id="examiner-band"><option value="">Choose a band</option></select>
+            <label for="overall-note">Overall feedback</label><textarea id="overall-note" rows="4"></textarea>
+          </section>
+          <section><h2>Margin comments</h2><div id="comments"></div></section>
+          <p id="save-status" role="status"></p>
+        </aside>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
