@@ -7,6 +7,7 @@
 * { box-sizing:border-box }
 body { margin:0 }
 main,.mast-inner { width:min(1232px,100%); margin:auto; padding-inline:clamp(1rem,4.8vw,4rem) }
+.wide-page main,.wide-page .mast-inner { width:100%; max-width:none; padding-inline:clamp(1rem,2.5vw,2.5rem) }
 .masthead { background:#fff; border-bottom:1px solid var(--line) }
 .mast-inner { min-height:65px; display:flex; align-items:center; gap:1rem }
 .brand { display:inline-flex; gap:.65rem; align-items:center; font-weight:750; letter-spacing:-.025em; color:var(--ink); text-decoration:none; font-size:1.1rem }
