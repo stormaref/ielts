@@ -150,10 +150,12 @@
   el('add-comment').onmousedown=e=>e.preventDefault();
   el('add-comment').onclick=addComment;
   el('markup').onmousedown=e=>e.preventDefault();
-  el('markup').onclick=()=>{
-    const show=el('markup').getAttribute('aria-pressed')==='false';
-    el('markup').setAttribute('aria-pressed',String(show));editor.showMarkup(show);
-  };
+  function showChanges(show) {
+    el('markup').setAttribute('aria-pressed',String(show));
+    editor.showMarkup(show);
+  }
+  el('markup').onclick=()=>showChanges(el('markup').getAttribute('aria-pressed')==='false');
+  if(useReview) showChanges(true);
   el('export-review').onclick=async event=>{
     const b=event.currentTarget;b.disabled=true;
     try {

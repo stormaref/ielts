@@ -38,3 +38,4 @@
 !/reviews/export/package*.json
 !/reviews/export/THIRD-PARTY-NOTICES.txt
 !/reviews/export/editor.js
+!/reviews/export/comparison.js

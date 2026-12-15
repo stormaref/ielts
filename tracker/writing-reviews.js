@@ -38,6 +38,58 @@ function renderReviewLibrary() {
     content.append(box);
   }
 }
+function comparisonParagraph(original,revised,changes) {
+  const paragraph=node('p',undefined,'word-paragraph comparison-text');
+  for(const part of ReviewComparison.compareWording(original,revised)) {
+    if(part.text!=null) {
+      paragraph.append(part.text);
+      continue;
+    }
+    const change=node('span',undefined,'word-change');
+    if(part.removed) change.append(node('del',part.removed));
+    if(part.added) change.append(node('ins',part.added));
+    if(part.removed.trim() || part.added.trim()) changes.push(change);
+    paragraph.append(change);
+  }
+  return paragraph;
+}
+
+function comparisonControls(section,changes) {
+  const bar=node('div',undefined,'comparison-bar');
+  const toggle=node('button','Revised text');
+  const legend=node('span',undefined,'comparison-key');
+  legend.append(node('del','Removed'),node('ins','Added'));
+  const navigation=node('div',undefined,'change-navigation');
+  const count=node('span',changes.length+' changes');
+  count.setAttribute('aria-live','polite');
+  let current=-1;
+  function move(step) {
+    changes[current]?.classList.remove('current-change');
+    current=current<0 ? (step>0 ? 0 : changes.length-1) : (current+step+changes.length)%changes.length;
+    const target=changes[current];
+    target.classList.add('current-change');
+    count.textContent=(current+1)+' of '+changes.length;
+    target.scrollIntoView({block:'center',inline:'nearest'});
+  }
+  for(const [step,label] of [[-1,'Previous change'],[1,'Next change']]) {
+    const button=node('button',step<0?'↑':'↓');
+    button.setAttribute('aria-label',label);
+    button.title=label;
+    button.onclick=()=>move(step);
+    navigation.append(button);
+  }
+  navigation.prepend(count);
+  toggle.onclick=()=>{
+    const revised=section.classList.toggle('show-revised');
+    toggle.textContent=revised?'Show changes':'Revised text';
+    navigation.hidden=revised || !changes.length;
+    legend.hidden=revised;
+  };
+  navigation.hidden=!changes.length;
+  bar.append(legend,navigation,toggle);
+  return bar;
+}
+
 function renderWritingReview(number) {
   const content=document.getElementById('content');
   content.replaceChildren();
@@ -62,6 +114,7 @@ function renderWritingReview(number) {
   if (examiner) {
     const section = node('section',undefined,'examiner-source');
     section.append(node('h2','Examiner feedback'));
+    const originals=task.text.split('\n\n'),changes=[];
     let start=0;
     for(const [i,paragraph] of examiner.document.content.entries()) {
       const block=node('section',undefined,'examiner-paragraph');
@@ -74,9 +127,11 @@ function renderWritingReview(number) {
       jump.type='button';
       jump.onclick=()=>{
         const target=document.getElementById('original-'+i);
-        target.focus();target.scrollIntoView({block:'nearest'});
+        if(target) { target.focus();target.scrollIntoView({block:'nearest'}); }
       };
-      block.append(jump,para);
+      const comparison=comparisonParagraph(originals[i] || '',para.textContent,changes);
+      if(i<originals.length) block.append(jump);
+      block.append(comparison,para);
       const end=start+para.textContent.length;
       for(const comment of examiner.comments) {
         if(comment.from<start || comment.from>=end) continue;
@@ -87,6 +142,10 @@ function renderWritingReview(number) {
       start=end+1;
       section.append(block);
     }
+    for(const deleted of originals.slice(examiner.document.content.length)) {
+      section.append(comparisonParagraph(deleted,'',changes));
+    }
+    section.querySelector('h2').after(comparisonControls(section,changes));
     if(examiner.general) {
       const notesList=node('ul');
       for(const note of examiner.general.split('\n')) notesList.append(node('li',note));
