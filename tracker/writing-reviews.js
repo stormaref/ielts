@@ -3,13 +3,14 @@
 function reviewsForTest(b,t) {
   return writingSubmissions.filter(item=>item.book===b && item.test===t).sort((a,b)=>a.date.localeCompare(b.date));
 }
-function taskMean(task) {
+function taskScore(task) {
+  if (task.examinerBand != null) return task.examinerBand;
   return task.scores.reduce((sum,v)=>sum+v,0)/task.scores.length;
 }
 function practiceBand(mean) {return Math.round(mean*2)/2;}
 function writingEstimate(item) {
   const one=item.tasks.find(t=>t.number===1), two=item.tasks.find(t=>t.number===2);
-  return one && two ? practiceBand((taskMean(one)+2*taskMean(two))/3) : null;
+  return one && two ? practiceBand((taskScore(one)+2*taskScore(two))/3) : null;
 }
 function reviewUrl(item,part=item.tasks[0].number) {
   return 'reviews/task-'+part+'.html?submission='+encodeURIComponent(item.id);
@@ -45,11 +46,11 @@ function renderWritingReview(number) {
   document.title=title+' · Cambridge '+item.book+' Test '+item.test;
   document.getElementById('title').textContent=title;
   content.append(node('p','Cambridge '+item.book+' · Test '+item.test+' · '+item.date+
-    ' · Estimated task band '+practiceBand(taskMean(task)).toFixed(1),'review-meta'));
+    (task.examinerBand != null ? ' · Examiner task band ' : ' · Estimated task band ')+practiceBand(taskScore(task)).toFixed(1),'review-meta'));
   const columns=node('div',undefined,'writing-review-columns');
   const essay=node('section',undefined,'submitted-writing'), notes=node('aside',undefined,'writing-feedback');
   essay.append(node('h2','Your submission'));
-  notes.append(node('h2','Feedback beside your text'));
+  notes.append(node('h2',task.examinerBand != null ? 'Practice feedback on your essay' : 'Feedback beside your text'));
   const body=node('div',undefined,'submitted-text');
   const anchors=[], cards=[];
   let position=0;
@@ -80,11 +81,11 @@ function renderWritingReview(number) {
   columns.append(essay,notes);
   content.append(columns);
   const criteria=node('section',undefined,'review-detail');
-  criteria.append(node('h2','Why this estimate'));
+  criteria.append(node('h2',task.examinerBand != null ? 'Practice feedback by criterion' : 'Why this estimate'));
   const labels=[task.number===1?'Task achievement':'Task response','Coherence and cohesion','Lexical resource','Grammatical range and accuracy'];
   task.rationales.forEach((reason,i)=>criteria.append(node('h3',labels[i]+' · '+task.scores[i]),node('p',reason)));
   criteria.append(node('p',task.strength));
-  criteria.append(node('p','This task estimate gives equal weight to the four criterion marks.','quiet'));
+  criteria.append(node('p',task.examinerBand != null ? 'These criterion estimates and comments come from your practice review. Your examiner supplied the task band above.' : 'This task estimate gives equal weight to the four criterion marks.','quiet'));
   content.append(criteria);
   content.append(link('Open practice dictionary','index.html?view=dictionary&use='+encodeURIComponent('Academic Task '+task.number),'button'));
 }
