@@ -3,6 +3,30 @@
 function mountPractice(host, root, book, test, skill, data, initialPart) {
   const life = new AbortController();
   let closed = false;
+  function askConfirm(message, okLabel, danger) {
+    return new Promise(resolve => {
+      const dialog = document.createElement('dialog');
+      dialog.className = 'confirm-dialog';
+      const text = document.createElement('p');
+      text.textContent = message;
+      const actions = document.createElement('div');
+      actions.className = 'confirm-actions';
+      const cancel = document.createElement('button');
+      cancel.type = 'button'; cancel.textContent = 'Cancel';
+      const ok = document.createElement('button');
+      ok.type = 'button'; ok.textContent = okLabel;
+      ok.className = danger ? 'confirm-danger' : 'confirm-ok';
+      actions.append(cancel, ok);
+      dialog.append(text, actions);
+      let answer = false;
+      cancel.onclick = () => dialog.close();
+      ok.onclick = () => { answer = true; dialog.close(); };
+      dialog.addEventListener('close', () => { dialog.remove(); resolve(answer); });
+      root.append(dialog);
+      dialog.showModal();
+      cancel.focus();
+    });
+  }
   const draftKey = id(book,test,skill,'draft');
   const testName = 'Cambridge '+book+' - Test '+test;
   const partType = partLabels[skill].toLowerCase();
@@ -439,7 +463,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
       remove.textContent = 'Remove';
       remove.setAttribute('aria-label', 'Remove ' + title.textContent);
       remove.onclick = async () => {
-        if (!confirm('Remove ' + title.textContent + ' from Speaking Part ' + box.dataset.part + '?')) return;
+        if (!await askConfirm('Remove ' + title.textContent + ' from Speaking Part ' + box.dataset.part + '?', 'Remove', true)) return;
         try { await speakingRecordings.remove(scope,take.id); }
         catch {
           if (saved) { note.textContent = 'Could not remove this saved reply. Please try again.'; return; }
@@ -647,8 +671,8 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
   root.querySelector('footer').append(restart);
   restart.onclick = async () => {
     const contents = skill === 'Speaking' ? 'recordings saved in this browser, notes' : skill === 'Reading' ? 'answers and annotations' : 'answers';
-    if (!confirm('Restart ' + skill + ' for ' + testName + '? This clears your ' + contents +
-        ', saved results and feedback for all ' + sections.length + ' parts of this skill.')) return;
+    if (!await askConfirm('Restart ' + skill + ' for ' + testName + '? This clears your ' + contents +
+        ', saved results and feedback for all ' + sections.length + ' parts of this skill. It cannot be undone.', 'Restart ' + skill, true)) return;
     restart.disabled = true;
     if (skill === 'Speaking') {
       try { await speakingRecordings.clear(sections.map((_,i) => recordingScope(i+1))); }
@@ -665,16 +689,16 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
     button.className = 'restart-part';
     button.textContent = 'Restart ' + partName(n);
 
-    button.onclick = () => {
+    button.onclick = async () => {
       const contents = skill === 'Speaking' ? 'notes and recordings' : skill === 'Reading' ? 'answers and annotations' : 'answers';
-      if (confirm('Restart ' + skill + ' ' + partName(n) + ' for ' + testName +
-          '? This clears the ' + contents + ', result and feedback for this ' + partType + '.')) {
+      if (await askConfirm('Restart ' + skill + ' ' + partName(n) + ' for ' + testName +
+          '? This clears the ' + contents + ', result and feedback for this ' + partType + '. It cannot be undone.', 'Restart ' + partName(n), true)) {
         restartPart(n);
       }
     };
     section.querySelector('.response').prepend(button);
   });
-  savePart.onclick=()=>{
+  savePart.onclick=async()=>{
     const panel=sections[state.tab-1];
     const answerFields=[...panel.querySelectorAll('input[name],select[name],textarea[name]')];
     const hasAnswer=answerFields.some(el=>['radio','checkbox'].includes(el.type)?el.checked:el.value.trim());
@@ -686,7 +710,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
         if(el.type==='checkbox')return answerFields.filter(x=>x.name===el.name && x.checked).length<2;
         return !el.value.trim();
       });
-      if(blanks && !confirm('Mark this '+partType+' with unanswered questions? You can revise it and mark it again.'))return;
+      if(blanks && !await askConfirm('Mark this '+partType+' with unanswered questions? You can revise it and mark it again.','Mark anyway',false))return;
     }
     responseNotice.textContent = markPart(book,test,skill,state.tab,state);
     showCorrections(state.tab);

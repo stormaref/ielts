@@ -22,8 +22,11 @@ function lineChart(entries) {
   const scroll=node('div',undefined,'trend-scroll');
   const svg=svgElement('svg',{width:'100%',height:232,role:'img','aria-label':'IELTS bands by attempt, from 0 to 9. Scores are listed in the table below.'});
   svg.style.minWidth=Math.max(entries.length*7,8)+'rem';
-  const y=band=>194-band*19;
-  for (let band=0;band<=9;band++) {
+  const values=entries.flatMap(entry=>[...skills,'Overall'].map(skill=>chartBand(entry,skill))).filter(Number.isFinite);
+  const low=values.length?Math.max(0,Math.min(Math.floor(Math.min(...values))-1,7)):0;
+  const y=band=>194-(band-low)*(184/(9-low));
+  svg.setAttribute('aria-label','IELTS bands by attempt, from '+low+' to 9. Scores are listed in the table below.');
+  for (let band=low;band<=9;band++) {
     svg.append(svgElement('line',{x1:0,x2:'100%',y1:y(band),y2:y(band),class:'trend-grid'}));
     axis.append(svgElement('text',{x:19,y:y(band)+4,'text-anchor':'end'},band));
   }

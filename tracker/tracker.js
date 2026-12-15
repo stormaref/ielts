@@ -75,12 +75,21 @@ function snapshot(b,t,s,n,answers) {
 function hasContent(answers) {
   return Object.values(answers).some(a=>Array.isArray(a)?a.length:String(a).trim().length);
 }
+function recordedState(b,t,s,n) {
+  if(s==='Listening') return listeningResultFor(b,t)?'Completed':null;
+  if(s==='Reading') return readingResultsFor(b,t).length?'Completed':null;
+  if(s==='Speaking') return speakingEstimateFor(b,t)?'Completed':null;
+  if(s==='Writing') return reviewsForTest(b,t).some(item=>item.tasks.some(task=>task.number===n))?'Reviewed':null;
+  return null;
+}
 function partState(b,t,s,n) {
   const r=report(b,t,s,n);
   const ans=snapshot(b,t,s,n,draft(b,t,s).answers);
   if(r?.snapshot && JSON.stringify(r.snapshot)!==JSON.stringify(ans)) return 'Revised draft';
   if(r?.status==='Completed' && r.review && markedCount(r)<r.total) return 'In progress';
   if(r) return r.status;
+  const recorded=recordedState(b,t,s,n);
+  if(recorded) return recorded;
   return hasContent(ans)?'In progress':'Not started';
 }
 function field(label,el) {const wrap=node('label',label+' ');wrap.append(el);return wrap;}

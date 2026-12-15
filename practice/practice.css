@@ -176,7 +176,15 @@ td .gap input { min-width:0 }
 .recorded-clip { padding:.65rem 0; border-top:1px solid var(--line); }
 .recorded-clip .audio-player { margin:.35rem 0; }
 .clip-actions { display:flex; flex-wrap:wrap; gap:.75rem; }
-.restart-part { display:block; margin:0 0 .75rem auto; }
+.restart-part, #restart-skill { background:none; border-color:transparent; color:var(--muted); font-size:.82rem; padding:.25rem .45rem; text-decoration:underline; text-underline-offset:.2em; }
+.restart-part { display:block; margin:0 0 .5rem auto; }
+.restart-part:hover, #restart-skill:hover { color:#a32d32; border-color:transparent; }
+.confirm-dialog { max-width:min(26rem,calc(100vw - 2rem)); padding:1.25rem 1.4rem; border:1px solid var(--line); border-radius:10px; box-shadow:0 12px 40px #192f3640; color:inherit; }
+.confirm-dialog::backdrop { background:#192f3666; }
+.confirm-dialog p { margin:0 0 1.1rem; line-height:1.5; }
+.confirm-actions { display:flex; justify-content:flex-end; gap:.6rem; }
+.confirm-ok { background:var(--teal); border-color:var(--teal); color:#fff; }
+.confirm-danger { background:#a32d32; border-color:#a32d32; color:#fff; }
 
 :host { flex:1; min-height:0; height:auto; }
 
