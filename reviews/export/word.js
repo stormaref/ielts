@@ -1,64 +1,86 @@
-import { diffWordsWithSpace } from 'diff';
-import {
-  Document, Packer, Paragraph, TextRun, HeadingLevel, CommentRangeStart,
-  CommentRangeEnd, CommentReference, InsertedTextRun, DeletedTextRun
-} from 'docx';
+import {diffWordsWithSpace} from 'diff';
+import {Document,Packer,Paragraph,TextRun,HeadingLevel,CommentRangeStart,CommentRangeEnd,
+  CommentReference,InsertedTextRun,DeletedTextRun} from 'docx';
+export {paragraphDocument,mapPassage,createEditor} from './editor.js';
 
-export function changes(original, revised) {
-  return diffWordsWithSpace(original, revised);
-}
+export async function wordDocument(title,original,draft) {
+  const author='Examiner', date=new Date();
+  const comments=draft.comments.filter(c=>c.text.trim()).map((c,id)=>({...c,id}));
+  let next=comments.length;
+  const revision=()=>({id:next++,author,date:date.toISOString()});
+  const body=[new Paragraph({text:title,heading:HeadingLevel.TITLE})];
+  if(draft.band) body.push(new Paragraph('Examiner task band '+draft.band));
+  const format=[], paragraphs=[];
+  for(const p of draft.document.content) {
+    const runs=p.content || [];
+    paragraphs.push(runs.map(r=>r.text).join(''));
+    for(const run of runs) {
+      const marks=(run.marks || []).map(m=>m.type);
+      const style=marks.length ? {bold:marks.includes('bold'),italics:marks.includes('italic'),
+        underline:marks.includes('underline')?{}:undefined} : undefined;
+      for(let i=0;i<run.text.length;i++) format.push(style);
+    }
+    format.push(undefined);
+  }
 
-// Keep comment endpoints in the original text even when the examiner rewrites it.
-function annotatedParagraph(original, revised, comments, revision) {
-  const children = [];
-  const endpoints = [...new Set(comments.flatMap(c => [c.start, c.end]))].sort((a,b) => a-b);
-  function markers(at) {
-    for (const c of comments.filter(c => c.end === at)) {
-      children.push(new CommentRangeEnd(c.id), new TextRun({children:[new CommentReference(c.id)]}));
-    }
-    for (const c of comments.filter(c => c.start === at)) children.push(new CommentRangeStart(c.id));
+  // Each axis has its own anchors. A legacy comment on deleted wording still
+  // belongs on that deletion, while a comment on new wording follows the insertion.
+  function events() {return {open:new Map(),close:new Map(),point:new Map()};}
+  const submitted=events(), edited=events();
+  function add(map,at,id) {if(!map.has(at)) map.set(at,[]);map.get(at).push(id);}
+  for(const c of comments) {
+    const legacy=(c.originalAnchor || c.from===c.to) && c.source && c.source.to>c.source.from;
+    const {from,to}=legacy?c.source:c, axis=legacy?submitted:edited;
+    if(from===to) add(axis.point,from,c.id);
+    else {add(axis.open,from,c.id);add(axis.close,to,c.id);}
   }
-  function run(value, kind) {
-    for (const [i,line] of value.split('\n').entries()) {
-      if (!line && !i) continue;
-      const options = {text:line, break:i ? 1 : undefined};
-      children.push(kind ? new kind({...options, ...revision()}) : new TextRun(options));
+  let children=[], buffer='', kind,style;
+  function flush() {
+    if(!buffer) return;
+    const opts={text:buffer,...style};
+    if(!kind && style) opts.revision=revision();
+    children.push(kind ? new kind({...opts,...revision()}) : new TextRun(opts));
+    buffer='';
+  }
+  function finishParagraph(tracking) {
+    flush();
+    body.push(new Paragraph({children,spacing:{after:180},run:tracking}));
+    children=[];
+  }
+  function markers(axis,at,stage) {
+    const ids=axis[stage].get(at);
+    if(!ids) return;
+    flush();
+    for(const id of ids) {
+      if(stage!=='close') children.push(new CommentRangeStart(id));
+      if(stage!=='open') children.push(new CommentRangeEnd(id),new TextRun({children:[new CommentReference(id)]}));
     }
   }
-  let offset = 0;
-  markers(offset);
-  for (const part of changes(original, revised)) {
-    if (part.added) {
-      run(part.value, InsertedTextRun);
-      continue;
+  let old=0,now=0;
+  for(const part of diffWordsWithSpace(original,paragraphs.join('\n'))) {
+    const type=part.added?InsertedTextRun:part.removed?DeletedTextRun:null;
+    for(let i=0;i<part.value.length;i++) {
+      if(!part.added) markers(submitted,old,'open');
+      if(!part.removed) {markers(edited,now,'point');markers(edited,now,'open');}
+      const char=part.value[i],currentStyle=part.removed?undefined:format[now];
+      if(char==='\n') {
+        finishParagraph(type ? {[part.added?'insertion':'deletion']:revision()} : undefined);
+      } else {
+        if(kind!==type || style!==currentStyle) flush();
+        kind=type;style=currentStyle;buffer+=char;
+      }
+      if(!part.added) markers(submitted,++old,'close');
+      if(!part.removed) markers(edited,++now,'close');
     }
-    const end = offset + part.value.length;
-    for (const point of endpoints.filter(p => p > offset && p <= end)) {
-      run(original.slice(offset,point), part.removed && DeletedTextRun);
-      markers(point);
-      offset = point;
-    }
-    run(original.slice(offset,end), part.removed && DeletedTextRun);
-    offset = end;
   }
-  return new Paragraph({children,spacing:{after:180}});
-}
-
-export async function wordDocument(title, original, draft) {
-  const date = new Date(), author = 'Examiner';
-  const comments = draft.comments.filter(c => c.text.trim()).map((c,id) => ({...c,id}));
-  let next = comments.length;
-  const revision = () => ({id:next++, author, date:date.toISOString()});
-  const body = [new Paragraph({text:title,heading:HeadingLevel.TITLE})];
-  if (draft.band) body.push(new Paragraph('Examiner task band '+draft.band));
-  original.forEach((text,i) => body.push(annotatedParagraph(text,draft.paragraphs[i],comments.filter(c=>c.paragraph===i),revision)));
-  if (draft.general.trim()) {
+  markers(edited,now,'point');
+  finishParagraph();
+  if(draft.general.trim()) {
     body.push(new Paragraph({text:'Overall feedback',heading:HeadingLevel.HEADING_2}));
     draft.general.split('\n').forEach(line=>body.push(new Paragraph(line)));
   }
   return Packer.toBlob(new Document({
-    creator:author, title, comments:{children:comments.map(c=>({
-      id:c.id, author, date, children:c.text.split('\n').map(line=>new Paragraph(line))
-    }))}, sections:[{children:body}]
+    creator:author,title,comments:{children:comments.map(c=>({id:c.id,author,date,
+      children:c.text.split('\n').map(line=>new Paragraph(line))}))},sections:[{children:body}]
   }));
 }

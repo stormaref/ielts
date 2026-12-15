@@ -6,31 +6,32 @@
   <base href="../">
   <title>Examiner workspace · IELTS Practice</title>
   <link rel="stylesheet" href="tracker/tracker.css?v=scoring2">
-  <link rel="stylesheet" href="tracker/examiner.css?v=1">
+  <link rel="stylesheet" href="tracker/examiner.css?v=editor2">
   <script defer src="tracker/dom.js?v=taskpages1"></script>
   <script defer src="tracker/writing-submissions.js?v=examiner1"></script>
-  <script defer src="tracker/review-word.bundle.js?v=1"></script>
-  <script defer src="tracker/examiner-workspace.js?v=1"></script>
+  <script defer src="tracker/review-word.bundle.js?v=editor2"></script>
+  <script defer src="tracker/examiner-workspace.js?v=editor2"></script>
 </head>
-<body>
-  <header class="masthead"><div class="mast-inner"><a class="brand" href="index.html">IELTS Practice</a><span id="location">Examiner workspace</span></div></header>
+<body class="document-workspace">
+  <header class="masthead"><div class="mast-inner"><a class="brand" href="index.html">IELTS Practice</a><span id="location">Examiner workspace</span><a id="back-review" href="index.html?view=reviews">Writing reviews</a></div></header>
   <main id="dashboard">
-    <a id="back-review" href="index.html?view=reviews">← Writing reviews</a>
-    <p class="review-meta" id="context"></p><h1 id="title">Examiner workspace</h1>
+    <p id="context" class="review-meta"></p>
     <div id="workspace" hidden>
-      <div class="editor-bar">
-        <div id="modes" class="editor-controls" role="group" aria-label="Essay view"></div>
-        <button type="button" id="export-review">Download Word review</button>
-      </div>
+      <nav class="editor-bar" aria-label="Document tools">
+        <div class="tool-group" aria-label="History"><button data-command="undo" aria-label="Undo" title="Undo">↶</button><button data-command="redo" aria-label="Redo" title="Redo">↷</button></div>
+        <div class="tool-group" aria-label="Text style"><button data-command="bold" aria-label="Bold" title="Bold"><b>B</b></button><button data-command="italic" aria-label="Italic" title="Italic"><i>I</i></button><button data-command="underline" aria-label="Underline" title="Underline"><u>U</u></button></div>
+        <button id="add-comment" title="Select text to add a comment">Add comment</button>
+        <button id="markup" aria-pressed="false">Show changes</button>
+        <button id="export-review">Download Word review</button>
+      </nav>
       <div class="editor-grid">
-        <section class="editor-paper"><h2 id="paper-heading"></h2><p class="quiet" id="help"></p><div id="paragraphs"></div></section>
+        <article class="editor-paper"><h1 id="title"></h1><div id="essay"></div><footer><span id="count"></span><span id="save-status" role="status"></span></footer></article>
         <aside class="editor-margin">
+          <section><h2>Margin comments</h2><div id="comments"></div></section>
           <section><h2>Assessment</h2>
-            <label for="examiner-band">Task band (optional)</label><select id="examiner-band"><option value="">Choose a band</option></select>
+            <label for="examiner-band">Task band</label><select id="examiner-band"><option value="">Choose a band</option></select>
             <label for="overall-note">Overall feedback</label><textarea id="overall-note" rows="4"></textarea>
           </section>
-          <section><h2>Margin comments</h2><div id="comments"></div></section>
-          <p id="save-status" role="status"></p>
         </aside>
       </div>
     </div>

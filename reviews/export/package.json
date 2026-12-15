@@ -6,7 +6,13 @@
   },
   "dependencies": {
     "diff": "^9.0.0",
-    "docx": "^9.16.2"
+    "docx": "^9.16.2",
+    "prosemirror-commands": "^1.7.2",
+    "prosemirror-history": "^1.5.3",
+    "prosemirror-keymap": "^1.2.3",
+    "prosemirror-model": "^1.25.13",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-view": "^1.44.4"
   },
   "devDependencies": {
     "esbuild": "^0.28.2"

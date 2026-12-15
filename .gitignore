@@ -37,3 +37,4 @@
 !/reviews/export/word.js
 !/reviews/export/package*.json
 !/reviews/export/THIRD-PARTY-NOTICES.txt
+!/reviews/export/editor.js
