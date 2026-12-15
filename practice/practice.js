@@ -37,7 +37,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
     : '<button id="timer">Start timer</button>';
   const clockMarkup=skill==='Listening'?'':`<div class="clock"><span id="clock" aria-label="Time remaining"></span>${timerControls}</div>`;
   host.dataset.skill=skill;
-  root.innerHTML=`<link rel="stylesheet" href="practice/practice.css?v=saved-voice1">
+  root.innerHTML=`<link rel="stylesheet" href="practice/practice.css?v=dialog1">
     <main><div class="toolbar"><h1>${skill}</h1><nav aria-label="Test sections">${nav}</nav>${clockMarkup}</div>
     <div class="parts" aria-label="${skill} parts">${tabs}</div>${data.tracks || ''}${data.parts.join('')}</main>
     <footer><span id="save-state" role="status"></span><button id="submit-part"></button><span id="result-notice" role="status"></span><button id="download">${objective(skill)?'Download marked answers':skill==='Speaking'?'Download all speaking answers (.zip)':'Download answers'}</button></footer>`;
