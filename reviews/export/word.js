@@ -1,7 +1,8 @@
 import {diffWordsWithSpace} from 'diff';
 import {Document,Packer,Paragraph,TextRun,HeadingLevel,CommentRangeStart,CommentRangeEnd,
   CommentReference,InsertedTextRun,DeletedTextRun} from 'docx';
-export {paragraphDocument,mapPassage,createEditor} from './editor.js';
+import {colorPalettes} from './editor.js';
+export {paragraphDocument,mapPassage,createEditor,colorPalettes} from './editor.js';
 
 export async function wordDocument(title,original,draft) {
   const author='Examiner', date=new Date();
@@ -15,9 +16,15 @@ export async function wordDocument(title,original,draft) {
     const runs=p.content || [];
     paragraphs.push(runs.map(r=>r.text).join(''));
     for(const run of runs) {
-      const marks=(run.marks || []).map(m=>m.type);
-      const style=marks.length ? {bold:marks.includes('bold'),italics:marks.includes('italic'),
-        underline:marks.includes('underline')?{}:undefined} : undefined;
+      const marks=run.marks || [];
+      const style=marks.length ? {} : undefined;
+      for(const {type,attrs} of marks) {
+        if(type==='bold') style.bold=true;
+        if(type==='italic') style.italics=true;
+        if(type==='underline') style.underline={};
+        if(type==='highlight') style.highlight=attrs.color;
+        if(type==='textColor') style.color=colorPalettes.textColor[attrs.color].slice(1);
+      }
       for(let i=0;i<run.text.length;i++) format.push(style);
     }
     format.push(undefined);

@@ -6,14 +6,33 @@ import {baseKeymap,toggleMark,splitBlock} from 'prosemirror-commands';
 import {keymap} from 'prosemirror-keymap';
 import {diffWordsWithSpace} from 'diff';
 
+// Highlight names match the native Word highlight palette.
+export const colorPalettes={
+  highlight:{yellow:'#ffff00',green:'#00ff00',cyan:'#00ffff',magenta:'#ff00ff',lightGray:'#c0c0c0'},
+  textColor:{black:'#171717',red:'#c00000',orange:'#a34b00',green:'#16703b',blue:'#1758a6',purple:'#7030a0',gray:'#595959'}
+};
+
+function colorMark(name,property) {
+  const attribute='data-'+name.toLowerCase(), palette=colorPalettes[name];
+  return {
+    attrs:{color:{}},
+    parseDOM:[{tag:'span['+attribute+']',getAttrs:el=>{
+      const color=el.getAttribute(attribute);
+      return Object.hasOwn(palette,color)?{color}:false;
+    }}],
+    toDOM:mark=>['span',{[attribute]:mark.attrs.color,style:property+':'+palette[mark.attrs.color]},0]
+  };
+}
+
 const schema=new Schema({
   nodes:{
     doc:{content:'paragraph+'},
     paragraph:{group:'block',content:'text*',parseDOM:[{tag:'p'},{tag:'div'}],toDOM:()=>['p',0]},
     text:{group:'inline'}
   },
-  marks:Object.fromEntries([['bold','strong','b'],['italic','em','i'],['underline','u']].map(([name,tag,alt])=>
-    [name,{parseDOM:[{tag},...(alt?[{tag:alt}]:[])],toDOM:()=>[tag,0]}]))
+  marks:{highlight:colorMark('highlight','background-color'),textColor:colorMark('textColor','color'),
+    ...Object.fromEntries([['bold','strong','b'],['italic','em','i'],['underline','u']].map(([name,tag,alt])=>
+    [name,{parseDOM:[{tag},...(alt?[{tag:alt}]:[])],toDOM:()=>[tag,0]}]))}
 });
 const textOf=doc=>doc.textBetween(0,doc.content.size,'\n');
 export function paragraphDocument(paragraphs) {
@@ -56,7 +75,7 @@ export function createEditor(host,original,draft,onSave,onSelection,onComment,on
   let markup=false;
   let comparedDoc, parts;
   const commands={undo,redo};
-  for(const name of Object.keys(schema.marks)) commands[name]=toggleMark(schema.marks[name]);
+  for(const name of ['bold','italic','underline']) commands[name]=toggleMark(schema.marks[name]);
   function decorations(state) {
     const doc=state.doc, decor=[];
     for(const [i,c] of draft.comments.entries()) {
@@ -116,6 +135,23 @@ export function createEditor(host,original,draft,onSave,onSelection,onComment,on
     pressed(name) {
       const {from,to,empty,$from}=view.state.selection, mark=schema.marks[name];
       return empty ? !!mark.isInSet(view.state.storedMarks || $from.marks()) : view.state.doc.rangeHasMark(from,to,mark);
+    },
+    setColor(name,color) {
+      const {state}=view, {empty,from,to}=state.selection, type=schema.marks[name];
+      const tr=state.tr, mark=color ? type.create({color}) : null;
+      if(empty) {
+        if(mark) tr.addStoredMark(mark); else tr.removeStoredMark(type);
+      } else if(mark) tr.addMark(from,to,mark);
+      else tr.removeMark(from,to,type);
+      view.dispatch(tr);view.focus();
+    },
+    color(name) {
+      const {doc,selection,storedMarks}=view.state, type=schema.marks[name];
+      const value=marks=>type.isInSet(marks)?.attrs.color || '';
+      if(selection.empty) return value(storedMarks || selection.$from.marks());
+      const values=new Set();
+      doc.nodesBetween(selection.from,selection.to,n=>{if(n.isText) values.add(value(n.marks));});
+      return values.size>1?'mixed':values.values().next().value || '';
     },
     selection() {
       const {doc,selection:{from,to}}=view.state;

@@ -62,12 +62,29 @@
 
   let editor;
   const commandButtons=document.querySelectorAll('[data-command]');
+  const colorControls=document.querySelectorAll('select[data-color]');
+  for(const select of colorControls) {
+    const name=select.dataset.color;
+    select.add(new Option(name==='highlight'?'None':'Default',''));
+    for(const color of Object.keys(WordReviewTools.colorPalettes[name])) {
+      const label=color==='lightGray'?'Light gray':color[0].toUpperCase()+color.slice(1);
+      select.add(new Option(label,color));
+    }
+    const mixed=new Option('Mixed','mixed');
+    mixed.disabled=true;select.add(mixed);
+    select.onchange=()=>editor.setColor(name,select.value);
+  }
   function toolbar() {
     if(!editor) return;
     for(const b of commandButtons) {
       const name=b.dataset.command;
       if(name==='undo' || name==='redo') b.disabled=!editor.can(name);
       else b.setAttribute('aria-pressed',String(editor.pressed(name)));
+    }
+    for(const select of colorControls) {
+      const name=select.dataset.color, color=editor.color(name);
+      select.value=color;
+      select.style.borderBottomColor=WordReviewTools.colorPalettes[name][color] || '';
     }
     const range=editor.selection();
     el('add-comment').disabled=range.from===range.to;

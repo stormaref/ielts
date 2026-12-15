@@ -19,6 +19,10 @@
 .editor-bar button { border-color:transparent; min-height:2.25rem; background:transparent }
 .tool-group button { min-width:2.2rem; padding:.25rem; font-size:1.1rem }
 .tool-group i,.tool-group u,.tool-group b { font-family:Georgia,serif }
+.color-tools label { display:inline-flex; gap:.3rem; align-items:center; font-size:.8rem; font-weight:600; padding-inline:.2rem }
+.color-tools select { font:inherit; color:inherit; background:white; border:1px solid #becbc1; border-bottom:3px solid #becbc1; border-radius:5px; padding:.26rem; min-height:2rem }
+.ProseMirror [data-highlight] .annotated,.ProseMirror [data-highlight] .inserted { background-color:transparent }
+.ProseMirror [data-textcolor] .inserted { color:inherit }
 .editor-bar button:hover,.editor-bar button[aria-pressed=true] { background:#dcebe2; color:#173c30 }
 .editor-bar button:disabled { opacity:.36; cursor:default }
 .editor-bar #export-review { margin-left:auto; color:white; background:#245247; padding-inline:1rem }
