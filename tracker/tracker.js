@@ -372,7 +372,8 @@ function libraryTest(b,t) {
 function renderLibrary() {
   const nav=node('nav',undefined,'study-actions');
   nav.setAttribute('aria-label','Study tools');
-  nav.append(link('Practice dictionary',dictionaryPageUrl(),'button'),link('Writing reviews','index.html?view=reviews','button'));
+  nav.append(link('Practice dictionary',dictionaryPageUrl(),'button'),link('Writing reviews','index.html?view=reviews','button'),
+    link(rehearsal,dictionaryPageUrl(rehearsal),'button'));
   const tips=node('section',undefined,'skill-tips');
   tips.append(node('h2','What to practise'));
   const grid=node('div',undefined,'tips-grid');

@@ -1,6 +1,46 @@
 'use strict';
 
 const examinerFeedback = {
+  "18-1-2026-12-04/1": {
+    "document": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The graph at hand depicts the percentage of the population living in cities among four Asian countries since 1970 until now. Furthermore, it predicts how the trend will look like in 2030 and 2040."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Starting from the beginning, we can observe that the Philippines had the highest percentage among all with just over 30 percent, while Malaysia was exactly 30%. The other two were far less with almost 19% and approximately 13% for Thailand and Indonesia respectively. As we go further, in 1980 we can clearly see that Malaysia took the lead and reached 40%, while the Philippines remained almost the same with 32%. Thailand and Indonesia, on the other hand, kept the same distance / followed similar patterns / trends but both grew in percentages with the former being a little above 22% and the latter about 15%.  When it comes to 1990, the Philippines again overtook ...a little below half of its population and Malaysia being over 45%, while the other two increased at almost same rate with almost 30% for Thailand and about 22% for Indonesia. Back in 2000, Malaysia experienced a great increase in its percentage, rising to 60%, while the Philippines reduced to 45%. Thailand and Indonesia, on the other hand, met each other in just below 30%. In 2010 when the Philippines and Indonesia became equal in percentage with almost 42%, Thailand became 30% and Malaysia went over 70%, which recorded / reported the peak back then. The year 2020 is when they all experienced  slight increases of (differences) /// 75, 50, 45 and 30 for Malaysia, Indonesia, Philippines and Thailand respectively. It is predicted, however, that in 2030 and 2040 the same increase would happen to all of them and finally Malaysia will have over 80% of its population living in the cities, and that  Indonesia, which was the lowest back in 1970, will be at the second place with approximately 60%, followed by the Philippines and Thailand with just over and under 50% respectively."
+            }
+          ]
+        }
+      ]
+    },
+    "comments": [
+      {
+        "to": 714,
+        "quote": "Thailand and Indonesia, on the other hand, kept the same distance / followed similar patterns / trends",
+        "text": "As for Thailand, its percentage has experienced / witnessed an increase up to / until 2020, reaching ...",
+        "from": 612
+      },
+      {
+        "to": 1503,
+        "quote": "slight increases of (differences)",
+        "text": "To talk about differences, different propositions are used, for example:\nIt increased by 10 percent. (vb.)\nThere was an increase of 10 percent. (n.)",
+        "from": 1470
+      }
+    ],
+    "general": "Cambridge 9, test 4, writing task 1"
+  },
   "18-1-2026-12-04/2": {
     "document": {
       "type": "doc",

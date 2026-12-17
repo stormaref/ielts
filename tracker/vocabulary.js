@@ -2,8 +2,12 @@
 
 // Each group can be extended when another submitted essay is reviewed.
 // Each example uses {} where the target expression belongs.
+const rehearsal='Speaking rehearsal';
 const vocabularyGroups = [
   {submission:'18-1-2026-12-04',task:1,use:'Academic Task 1',entries:[
+    ['increased by','Verb pattern','use by after the verb to give the size of a change',null,'Malaysia’s urban share {} ten percentage points, from 30% to 40%.'],
+    ['an increase of','Noun pattern','use of after the noun to give the size of a change',null,'The rise from 30% to 40% represents {} ten percentage points.'],
+    ['followed similar trends','Collocation','changed in much the same way','kept the same distance','During the first two decades, the figures for Thailand and Indonesia {}.'],
     ['stood at','Collocation','was at a particular numerical level','Malaysia were exactly 30%','In 1970, the figure for Malaysia {} 30%.'],
     ['edged up','Collocation','increased by a small amount','experienced a slight increase','The urban share of the Philippines {} between 1970 and 1980.'],
     ['at a similar rate','Collocation','at roughly the same speed','at almost same velocity','For a time, the two urban shares increased {}.'],
@@ -48,10 +52,49 @@ const vocabularyGroups = [
     ["at the intersection of", "Academic expression", "where two fields meet or overlap", "in the relation of multiple subjects", "Medical imaging draws on research {} physics and medicine."],
     ["draw on", "Phrasal verb", "make use of knowledge, experience or another resource", "explore other fields", "A computer scientist can {} linear algebra to understand a model’s predictions."],
     ["strike a balance", "Idiom · neutral", "give two competing needs an appropriate share of attention", "dedicate their whole time and attention just to blindly get a qualification", "An elective can help students {} between breadth and depth."]
+  ]},
+  {use:'Speaking',source:rehearsal,entries:[
+    ['I can’t vividly recall','Memory','use this when you remember the event but the details are hazy',null,'{} my first day at school, but I remember my teacher’s smile.'],
+    ['people who do care about','Emphasis','stress do to emphasise that some people genuinely care',null,'I know {} preserving old buildings in our neighbourhood.'],
+    ['I’m currently living','Present continuous','describe your present living arrangement, especially a temporary one',null,'{} with a friend while my flat is being renovated.'],
+    ['a five-storey building','Compound adjective','a building with five floors. The US spelling is five-story',null,'Our flat is in {} near the park.'],
+    ['on the second floor','Location','use on to say which floor a room or flat is on',null,'We live {}, just above a family with two children.'],
+    ['which consists of','Relative clause','introduce the parts of a singular thing using the active form',null,'We share a small flat, {} a bedroom, a kitchen and a living room.'],
+    ['how many categories there are','Indirect question','keep statement word order inside an indirect question',null,'I don’t know {}, but I usually enter the portrait competition.'],
+    ['façade','Noun','the front or main exterior of a building',null,'They kept the original brick {} when they renovated the cinema.'],
+    ['as time goes by','Time expression','as time passes. You can also say as time goes on',null,'I appreciate my parents’ advice more {}.'],
+    ['Not necessarily','Short answer','qualify a generalisation before giving an exception',null,'Do bigger homes make people happier? {}. My favourite flat was tiny.'],
+    ['I’d go for','Conversational phrase','say which option you would choose',null,'Given the choice, {} a smaller place closer to work.'],
+    ['whose name is','Relative clause','give someone’s name while describing them',null,'My old neighbour, {} Reza, taught me to play chess.'],
+    ['a pillar of society','Idiom','a respected person who contributes to the community',null,'She ran a free clinic for decades and became {}.'],
+    ['make a terrific living from','Collocation','earn a very good income through an activity',null,'Some designers {} selling their work online.'],
+    ['make a name for yourself','Idiom','become known for something you do well',null,'It takes time to {} as an independent artist.'],
+    ['Thanks to him','Cause and effect','credit a person for a positive result',null,'{}, I had the confidence to apply for my first job.'],
+    ['let yourself go','Idiom','relax and stop holding back. In other contexts it can mean neglecting your appearance',null,'When the music starts, you can really {} and enjoy the dance.'],
+    ['He’s my role model','Describing people','say that you admire someone and want to follow their example',null,'{} because he always makes time for younger colleagues.'],
+    ['with no expectations','Collocation','without assuming what will happen. “With low expectations” means you expect little',null,'I went into the interview {} and ended up really enjoying it.'],
+    ['I’ve watched','Present perfect','describe experience up to now before making a comparison',null,'{} lots of interviews, but this one really stayed with me.'],
+    ['I’d never seen','Past perfect','describe your experience before a particular moment in the past',null,'Until that day, {} such an interesting interview.'],
+    ['for ages','Conversational phrase','for a very long time',null,'We hadn’t seen each other {}, so we had plenty to talk about.'],
+    ['interviewer','Noun','the person who asks the questions',null,'The {} asked a follow-up question about her childhood.'],
+    ['interviewee','Noun','the person who answers the questions',null,'The {} paused before answering the final question.'],
+    ['more persuasive','Comparative adjective','better at convincing someone',null,'Her personal story was {} than the statistics alone.'],
+    ['I do know some people who','Emphasis','stress do to introduce an exception or a counterexample',null,'Most of my friends drive, but {} cycle to work.'],
+    ['my former manager','Describing people','someone you used to report to. You can also say “my ex-manager”',null,'He was {} at the design studio.'],
+    ['devote time to keeping','Verb pattern','devote time to an activity. Follow the preposition to with an -ing form',null,'I try to {} fit even when work gets busy.'],
+    ['take up jogging','Phrasal verb','start jogging regularly as a new activity',null,'I decided to {} because I wanted to spend more time outdoors.'],
+    ['determination','Noun','the resolve to keep going despite difficulties',null,'It took real {} to finish the race after that injury.'],
+    ['make an effort','Collocation','try deliberately to do something',null,'I {} to walk home whenever the weather is good.'],
+    ['dedicate','Verb','set aside time or energy for a purpose',null,'I {} an hour every evening to practising English.'],
+    ['I don’t feel like','Verb pattern','say you have no desire to do something. Follow like with an -ing form',null,'{} going out tonight, so I’ll cook at home.'],
+    ['part and parcel of','Idiom','a normal or unavoidable part of something',null,'Making mistakes is {} learning a language.'],
+    ['are used to alleviating','Verb pattern','are accustomed to easing a problem. For a tool’s purpose, say is used to alleviate',null,'Experienced nurses {} patients’ anxiety before surgery.'],
+    ['one of which might be','Relative clause','suggest one possible explanation from several',null,'There are several reasons for this, {} the cost of public transport.'],
+    ['It differs from person to person','Qualifying an answer','explain that individual preferences or experiences vary',null,'How much time should people spend exercising? {}.']
   ]}
 ];
 const vocabulary = vocabularyGroups.flatMap(group=>group.entries.map(([term,type,meaning,original,example])=>
-  ({term,type,meaning,original,example,use:group.use,submission:group.submission,task:group.task})));
+  ({term,type,meaning,original,example,use:group.use,source:group.source,submission:group.submission,task:group.task})));
 
 function dictionaryPageUrl(filter='All') {
   const p=new URLSearchParams({view:'dictionary'});
@@ -63,9 +106,9 @@ function dictionaryLabel(entry) {
 }
 function renderDictionary() {
   document.getElementById('title').textContent='Practice dictionary';
-  const uses=['All',...new Set(vocabulary.map(e=>e.use))];
+  const uses=['All',...new Set(vocabulary.map(e=>e.use)),rehearsal];
   const use=uses.includes(params.get('use'))?params.get('use'):'All';
-  const entries=vocabulary.filter(e=>use==='All' || e.use===use);
+  const entries=vocabulary.filter(e=>use==='All' || e.use===use || e.source===use);
   const nav=node('nav',undefined,'review-tabs');
   nav.setAttribute('aria-label','Vocabulary use');
   for(const name of uses){
@@ -97,7 +140,7 @@ function renderDictionary() {
         const attribution=source?'Cambridge '+source.book+' · Test '+source.test+' · Task '+entry.task:'In your essay';
         card.append(node('p',attribution+' · “'+entry.original+'”','word-origin'));
       }
-      else card.append(node('small','Suggested extension','word-origin'));
+      else card.append(node('small',entry.source?'Examiner · '+entry.source:'Suggested extension','word-origin'));
       const example=node('p',undefined,'model-example');
       const [before,after]=entry.example.split('{}');
       example.append(before,node('strong',entry.term),after);
