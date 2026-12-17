@@ -12,6 +12,13 @@ function writingEstimate(item) {
   const one=item.tasks.find(t=>t.number===1), two=item.tasks.find(t=>t.number===2);
   return one && two ? practiceBand((taskScore(one)+2*taskScore(two))/3) : null;
 }
+function writingResultLabel(item) {
+  const combined=writingEstimate(item);
+  if(combined!=null) return 'Estimated Writing band '+combined.toFixed(1);
+  const task=item.tasks[0];
+  const label=task.examinerBand!=null?'examiner band':'estimated band';
+  return 'Task '+task.number+' · '+label+' '+practiceBand(taskScore(task)).toFixed(1);
+}
 function reviewUrl(item,part=item.tasks[0].number) {
   return 'reviews/task-'+part+'.html?submission='+encodeURIComponent(item.id);
 }
@@ -29,9 +36,8 @@ function renderReviewLibrary() {
   content.append(link('← Dashboard','index.html'));
   for(const item of [...writingSubmissions].sort((a,b)=>b.date.localeCompare(a.date))) {
     const box=node('section',undefined,'recorded-score');
-    const estimate=writingEstimate(item);
     box.append(node('h2','Cambridge '+item.book+' · Test '+item.test),
-      node('p',item.date+(estimate==null?'':' · Estimated Writing band '+estimate.toFixed(1))));
+      node('p',item.date+' · '+writingResultLabel(item)));
     const buttons=node('div',undefined,'study-actions');
     for(const task of item.tasks) buttons.append(taskReviewLink(item,task,'Review Task '+task.number+' · '+task.title));
     box.append(buttons);

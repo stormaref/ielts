@@ -53,6 +53,16 @@ const vocabularyGroups = [
     ["draw on", "Phrasal verb", "make use of knowledge, experience or another resource", "explore other fields", "A computer scientist can {} linear algebra to understand a model’s predictions."],
     ["strike a balance", "Idiom · neutral", "give two competing needs an appropriate share of attention", "dedicate their whole time and attention just to blindly get a qualification", "An elective can help students {} between breadth and depth."]
   ]},
+  {submission:'18-3-2026-12-17',task:2,use:'Academic Task 2',entries:[
+    ['rural depopulation','Noun phrase','a decline in the number of people living in the countryside','leaving the countryside to be less populated','One consequence of {} is that village schools may have too few pupils to stay open.'],
+    ['an idealised view of','Collocation','a picture of something that overlooks its practical difficulties','eye pleasing mental images of','Television can give viewers {} life in the countryside.'],
+    ['labour shortages','Collocation','a situation in which employers cannot find enough workers',null,'Farms may face {} at harvest time when young adults move away.'],
+    ['have access to','Verb pattern','be able to use a service or facility. As a verb, access takes the object directly','They access to','Families in larger towns often {} more specialised services.'],
+    ['far fewer','Comparison','a much smaller number of countable things','much less facilities','A small village may have {} secondary schools than a city.'],
+    ['educational prospects','Collocation','the opportunities someone has to succeed in education','The future of their offsprings','Parents may decide to move to improve their children’s {}.'],
+    ['out of reach','Idiom · neutral','unavailable because of distance, cost or another practical barrier',null,'Without a reliable bus service, the nearest college may be {} for rural pupils.'],
+    ['outweigh','Verb','be more important than something else in a judgment','this change is positive, but to some extent','For many families, the benefits of better schooling {} the costs of moving.']
+  ]},
   {use:'Speaking',source:rehearsal,entries:[
     ['I can’t vividly recall','Memory','use this when you remember the event but the details are hazy',null,'{} my first day at school, but I remember my teacher’s smile.'],
     ['people who do care about','Emphasis','stress do to emphasise that some people genuinely care',null,'I know {} preserving old buildings in our neighbourhood.'],

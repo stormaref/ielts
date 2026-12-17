@@ -277,8 +277,7 @@ function renderTest() {
   if (reviewedWriting) {
     const result=node('section',undefined,'recorded-score');
     result.append(node('h2','Reviewed Writing result'));
-    const estimate=writingEstimate(reviewedWriting);
-    if (estimate!=null) result.append(node('strong','Estimated band '+estimate.toFixed(1)));
+    result.append(node('strong',writingResultLabel(reviewedWriting)));
     result.append(node('p',reviewedWriting.date));content.append(result);
   }
   if (listening || readings.length || reviewedWriting) content.append(node('h2','Current attempt','attempt-heading'));

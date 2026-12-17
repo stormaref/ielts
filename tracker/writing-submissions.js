@@ -243,5 +243,87 @@ const writingSubmissions = [
         "strength": "Your examples are most persuasive when you explain a mechanism. The T-shaped skill set does that in one sentence. Use the same move for the view you disagree with: explain who benefits from specialisation, what they gain, and why a competing elective might come at a cost."
       }
     ]
+  },
+  {
+    "id": "18-3-2026-12-17",
+    "book": 18,
+    "test": 3,
+    "date": "2026-12-17",
+    "tasks": [
+      {
+        "number": 2,
+        "title": "Moving from the countryside to cities",
+        "text": "In many countries across the globe, rural people tend to migrate to cities, leaving the countryside to be less populated. In this essay we will try to discuss about this very matter and that whether it is a positive development or a negative one. I personally believe this change is positive, but to some extent.\n\nWhen it comes to living in villages and countrysides, a lot of people, myself included, have eye pleasing mental images of it solely based on what we saw on TV. We can imagine how rural people can walk in green fields and enjoy the clean air and watch starts at clear night sky before they go to sleep. They are mostly farmers who produce the food and dairy products we consume on a daily basis and it is undeniable how much they matter for our food supply. These aside, countrysides can be a source of income for a country because of their unique culture, eye pleasing view and even their local foods, all of which can be interesting enough for tourists to pay a visit. \n\nHow hard they should live, on the other hand, is not something we can ignore. They access to much less facilities with lower qualities than those who live in cities. The future of their offsprings, who are important assets to every country, are not insured given the quality of countryside's schools. They might not be able to eat at a nice restaurant or walk in a huge mall, both of which we do in abundance. These lead me to the conclusion that they should be free to pick where they like to build their lives. \n\nOn balance, I believe governments should pave the way for rural people to have a convenient life in countrysides to preserve them; limiting all of them to live there, on the other hand, might not result in better development.",
+        "scores": [
+          5,
+          6,
+          6,
+          6
+        ],
+        "rationales": [
+          "You call the trend positive, then spend much of the essay describing rural life. Your conclusion defends the right to choose where to live. The question asks you to judge what happens when people leave. Your examples of farming and schooling can answer it if you explain one consequence for each group and weigh them.",
+          "The four paragraphs are easy to follow. You move from the attractions of village life to its difficulties. The links become less clear when “These” refers to a list that includes both schools and shopping malls. Give each body paragraph one consequence of migration and develop it.",
+          "“Food supply” and “build their lives” are natural choices for this topic. You repeat “eye pleasing” and use “offsprings” and “insured” where “children” and “guaranteed” would fit better. The reader can generally follow your meaning.",
+          "You use relative clauses and comparisons, including the well-formed “all of which” clause. Errors cluster in the paragraph about services. Check how you form comparisons with countable nouns, how you use “access”, and which noun controls the verb in a long subject."
+        ],
+        "comments": [
+          {
+            "label": "Give your verdict in the introduction",
+            "quote": "In this essay we will try to discuss about this very matter and that whether it is a positive development or a negative one. I personally believe this change is positive, but to some extent.",
+            "reason": "“Discuss” takes a direct object. You can save more space by cutting the announcement and naming the benefit and the cost that shape your view.",
+            "revision": "Although villages can lose skilled workers when families leave, I see this trend as positive overall because children often gain access to a wider range of schools."
+          },
+          {
+            "label": "Turn the image into a point",
+            "quote": "watch starts at clear night sky",
+            "reason": "The phrase is “see the stars in a clear night sky”. Your observation about television could introduce the gap between an attractive landscape and the practical difficulties of living there.",
+            "revision": "The rural scenes I grew up watching on television rarely showed how far some children travel to school."
+          },
+          {
+            "label": "Explain what changes when people leave",
+            "quote": "They are mostly farmers who produce the food and dairy products we consume on a daily basis and it is undeniable how much they matter for our food supply.",
+            "reason": "This gives a reason to value farmers. Take your idea one step further by showing how a shrinking workforce could affect a farm.",
+            "revision": "If many young adults leave a farming village, growers may struggle to hire enough workers at harvest time. Some of the crop could go to waste."
+          },
+          {
+            "label": "Keep the tourism example focused",
+            "quote": "countrysides can be a source of income for a country because of their unique culture, eye pleasing view and even their local foods",
+            "reason": "Use “the countryside” for rural land in general, or “rural communities” for places with distinct traditions. If you keep tourism, show how migration affects that income.",
+            "revision": "As families move away, rural communities may lose the people who run guesthouses and serve local dishes to visitors."
+          },
+          {
+            "label": "Make the transition specific",
+            "quote": "How hard they should live, on the other hand, is not something we can ignore.",
+            "reason": "“Should” suggests an obligation. Name the families and the reason they might move. This also makes it easier to weigh their interests against the cost to the village.",
+            "revision": "For families with school-age children, however, moving to a city can open up educational opportunities."
+          },
+          {
+            "label": "Choose a pattern for “access”",
+            "quote": "They access to much less facilities with lower qualities than those who live in cities.",
+            "reason": "Use “have access to” or the verb “access” directly. Facilities are countable, so use “fewer”. Compare residents with residents.",
+            "revision": "Rural residents often have access to far fewer public services than city dwellers do."
+          },
+          {
+            "label": "Follow the subject through the sentence",
+            "quote": "The future of their offsprings, who are important assets to every country, are not insured given the quality of countryside's schools.",
+            "reason": "The subject is “the future”, so the verb is “is”. “Offspring” has the same plural form, and “children” is more natural here. Give a concrete example of an opportunity a move could provide.",
+            "revision": "A pupil whose village school has no science laboratory could take practical chemistry classes after moving to a city."
+          },
+          {
+            "label": "Develop your strongest example",
+            "quote": "They might not be able to eat at a nice restaurant or walk in a huge mall, both of which we do in abundance.",
+            "reason": "Your education example carries more weight than access to shops. Use this sentence to explain why the chemistry classes matter in the long term.",
+            "revision": "That experience could help the pupil qualify for a university course that would otherwise have been out of reach."
+          },
+          {
+            "label": "Weigh the two consequences",
+            "quote": "On balance, I believe governments should pave the way for rural people to have a convenient life in countrysides to preserve them; limiting all of them to live there, on the other hand, might not result in better development.",
+            "reason": "The conclusion introduces restrictions on where people can live. Return to the judgment you promised in the introduction and explain why one effect matters more.",
+            "revision": "On balance, I think the educational opportunities that families gain outweigh the loss of workers in rural areas. A farm can hire seasonal help, whereas a child may have only one chance to study a subject at school."
+          }
+        ],
+        "strength": "Your strongest idea is the gap between the countryside you saw on television and the choices families face. Use that contrast in one sentence. Then give the space you saved to a specific family and explain how moving changes the child’s prospects."
+      }
+    ]
   }
 ];
