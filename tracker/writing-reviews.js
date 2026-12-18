@@ -108,7 +108,7 @@ function renderWritingReview(number) {
   const title='Task '+number+' review · '+task.title;
   document.title=title+' · Cambridge '+item.book+' Test '+item.test;
   document.getElementById('title').textContent=title;
-  content.append(node('p','Cambridge '+item.book+' · Test '+item.test+' · '+item.date+
+  content.append(node('p','Cambridge '+item.book+' · Test '+item.test+' · '+(task.date || item.date)+
     (task.examinerBand != null ? ' · Examiner task band ' : ' · Estimated task band ')+practiceBand(taskScore(task)).toFixed(1),'review-meta'));
   if(reviewedByExaminer(item,task)) content.querySelector('.review-meta').append(examinerBadge());
   const workspace = 'reviews/examiner.html?submission='+encodeURIComponent(item.id)+'&task='+number;

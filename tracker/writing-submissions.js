@@ -248,8 +248,82 @@ const writingSubmissions = [
     "id": "18-3-2026-12-17",
     "book": 18,
     "test": 3,
-    "date": "2026-12-17",
+    "date": "2026-12-18",
     "tasks": [
+      {
+        "number": 1,
+        "title": "Changes to Central Library",
+        "text": "The figure at hand depicts a public library 20 years ago in contradict to its current state. \n\nOverall, we can see back then the library were equipped with some rooms that are now gone, take reading room as an example, and that there had been alterations in some rooms structre like the Cafe.\n\nWhen it comes to the north western side of the library, the CD and videos room altered to storytelling events and children's fictions book room. This room is now also equipped with two sofa, wich was not the case back then. At the western side of the building the adult fiction books section converted to reference books, which is now placed above the computer room that replaced the old reading room. As for the main hallway, facing the entrace exactly, the old tables and chairs are gone but there is a Cafe in the south eastern side of the library. This cafe used to be the enquiry desk, which is now turned into a room. The old \"Adult non-ficiton books\" section, however, replaced by a 3 sections, being the adult fiction books, information desk and self-service machines. The new lecture room, located in the north eastern part of the public library, used to be where they stored the children's books 20 years ago.",
+        "scores": [
+          6,
+          6,
+          6,
+          5
+        ],
+        "rationales": [
+          "You cover all four corners, the removal of the central tables and the changes to the book sections. The overview identifies change but leaves the reader to work out the main pattern. The library now offers space for events and technology, and the centre is open. The café description also blurs the difference between a desk and the area it occupied.",
+          "Your tour moves from the left side through the centre to the right, so the layout is easy to follow. The long detail paragraph hides that organisation. Start a new paragraph at the entrance, then describe the right side. “However” suggests a contrast where you are simply moving to the next area.",
+          "You use specific location words and phrases such as “equipped with” and “located in”. Your meaning usually comes through despite awkward combinations such as “in contradict to” and “altered to”. Check the spelling of “structure”, “which”, “entrance” and “non-fiction”.",
+          "You try several complex structures, including a relative clause about the reading room and a reduced clause beginning with “located”. Missing auxiliary verbs, agreement errors and singular nouns after numbers recur across the report. Practise one accurate passive pattern at a time."
+        ],
+        "comments": [
+          {
+            "label": "Compare the two plans directly",
+            "quote": "The figure at hand depicts a public library 20 years ago in contradict to its current state.",
+            "reason": "“Contradict” is a verb used when two claims conflict. Here you are comparing layouts at two points in time. Name both plans and the time span.",
+            "revision": "The two floor plans show how the layout of Central Library has changed over the past 20 years."
+          },
+          {
+            "label": "Give the reader the main pattern",
+            "quote": "Overall, we can see back then the library were equipped with some rooms that are now gone, take reading room as an example, and that there had been alterations in some rooms structre like the Cafe.",
+            "reason": "You have an overview in the right place. “Some rooms” gives little sense of what changed. Group the new facilities by purpose, then mention the most visible change to the floor space.",
+            "revision": "Overall, the library now has dedicated spaces for computer use, lectures and storytelling. The tables and chairs have been removed, leaving the centre open."
+          },
+          {
+            "label": "Describe the change in function",
+            "quote": "the CD and videos room altered to storytelling events and children's fictions book room",
+            "reason": "The old room held games as well as CDs and videos. The new room extends farther down the left side. “Fiction” is uncountable when it names a category of books.",
+            "revision": "The room that once housed CDs, videos and computer games has been enlarged and now accommodates children’s fiction and storytelling events."
+          },
+          {
+            "label": "Check the noun after a number",
+            "quote": "This room is now also equipped with two sofa, wich was not the case back then.",
+            "reason": "“Two” requires the plural “sofas”. You can keep this detail in six words because “now” already signals the contrast.",
+            "revision": "The room now contains two sofas."
+          },
+          {
+            "label": "Track the books as they move",
+            "quote": "At the western side of the building the adult fiction books section converted to reference books, which is now placed above the computer room that replaced the old reading room.",
+            "reason": "The adult fiction collection appears on both plans. Following it across the building makes a stronger comparison than listing two shelves. Use “on the left” for a plan without a compass.",
+            "revision": "Adult fiction has moved from the left side of the library to the right. Reference books now occupy its former position, just above the computer room that has replaced the reading room."
+          },
+          {
+            "label": "Separate the centre from the café",
+            "quote": "As for the main hallway, facing the entrace exactly, the old tables and chairs are gone but there is a Cafe in the south eastern side of the library.",
+            "reason": "The clearest comparison here is between the fixed entrance and the space immediately beyond it. Start the second detail paragraph here. The café belongs with the old enquiry desk.",
+            "revision": "The entrance is still in the middle of the lower wall, but the area directly ahead is now clear of tables and chairs."
+          },
+          {
+            "label": "Describe what occupied the space",
+            "quote": "This cafe used to be the enquiry desk, which is now turned into a room.",
+            "reason": "The café occupies the former location of the enquiry desk. The plan also shows a separate information desk farther inside. Describe the locations and leave the staffing and services open.",
+            "revision": "A café now occupies the space immediately to the right of the entrance, where the enquiry desk used to be."
+          },
+          {
+            "label": "Complete the passive verb",
+            "quote": "The old \"Adult non-ficiton books\" section, however, replaced by a 3 sections, being the adult fiction books, information desk and self-service machines.",
+            "reason": "Use “has been replaced by” for a change with a visible result today. The three machines are easy to count on the plan. List the facilities directly.",
+            "revision": "The adult non-fiction section has been replaced by adult fiction shelves, an information desk and three self-service machines."
+          },
+          {
+            "label": "Keep the location, shorten the ending",
+            "quote": "The new lecture room, located in the north eastern part of the public library, used to be where they stored the children's books 20 years ago.",
+            "reason": "You correctly identify the old and new uses of this corner. “Located in” adds variety, but the sentence is easier to read with the place first and “formerly” to mark the earlier use.",
+            "revision": "In the upper right corner, the lecture room occupies the space formerly used for children’s books."
+          }
+        ],
+        "strength": "You notice where things move. Use that skill to plan two detail paragraphs. Trace the adult fiction shelves from left to right, then trace the children’s collection in the opposite direction. Before submitting, check every “by” phrase for a complete passive verb."
+      },
       {
         "number": 2,
         "title": "Moving from the countryside to cities",
@@ -322,7 +396,8 @@ const writingSubmissions = [
             "revision": "On balance, I think the educational opportunities that families gain outweigh the loss of workers in rural areas. A farm can hire seasonal help, whereas a child may have only one chance to study a subject at school."
           }
         ],
-        "strength": "Your strongest idea is the gap between the countryside you saw on television and the choices families face. Use that contrast in one sentence. Then give the space you saved to a specific family and explain how moving changes the child’s prospects."
+        "strength": "Your strongest idea is the gap between the countryside you saw on television and the choices families face. Use that contrast in one sentence. Then give the space you saved to a specific family and explain how moving changes the child’s prospects.",
+        "date": "2026-12-17"
       }
     ]
   }

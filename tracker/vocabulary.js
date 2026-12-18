@@ -53,6 +53,16 @@ const vocabularyGroups = [
     ["draw on", "Phrasal verb", "make use of knowledge, experience or another resource", "explore other fields", "A computer scientist can {} linear algebra to understand a model’s predictions."],
     ["strike a balance", "Idiom · neutral", "give two competing needs an appropriate share of attention", "dedicate their whole time and attention just to blindly get a qualification", "An elective can help students {} between breadth and depth."]
   ]},
+  {submission:'18-3-2026-12-17',task:1,use:'Academic Task 1',entries:[
+    ['has been converted into','Passive verb','has changed from one use to another','altered to','The former reading room {} a computer room.'],
+    ['has been enlarged','Passive verb','has been made bigger','some rooms structre','The room in the upper left corner {} to provide space for storytelling.'],
+    ['now houses','Verb','currently contains or provides space for something','the CD and videos room altered to storytelling events', 'The former media room {} the children’s fiction collection.'],
+    ['has been relocated to','Passive verb','has been moved to a different position',null,'The adult fiction section {} the right side of the building.'],
+    ['occupies the site of','Location','stands in the same place as an earlier feature','This cafe used to be the enquiry desk','The café now {} the old enquiry desk.'],
+    ['has been replaced by','Passive verb','has given way to a new feature in the same place','replaced by a 3 sections','The children’s book room {} a lecture room.'],
+    ['immediately to the right of','Location','directly beside something on its right','in the south eastern side','The café is {} the entrance.'],
+    ['formerly','Adverb','at an earlier time','used to be where they stored','The room now used for lectures was {} the children’s section.']
+  ]},
   {submission:'18-3-2026-12-17',task:2,use:'Academic Task 2',entries:[
     ['rural depopulation','Noun phrase','a decline in the number of people living in the countryside','leaving the countryside to be less populated','One consequence of {} is that village schools may have too few pupils to stay open.'],
     ['an idealised view of','Collocation','a picture of something that overlooks its practical difficulties','eye pleasing mental images of','Television can give viewers {} life in the countryside.'],
