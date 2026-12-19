@@ -73,7 +73,35 @@ const vocabularyGroups = [
     ['out of reach','Idiom · neutral','unavailable because of distance, cost or another practical barrier',null,'Without a reliable bus service, the nearest college may be {} for rural pupils.'],
     ['outweigh','Verb','be more important than something else in a judgment','this change is positive, but to some extent','For many families, the benefits of better schooling {} the costs of moving.']
   ]},
+  {submission:'18-3-2026-12-17',task:1,use:'Academic Task 1',source:'Cambridge 18 · Test 3 · Task 1',entries:[
+    ['in comparison to','Comparison','introduce the second of two things being compared',null,'The old reading room was small {} the new one.'],
+    ['has been modernised','Passive verb','has been updated with more modern features or equipment',null,'The library {} with the addition of self-service machines and a computer room.'],
+    ['retained its original shape and size','Map description','kept the same outline and dimensions despite other changes',null,'Although the paths were redesigned, the pond {}.'],
+    ['shrank in size','Map description','became smaller in area',null,'The playground {} when a car park was built along its eastern edge.'],
+    ['adjacent to','Location','directly next to a place or feature',null,'The café is {} the entrance.'],
+    ['was demolished','Passive verb','was deliberately torn down. Use this when a whole structure was removed',null,'The old warehouse {} to make way for flats.'],
+    ['was knocked down','Phrasal verb','was demolished. This is a less formal way to describe removing a structure',null,'The wall between the two classrooms {} to create a single hall.']
+  ]},
+  {submission:'18-3-2026-12-17',task:2,use:'Academic Task 2',source:'Cambridge 18 · Test 3 · Task 2',entries:[
+    ['recreational facilities','Collocation','places or equipment for leisure activities such as swimming or playing sport',null,'The new sports centre gives young people access to {} close to home.'],
+    ['amenities','Plural noun','local services and facilities that make everyday life easier or more enjoyable',null,'Families may move to towns for easy access to {} such as shops, parks and libraries.'],
+    ['deprived of','Adjective pattern','denied something important or necessary. Use this for a serious lack',null,'When the last bus route closes, some residents are {} their only means of reaching a hospital.'],
+    ['lucrative jobs','Collocation','jobs that pay particularly well',null,'Graduates may leave rural areas to take up {} in the city.'],
+    ['in turn','Linking phrase','connect one effect to the next step in a chain of consequences',null,'Falling enrolment can force a village school to close. This, {}, may prompt more families to leave.'],
+    ['it is up to','Responsibility','identify who has the responsibility or power to act. Follow with a person or body and an infinitive',null,'If a village loses its bus service, {} the local council to arrange an alternative.']
+  ]},
   {use:'Speaking',source:rehearsal,entries:[
+    ['who have helped me throughout my life','Relative clause','describe several people whose support has continued over the years',null,'My grandparents are two people {}.'],
+    ['a naughty child','Describing people','a child who misbehaves, often in a fairly harmless way',null,'I was quite {} and used to hide my sister’s shoes.'],
+    ['tell me off','Phrasal verb','scold me for doing something wrong. Put the person between tell and off',null,'My dad used to {} for drawing on the walls.'],
+    ['punish','Verb pattern','give someone a penalty for something they did. Use punish someone for doing something',null,'My parents rarely had to {} me for breaking the rules.'],
+    ['As for my feelings','Changing focus','move from describing an event to explaining how you felt about it',null,'{}, I was relieved at first and then quite proud of myself.'],
+    ['get the hang of','Idiom','learn how to do something through practice',null,'It took me a few lessons to {} changing gears.'],
+    ['tries to teach','Subject–verb agreement','use tries with a singular subject and follow it with to and the base verb',null,'Whenever my brother {} me a new song, I forget the chords.'],
+    ['might not turn out','Phrasal verb','express uncertainty about how something will end',null,'I was worried the cake {} as well as I’d hoped.'],
+    ['learn the ropes','Idiom','learn the basic routines of a new role or activity',null,'An experienced colleague helped me {} during my first week.'],
+    ['people from different walks of life','Idiom','people with a variety of jobs, experiences and social backgrounds',null,'Volunteering at the library gave me the chance to meet {}.'],
+    ['Generally speaking','Qualifying an answer','introduce a broad observation that allows for exceptions',null,'{}, I prefer studying alone, but I like practising English with a friend.'],
     ['I can’t vividly recall','Memory','use this when you remember the event but the details are hazy',null,'{} my first day at school, but I remember my teacher’s smile.'],
     ['people who do care about','Emphasis','stress do to emphasise that some people genuinely care',null,'I know {} preserving old buildings in our neighbourhood.'],
     ['I’m currently living','Present continuous','describe your present living arrangement, especially a temporary one',null,'{} with a friend while my flat is being renovated.'],
