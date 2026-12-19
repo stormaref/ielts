@@ -14,7 +14,10 @@ function writingEstimate(item) {
 }
 function writingResultLabel(item) {
   const combined=writingEstimate(item);
-  if(combined!=null) return 'Estimated Writing band '+combined.toFixed(1);
+  if(combined!=null) {
+    const label=item.tasks.every(t=>t.examinerBand!=null)?'Writing band ':'Estimated Writing band ';
+    return label+combined.toFixed(1);
+  }
   const task=item.tasks[0];
   const label=task.examinerBand!=null?'examiner band':'estimated band';
   return 'Task '+task.number+' · '+label+' '+practiceBand(taskScore(task)).toFixed(1);

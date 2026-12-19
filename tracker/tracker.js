@@ -341,7 +341,7 @@ function libraryTest(b,t) {
   const latest=reviewsForTest(b,t).filter(i=>writingEstimate(i)!=null).at(-1);
   if (latest && bands.Writing==null) {
     bands.Writing=writingEstimate(latest);
-    marks.push('Writing '+bands.Writing.toFixed(1)+' estimated');
+    marks.push(writingResultLabel(latest));
   }
   const speaking=speakingEstimateFor(b,t);
   if (speaking && bands.Speaking==null) {
