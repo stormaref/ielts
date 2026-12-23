@@ -73,6 +73,18 @@ const vocabularyGroups = [
     ['out of reach','Idiom · neutral','unavailable because of distance, cost or another practical barrier',null,'Without a reliable bus service, the nearest college may be {} for rural pupils.'],
     ['outweigh','Verb','be more important than something else in a judgment','this change is positive, but to some extent','For many families, the benefits of better schooling {} the costs of moving.']
   ]},
+  {submission:'18-4-2026-12-23',task:2,use:'Academic Task 2',entries:[
+    ['life expectancy','Noun phrase','the average number of years a person is expected to live','people lifetime','Better living conditions have helped raise {} in many countries.'],
+    ['put pressure on public finances','Collocation','make it harder for a government to pay for services and meet its commitments','bring negative implications for the governments','Rising pension costs can {}.'],
+    ['draw a pension','Collocation','receive regular retirement payments','needing government financial support','Some people continue to work part-time after they start to {}.'],
+    ['maintain a decent standard of living','Collocation','continue to afford essentials such as housing, food and heating','have a decent life','A state pension helps many older adults {}.'],
+    ['be more likely to','Verb pattern','have a greater chance of doing or needing something','it is more probable for them to','People with several chronic conditions may {} need regular medical care.'],
+    ['help build','Verb pattern','contribute to creating something. After “help”, use the base verb with or without “to”','helped building','Retired engineers can {} a skilled workforce by training apprentices.'],
+    ['pass on their expertise','Collocation','share specialist knowledge gained through experience','can use their experience','Experienced nurses can {} by mentoring new staff.'],
+    ['give back to the community','Idiom · neutral','contribute time or skills to the people around you','payback what they gave them','Some retirees {} by tutoring children at a local school.'],
+    ['tip the balance in favour of','Idiom · neutral','give one side enough extra weight to decide a close comparison',null,'When parents are deciding where to live, help with childcare can {} moving closer to grandparents.'],
+    ['deserve to have','Verb pattern','merit something. Use “deserve” followed by a noun or a to-infinitive','deserve having','After decades of work, retirees {} a secure income.']
+  ]},
   {submission:'18-3-2026-12-17',task:1,use:'Academic Task 1',source:'Cambridge 18 · Test 3 · Task 1',entries:[
     ['in comparison to','Comparison','introduce the second of two things being compared',null,'The old reading room was small {} the new one.'],
     ['has been modernised','Passive verb','has been updated with more modern features or equipment',null,'The library {} with the addition of self-service machines and a computer room.'],

@@ -402,5 +402,99 @@ const writingSubmissions = [
         "date": "2026-12-17"
       }
     ]
+  },
+  {
+    "id": "18-4-2026-12-23",
+    "book": 18,
+    "test": 4,
+    "date": "2026-12-23",
+    "tasks": [
+      {
+        "number": 2,
+        "title": "An ageing population",
+        "text": "There has been a considerable increase in people lifetime almost anywhere across the globe. Some are of the belief that an aging population can bring negative implications for the governments, while others believe that more elderly people may benefit the society. These are two opposing view, both of which will be addressed in this essay, eventhough I personally lean toward the latter.\n\nWhen it comes to the elderly people, we already know that most of them are not working, which means they are not making money, therefore needing government financial support to be able to have a decent life. Moreover their body and immune system is weaker than that of youngsters and it is more probable for them to need medical care, which in turn requires the government to again support these elderly people by building more hospitals. Therefore it is undeniable that they can be sometimes problamatic for governments to handle.\n\nAs for the opposing view, they once were young and helped building their country, worked hard for decades and now they deserve a peaceful life after their retirement. Thanks to recent breakthroughs in medical science, they are now provided with the chance to focus on their family and devote their time to reading books, travelling around the world or whatever they wanted to do but did not have the chance back then. Youngsters, on the other hand, can use their experience and avoid making the same mistakes they made. They raised the very people who are now governors and now it is their duty to payback what they gave them.\n\nOn balance, although elderly people can be sometimes problamatic for the government, they deserve having a happy life after years of hardwork and I believe it is up to governments to provide them with the required facilities to make their life easier.",
+        "scores": [
+          5,
+          6,
+          6,
+          6
+        ],
+        "rationales": [
+          "You explain pension and healthcare costs and suggest that younger people can learn from older adults. Your preference is visible, but most of the second body paragraph and the conclusion defend a comfortable retirement. The question asks how far the benefits outweigh the costs. You never explain why one side carries more weight.",
+          "The four paragraphs are easy to follow. In the third paragraph, you move from past work to leisure, then advice and duty. Repeated uses of “they” and “their” make it hard to track who is helping whom.",
+          "“Breakthroughs in medical science” and “devote their time to” are natural choices. Repeated references to “elderly people” and vague phrases such as “required facilities” limit precision. Check the spelling of “problematic” and the spacing in “even though” and “hard work”.",
+          "You use relative clauses, comparisons and concessions, and your meaning generally comes through. Accuracy drops in long sentences, especially with subject–verb agreement, articles and forms after verbs such as “help” and “deserve”."
+        ],
+        "comments": [
+          {
+            "label": "Name the measure",
+            "quote": "There has been a considerable increase in people lifetime almost anywhere across the globe.",
+            "reason": "“Life expectancy” describes how long people in a population are expected to live. “In many countries” keeps the scope of the original question.",
+            "revision": "Life expectancy has risen considerably in many countries."
+          },
+          {
+            "label": "Make the two sides specific",
+            "quote": "Some are of the belief that an aging population can bring negative implications for the governments, while others believe that more elderly people may benefit the society.",
+            "reason": "You can give the reader both sides in fewer words by naming a cost and a benefit. Use “governments” and “society” without “the” when speaking generally.",
+            "revision": "An ageing population can put pressure on public finances, but older people also contribute to society by sharing their skills."
+          },
+          {
+            "label": "Answer “to what extent”",
+            "quote": "These are two opposing view, both of which will be addressed in this essay, eventhough I personally lean toward the latter.",
+            "reason": "Both claims can be true. “I lean toward the latter” suggests a preference but leaves the reader guessing how much the benefits outweigh the costs. If you keep the original construction, write “two opposing views” and “even though”.",
+            "revision": "I believe the benefits slightly outweigh the costs, particularly when older people can pass on their skills to younger workers."
+          },
+          {
+            "label": "Explain the cost of a longer retirement",
+            "quote": "most of them are not working, which means they are not making money, therefore needing government financial support to be able to have a decent life",
+            "reason": "Retirees can have savings or private pensions. Hold the retirement age constant and explain what changes when people live longer. Splitting the sentence also helps the reader follow the reasoning.",
+            "revision": "If the retirement age stays the same, people who live longer draw a state pension for more years. Governments then need to find the money for those extra payments."
+          },
+          {
+            "label": "Agreement and precision",
+            "quote": "Moreover their body and immune system is weaker than that of youngsters and it is more probable for them to need medical care",
+            "reason": "“Their bodies and immune systems” takes “are”. You can avoid a sweeping comparison by describing a specific service that some older people need. “More likely to need” is the natural pattern here.",
+            "revision": "Older adults are also more likely to need long-term care for chronic conditions."
+          },
+          {
+            "label": "Identify the budget trade-off",
+            "quote": "Therefore it is undeniable that they can be sometimes problamatic for governments to handle.",
+            "reason": "The usual order is “can sometimes be problematic”. A concrete consequence gives the reader a cost to weigh later and focuses attention on the budget.",
+            "revision": "If tax revenue stays the same, higher spending on pensions and care may leave less money for schools."
+          },
+          {
+            "label": "Use the right verb after “help”",
+            "quote": "they once were young and helped building their country, worked hard for decades and now they deserve a peaceful life after their retirement",
+            "reason": "Use “helped build” or “helped to build”. Your point about past service is understandable. Connect it to something retirees can still contribute.",
+            "revision": "Many retirees who helped build local industries still have practical skills that younger workers need."
+          },
+          {
+            "label": "Show who else benefits",
+            "quote": "devote their time to reading books, travelling around the world or whatever they wanted to do but did not have the chance back then",
+            "reason": "These examples show what an individual gains from retirement. Your earlier reference to family offers a stronger example of how longer, healthier lives can benefit two generations.",
+            "revision": "For example, grandparents who collect children from school each day can help parents keep a full-time job without paying for after-school care."
+          },
+          {
+            "label": "Develop your strongest idea",
+            "quote": "Youngsters, on the other hand, can use their experience and avoid making the same mistakes they made.",
+            "reason": "“Their” could refer to either generation. Name a person, a skill and a mistake. This example supports your claim that experience has value beyond retirement.",
+            "revision": "A retired electrician, for instance, could teach apprentices to spot signs of faulty wiring before they plaster a wall. That advice could spare them hours of costly repairs."
+          },
+          {
+            "label": "Connect the example to the comparison",
+            "quote": "They raised the very people who are now governors and now it is their duty to payback what they gave them.",
+            "reason": "“Pay back” is the verb. “Payback” is a noun. The argument about duty changes the subject just when you could explain why the benefits of mentoring last.",
+            "revision": "An apprentice can use that lesson on hundreds of jobs and eventually teach it to the next generation."
+          },
+          {
+            "label": "Return to your judgement",
+            "quote": "On balance, although elderly people can be sometimes problamatic for the government, they deserve having a happy life after years of hardwork and I believe it is up to governments to provide them with the required facilities to make their life easier.",
+            "reason": "“Deserve to have” and “hard work” fix the local errors. The larger issue is that a reader could agree retirees deserve support and still believe the costs outweigh the benefits. Give that reader a reason to accept your verdict.",
+            "revision": "On balance, I think the benefits narrowly outweigh the extra cost of pensions and care. A few years of mentoring can improve the work of several generations of apprentices, long after the mentor has retired."
+          }
+        ],
+        "strength": "You already have the basis of a strong argument in the sentence about avoiding past mistakes. Practise expanding it into three sentences. Describe a mistake, show how an older person prevents it, then explain why that benefit matters enough to outweigh a cost."
+      }
+    ]
   }
 ];

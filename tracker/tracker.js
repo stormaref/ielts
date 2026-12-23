@@ -379,7 +379,7 @@ function renderLibrary() {
   for(const [name,tip] of [
     ['Listening','Replay one missed item at normal speed. Write the exact phrase you hear, including any plural ending, then check the transcript.'],
     ['Reading','For True / False / Not Given, underline the exact comparison in the statement. Find a sentence that confirms or contradicts it before choosing True or False.'],
-    ['Writing','For a chart, put the biggest change and the steadiest group in your overview. For a “discuss both views” essay, give each side one reason and a concrete example before explaining your preference.'],
+    ['Writing','For a chart, put the biggest change and the steadiest group in your overview. For an “outweigh” essay, name one cost and one benefit. Finish the sentence “I give more weight to … because …” before you start writing.'],
     ['Speaking','Record a two-minute Part 2 answer. Give one specific example and listen back for a phrase you repeated. Retell it using one natural alternative from your dictionary.']
   ]) {
     const card=node('article');card.append(node('h3',name),node('p',tip));grid.append(card);
