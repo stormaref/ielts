@@ -382,7 +382,9 @@ function renderLibrary() {
     ['Writing','For a chart, put the biggest change and the steadiest group in your overview. For an “outweigh” essay, name one cost and one benefit. Finish the sentence “I give more weight to … because …” before you start writing.'],
     ['Speaking','Record a two-minute Part 2 answer. Give one specific example and listen back for a phrase you repeated. Retell it using one natural alternative from your dictionary.']
   ]) {
-    const card=node('article');card.append(node('h3',name),node('p',tip));grid.append(card);
+    const card=node('article');card.append(node('h3',name),node('p',tip));
+    if(name==='Writing')card.append(link('Practise my writing patterns','index.html?view=patterns','button pattern-link'));
+    grid.append(card);
   }
   tips.append(grid);
   content.append(nav,scoreChart(),tips,overview());
@@ -428,6 +430,7 @@ function render() {
   if(practice)return;
   content.replaceChildren();
   if(!inTest && params.get('view')==='dictionary')renderDictionary();
+  else if(!inTest && params.get('view')==='patterns')renderWritingPatterns();
   else if(!inTest && params.get('view')==='reviews')renderReviewLibrary();
   else if(inTest && params.get('view')==='answers' && objective(params.get('section')))renderAnswerSheet(params.get('section'));
   else if(materials)renderMaterials();
@@ -590,7 +593,7 @@ async function openRoute() {
   testFolder='./Cambridge Practice Tests/Cambridge IELTS '+book+' Academic/Test '+test+'/';
   selectedBook=libraryBooks.includes(Number(params.get('library')))?Number(params.get('library')):18;
   const studyView=!inTest && params.get('view');
-  const studyTitle=studyView==='dictionary'?'Practice dictionary':studyView==='reviews'?'Writing reviews':'';
+  const studyTitle=studyView==='dictionary'?'Practice dictionary':studyView==='reviews'?'Writing reviews':studyView==='patterns'?'Writing patterns':'';
   const title=inTest?'Cambridge '+book+' · Test '+test:studyTitle || 'Practice dashboard';
   document.title=(practice?skill+' · ':materials?'Extracted materials · ':'')+title;
   document.getElementById('title').textContent=title;

@@ -238,3 +238,28 @@ button.writing-excerpt:focus,.excerpt-comment:focus { outline:3px solid #25676a;
 .score-reviews .examiner-badge { grid-column:1/-1 }
 .score-reviews a { text-underline-offset:.16em }
 .review-meta .examiner-badge { margin-inline-start:.65rem }
+
+.pattern-intro { background:var(--green); color:#fff; border-radius:12px; padding:clamp(1rem,3vw,2rem) }
+.pattern-intro small { color:#deefcb }
+.pattern-intro h2 { margin:.45rem 0 }
+.pattern-intro p { max-width:76ch }
+.pattern-layout { display:grid; grid-template-columns:minmax(16rem,1fr) minmax(0,2.4fr); gap:clamp(1rem,3vw,2.3rem); margin-top:1.5rem }
+.pattern-picker { display:grid; gap:.5rem; align-self:start; position:sticky; top:1rem; max-height:95vh; overflow:auto }
+.pattern-picker a { text-decoration:none; padding:.8rem 1rem; font-weight:640; border-radius:9px; border:1px solid var(--line); background:#fff }
+.pattern-picker small { display:block; font-weight:400; margin-top:.15rem }
+.pattern-picker a:hover,.pattern-picker a[aria-current] { background:#e6efdf; border-color:#708f74 }
+.pattern-picker a[aria-current] { box-shadow:inset 4px 0 var(--green) }
+.pattern-picker a:focus-visible { outline-offset:-3px }
+.pattern-panel,.pattern-drill { display:grid; gap:.85rem; min-width:0 }
+.pattern-drill { background:white; border:1px solid var(--line); padding:clamp(1rem,2.2vw,1.45rem); border-radius:12px }
+.pattern-drill blockquote { margin:0; background:#fff6dc; color:#513d19; font:1.12rem/1.55 Georgia,serif; padding:.6rem .9rem; border-radius:6px }
+.pattern-drill label { font-size:.88rem; font-weight:600 }
+.pattern-drill textarea { display:block; width:100%; height:6rem; resize:vertical; margin-top:.35rem; padding:.65rem; line-height:1.45; font-size:1rem; font-weight:400 }
+.pattern-drill summary { font-weight:600 }
+.pattern-drill details p { margin-top:.6rem; padding:.8rem 1rem; background:#edf4e9; border-radius:6px }
+@media(max-width:760px) {
+  .pattern-layout { grid-template-columns:minmax(0,1fr) }
+  .pattern-picker { grid-template-columns:repeat(2,minmax(0,1fr)); position:static; max-height:none }
+  .pattern-picker a { padding:.55rem; font-size:.88rem }
+}
+.pattern-link { display:inline-block; margin-top:.75rem }

@@ -36,7 +36,9 @@ function appendTaskReviewButton(container,items,number) {
 }
 function renderReviewLibrary() {
   document.getElementById('title').textContent='Writing reviews';
-  content.append(link('← Dashboard','index.html'));
+  const tools=node('nav',undefined,'study-actions');
+  tools.append(link('← Dashboard','index.html','button'),link('Practise my writing patterns','index.html?view=patterns','button'));
+  content.append(tools);
   for(const item of [...writingSubmissions].sort((a,b)=>b.date.localeCompare(a.date))) {
     const box=node('section',undefined,'recorded-score');
     box.append(node('h2','Cambridge '+item.book+' · Test '+item.test),
