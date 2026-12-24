@@ -73,6 +73,17 @@ const vocabularyGroups = [
     ['out of reach','Idiom · neutral','unavailable because of distance, cost or another practical barrier',null,'Without a reliable bus service, the nearest college may be {} for rural pupils.'],
     ['outweigh','Verb','be more important than something else in a judgment','this change is positive, but to some extent','For many families, the benefits of better schooling {} the costs of moving.']
   ]},
+  {submission:'18-4-2026-12-23',task:1,use:'Academic Task 1',entries:[
+    ['month-on-month change','Measurement','the difference between one month and the month immediately before it','average monthly change in prices','The graph shows the {} in the price of each metal as a percentage.'],
+    ['fluctuated the most','Comparison','showed the widest swings over a period','experienced a decrease over the given priod','Of the three metals, nickel {} during 2014.'],
+    ['the rate of increase slowed','Trend','a value continued to rise, but at a slower pace','nickel have dropped to 4','Nickel prices rose by 6% in January, but {} to 4% in February.'],
+    ['fell to','Verb pattern','reached a lower level. Use “by” for the size of the decrease','fell on 2','The monthly growth rate for zinc {} 2% in March.'],
+    ['half a percentage point','Measurement','the gap between two rates such as 2% and 1.5%','0.5 percentage','The rate of increase for zinc fell by {} between March and April.'],
+    ['held steady at','Collocation','stayed at the same numerical level','copper were consistant','The monthly change for copper {} −0.5% in May and June.'],
+    ['the decline eased','Trend','the value continued to fall, but by less than before','nickel increased to -1','Nickel fell by 3% in June, but {} to 1% in July.'],
+    ['for three consecutive months','Time expression','for three months in a row','For 2 month straight','From July to September, copper rose by 1% {}.'],
+    ['returned to positive growth','Trend','began to rise again after a period of decline','they all experienced an increase','After falling in October, nickel and zinc {} in November.']
+  ]},
   {submission:'18-4-2026-12-23',task:2,use:'Academic Task 2',entries:[
     ['life expectancy','Noun phrase','the average number of years a person is expected to live','people lifetime','Better living conditions have helped raise {} in many countries.'],
     ['put pressure on public finances','Collocation','make it harder for a government to pay for services and meet its commitments','bring negative implications for the governments','Rising pension costs can {}.'],

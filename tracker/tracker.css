@@ -263,3 +263,8 @@ button.writing-excerpt:focus,.excerpt-comment:focus { outline:3px solid #25676a;
   .pattern-picker a { padding:.55rem; font-size:.88rem }
 }
 .pattern-link { display:inline-block; margin-top:.75rem }
+
+.review-figure { margin:1rem 0; padding:.7rem 1rem; border:1px solid var(--line); border-radius:8px }
+.review-figure summary { font-weight:600 }
+.review-figure img { display:block; width:100%; height:auto; margin-top:.75rem }
+.practice-model p { max-width:80ch; margin-block:1rem }

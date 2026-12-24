@@ -407,8 +407,103 @@ const writingSubmissions = [
     "id": "18-4-2026-12-23",
     "book": 18,
     "test": 4,
-    "date": "2026-12-23",
+    "date": "2026-12-24",
     "tasks": [
+      {
+        "number": 1,
+        "date": "2026-12-24",
+        "title": "Monthly changes in metal prices",
+        "text": "The graph at hand depicts the average monthly change in prices of three metals back in 2014.\n\nOverall, copper and zinc have undergone some changes but in the end they were almost the same place they started. Nickel, on the other hand, experienced a decrease over the given priod.\n\nWhen it comes to January, the numbers are 6, 2 and 1 for nickel, copper and zinc respectively. By the next month nickel have dropped to 4 and copper dropped to 1, while zinc increased to 3. In march, however, nickel experienced a major decrease from 4 to 1 and the other two fell on 2 and almost 0.5 for zinc and copper respectively. Within a month nickel and copper have remaind stable and that is not the case with zinc which dropped by 0.5 percentage. Back in May, nickel and zinc and copper made it to 0.5, 1 and -0.5 respectively, all of which experiencing a slight decrease. By the next month, nickel and zinc dropped, the former to -3 and the latter to -1, while copper were consistant. In July, nickel increased to -1 and zinc increased to -0.5 and copper increased to 1, all of which following the same increasing trend. For 2 month straight they remiand stable and the month after is October, in which nickel, zinc and copper decreased to -2, -1 and 0.5 percent respectively. In novemeber they all experienced an increase, which was negligible for copper and huge for the other two. By the end of the year they have reached 1, 1.5 and 2 for nickel, copper and zinc respectively.",
+        "scores": [
+          6,
+          6,
+          6,
+          5
+        ],
+        "rationales": [
+          "You give an overview and read most values accurately, including the June low and the December ranking. The overview misses the contrast between nickel’s wide swings and copper’s narrow range. Giving each month equal attention and often omitting the units makes the main comparisons hard to see.",
+          "The sequence is easy to follow, and your overview has its own paragraph. The remaining 218 words form one paragraph. Break it at June, when all three changes were negative. Starting each sentence with another month makes the report read like a list.",
+          "“Respectively” and “the former … the latter” let you compare several figures efficiently. Repeated uses of “increased to” blur the distinction between a price and its rate of change. “Made it to” and “huge” are vague here. Check “period”, “remained”, “consistent” and “November”.",
+          "You attempt comparisons and relative clauses, but few sentences are free of errors. Verb tense shifts within a completed year, singular subjects take plural verbs, and two clauses starting with “all of which” lack a finite verb. Use the simple past for the monthly figures."
+        ],
+        "comments": [
+          {
+            "label": "Define the measure once",
+            "quote": "The graph at hand depicts the average monthly change in prices of three metals back in 2014.",
+            "reason": "The vertical axis gives a percentage relative to the previous month. Naming the metals and this comparison makes the rest of the report easier to read.",
+            "revision": "The line graph shows how the prices of nickel, copper and zinc changed each month in 2014, expressed as percentages of the previous month’s prices."
+          },
+          {
+            "label": "Compare the full year",
+            "quote": "Overall, copper and zinc have undergone some changes but in the end they were almost the same place they started. Nickel, on the other hand, experienced a decrease over the given priod.",
+            "reason": "January and December show monthly rates. Comparing them cannot tell you how far a price moved over the year. Nickel’s figures range from −3% to +6%, while copper’s range from −0.5% to +2%. Use that contrast and the shared recovery.",
+            "revision": "Overall, nickel recorded the largest monthly fluctuations, while copper was the most stable. All three metals fell in price in June but recorded gains in December."
+          },
+          {
+            "label": "Keep the units visible",
+            "quote": "When it comes to January, the numbers are 6, 2 and 1 for nickel, copper and zinc respectively.",
+            "reason": "The values are correct. Lead with the most striking comparison and use percentages. Nickel’s rise was three times as large as copper’s.",
+            "revision": "In January, nickel prices rose by 6%, compared with 2% for copper and 1% for zinc."
+          },
+          {
+            "label": "A smaller rise is still a rise",
+            "quote": "By the next month nickel have dropped to 4 and copper dropped to 1, while zinc increased to 3.",
+            "reason": "At +4%, nickel was more expensive than in January. Its rate of increase slowed. “Nickel have” also has an agreement error. Use the simple past for February.",
+            "revision": "In February, the rate of increase slowed to 4% for nickel and 1% for copper, while zinc prices rose by 3%."
+          },
+          {
+            "label": "Use “to” for the new level",
+            "quote": "In march, however, nickel experienced a major decrease from 4 to 1 and the other two fell on 2 and almost 0.5 for zinc and copper respectively.",
+            "reason": "Capitalise March. A figure falls to a level or by an amount. Keep the order of the metals consistent when using “respectively”.",
+            "revision": "In March, the monthly increases for nickel, copper and zinc fell to 1%, 0.5% and 2% respectively."
+          },
+          {
+            "label": "Percentage points",
+            "quote": "Within a month nickel and copper have remaind stable and that is not the case with zinc which dropped by 0.5 percentage.",
+            "reason": "Zinc rose by 2% in March and 1.5% in April. Subtract the two rates to get a difference of 0.5 percentage points. You could omit April entirely in a shorter report.",
+            "revision": "The rate of increase for zinc fell by half a percentage point to 1.5% in April, while the other two rates remained unchanged."
+          },
+          {
+            "label": "Give the clause a verb",
+            "quote": "Back in May, nickel and zinc and copper made it to 0.5, 1 and -0.5 respectively, all of which experiencing a slight decrease.",
+            "reason": "After “all of which”, use a finite verb such as “fell”. An even clearer comparison is that copper alone crossed below zero in May.",
+            "revision": "In May, copper was the only metal to fall in price, down 0.5%, while nickel and zinc rose by 0.5% and 1% respectively."
+          },
+          {
+            "label": "Make June the turning point",
+            "quote": "By the next month, nickel and zinc dropped, the former to -3 and the latter to -1, while copper were consistant.",
+            "reason": "Copper is singular. Its rate was unchanged at −0.5%, so its price fell again. End the first detail paragraph here because all three metals recorded falls in June.",
+            "revision": "In June, nickel prices fell by 3%, compared with declines of 1% for zinc and 0.5% for copper."
+          },
+          {
+            "label": "Read the negative values",
+            "quote": "In July, nickel increased to -1 and zinc increased to -0.5 and copper increased to 1, all of which following the same increasing trend.",
+            "reason": "All three lines rose, but only copper crossed zero. For example, if nickel cost 100 in May, it cost 97 in June after a 3% fall, then 96.03 in July after a further 1% fall.",
+            "revision": "In July, nickel and zinc prices continued to fall, though more slowly, while copper prices rose by 1%."
+          },
+          {
+            "label": "Group three months in one sentence",
+            "quote": "For 2 month straight they remiand stable and the month after is October, in which nickel, zinc and copper decreased to -2, -1 and 0.5 percent respectively.",
+            "reason": "You spotted the flat lines. They show three identical monthly rates from July through September. Write “two months” for the two additional months and check “remained”. You can combine this point with the previous sentence.",
+            "revision": "From July to September, copper gained 1% each month, whereas nickel and zinc lost 1% and 0.5% respectively each month."
+          },
+          {
+            "label": "Check the flat line for copper",
+            "quote": "In novemeber they all experienced an increase, which was negligible for copper and huge for the other two.",
+            "reason": "Copper’s monthly change stayed at +0.5% in October and November. Its price rose both times. Nickel and zinc turned positive, a clearer comparison than “negligible” and “huge”.",
+            "revision": "In November, nickel and zinc returned to positive growth, while copper again rose by 0.5%."
+          },
+          {
+            "label": "Finish with a ranking",
+            "quote": "By the end of the year they have reached 1, 1.5 and 2 for nickel, copper and zinc respectively.",
+            "reason": "Your figures are accurate. The year is over, so use the past simple. Make the comparison explicit by starting with the largest monthly gain.",
+            "revision": "In December, zinc recorded the largest increase at 2%, followed by copper at 1.5% and nickel at 1%."
+          }
+        ],
+        "strength": "You have now written a separate overview twice in a row. Your strongest observation here is the steady pattern from July to September. For your next graph, mark the highest point, the lowest point and one shared trend before you write. Use them to decide which months to leave out.",
+        "figureAlt": "Monthly percentage changes in metal prices in 2014. Nickel ranges from +6% in January to −3% in June. Copper varies least. All three rates are steady from July to September and positive in December.",
+        "model": "The line graph compares the monthly percentage changes in the prices of nickel, copper and zinc in 2014. Each figure shows how the price changed relative to the previous month.\n\nOverall, nickel recorded both the largest monthly rise and the steepest fall, while copper fluctuated the least. All three metals fell in price in June but ended the year with monthly gains.\n\nIn January, nickel prices rose by 6%, compared with 2% for copper and 1% for zinc. The rate of increase for nickel slowed to 1% in March, while zinc recorded its largest rise of 3% in February. By June, nickel prices had fallen by 3% compared with May. The corresponding declines for zinc and copper were 1% and 0.5% respectively.\n\nFrom July to September, copper prices rose by 1% each month, whereas nickel and zinc prices fell by 1% and 0.5% respectively each month. After further falls in October, nickel and zinc returned to positive growth in November. In December, zinc recorded the largest increase at 2%, followed by copper at 1.5% and nickel at 1%."
+      },
       {
         "number": 2,
         "title": "An ageing population",
@@ -493,7 +588,8 @@ const writingSubmissions = [
             "revision": "On balance, I think the benefits narrowly outweigh the extra cost of pensions and care. A few years of mentoring can improve the work of several generations of apprentices, long after the mentor has retired."
           }
         ],
-        "strength": "You already have the basis of a strong argument in the sentence about avoiding past mistakes. Practise expanding it into three sentences. Describe a mistake, show how an older person prevents it, then explain why that benefit matters enough to outweigh a cost."
+        "strength": "You already have the basis of a strong argument in the sentence about avoiding past mistakes. Practise expanding it into three sentences. Describe a mistake, show how an older person prevents it, then explain why that benefit matters enough to outweigh a cost.",
+        "date": "2026-12-23"
       }
     ]
   }

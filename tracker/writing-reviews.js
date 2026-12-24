@@ -121,6 +121,14 @@ function renderWritingReview(number) {
   const columns=node('div',undefined,'writing-review-columns');
   const essay=node('section',undefined,'submitted-writing'), notes=node('aside',undefined,'writing-feedback');
   essay.append(node('h2','Your submission'));
+  if(task.figureAlt) {
+    const figure=node('details',undefined,'review-figure');
+    const graph=node('img');
+    graph.alt=task.figureAlt;
+    graph.src='Cambridge Practice Tests/Cambridge IELTS '+item.book+' Academic/Test '+item.test+'/Source text/figures/writing-task-1.jpg';
+    figure.append(node('summary','View the original graph'),graph);
+    essay.append(figure);
+  }
   const examiner = examinerReview(item,task);
   if (examiner) {
     const section = node('section',undefined,'examiner-source');
@@ -202,6 +210,14 @@ function renderWritingReview(number) {
   }
   columns.append(essay,notes);
   content.append(columns);
+  if(task.model) {
+    const example=node('section',undefined,'review-detail practice-model');
+    const count=text=>text.trim().split(/\s+/).length;
+    example.append(node('h2','Sample report'),node('p',count(task.model)+' words · Your report has '+count(task.text)+' words','quiet'));
+    for(const paragraph of task.model.split('\n\n'))example.append(node('p',paragraph));
+    example.append(link('Practise writing an overview','index.html?view=patterns&focus=overview','button pattern-link'));
+    content.append(example);
+  }
   const criteria=node('section',undefined,'review-detail');
   criteria.append(node('h2',task.examinerBand != null ? 'Practice feedback by criterion' : 'Why this estimate'));
   const labels=[task.number===1?'Task achievement':'Task response','Coherence and cohesion','Lexical resource','Grammatical range and accuracy'];

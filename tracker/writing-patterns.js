@@ -90,8 +90,8 @@ const writingPatterns = [
     ]
   },
   {
-    id:'overview', title:'Select the main changes', scope:'Task 1 · 3 reports',
-    finding:'Your first two reports go straight from the introduction to details. In Test 3 you added an overview, a real improvement. It says rooms changed but leaves the reader to identify the biggest changes. All three reports put most details in one paragraph.',
+    id:'overview', title:'Select the main changes', scope:'Task 1 · 4 reports',
+    finding:'Your first two reports go straight from the introduction to details. Tests 3 and 4 both have an overview. The next step is to pick out the biggest contrast. All four reports still put most details in one paragraph. For the metals graph, split the year at June.',
     drill:'Write an overview before listing figures or rooms. Give the main trend and one contrast. Then decide which details belong together in each of two paragraphs.',
     examples:[
       [1, 'Starting from the beginning', 'Instead of moving decade by decade, compare the leader with the country that climbs most in the rankings.',
@@ -99,7 +99,9 @@ const writingPatterns = [
       [2, 'First let us focus on the less than 25,000 dollars group.', 'Your examiner asked for an overview. Contrast the highest income group with the two relatively stable groups.',
         'Overall, the number of households earning at least $100,000 rose sharply after 2011, making this the largest group by 2015. The two brackets between $50,000 and $99,999 changed relatively little.'],
       [3, 'the library were equipped with some rooms that are now gone', 'What can visitors do now, and what happened to the space in the centre?',
-        'Overall, the library now provides more space for technology and events. The central seating area has been cleared, leaving an open space near the entrance.']
+        'Overall, the library now provides more space for technology and events. The central seating area has been cleared, leaving an open space near the entrance.'],
+      [4, 'Overall, copper and zinc have undergone some changes but in the end they were almost the same place they started.', 'Which metal had the widest range of monthly changes? Which had the narrowest? Compare June and December across all three.',
+        'Overall, nickel recorded the largest monthly fluctuations, while copper was the most stable. All three metals fell in price in June but recorded gains in December.']
     ]
   }
 ];
@@ -111,8 +113,8 @@ function renderWritingPatterns() {
   nav.append(link('← Writing reviews','index.html?view=reviews'),link('Practice dictionary',dictionaryPageUrl('Academic Task '+part)));
   const intro=node('section',undefined,'pattern-intro');
   intro.append(node('small','Cambridge 18 · Tests 1–4 · Practice feedback'),
-    node('h2','Start with the verdict, then prove it.'),
-    node('p','For your next 15 minutes, rewrite the endings of Tests 3 and 4, finish one example, then check the subject and verb in each new sentence.'));
+    node('h2',part===1?'Select the main features first.':'Start with the verdict, then prove it.'),
+    node('p',part===1?'For each report, write a two-sentence overview. Compare it with the suggested revision, then choose a point to divide your detail paragraphs.':'For your next 15 minutes, rewrite the endings of Tests 3 and 4, finish one example, then check the subject and verb in each new sentence.'));
   const layout=node('div',undefined,'pattern-layout');
   const picker=node('nav',undefined,'pattern-picker');
   picker.setAttribute('aria-label','Writing practice focus');
