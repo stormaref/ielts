@@ -535,7 +535,7 @@ const writingSubmissions = [
           {
             "label": "Answer “to what extent”",
             "quote": "These are two opposing view, both of which will be addressed in this essay, eventhough I personally lean toward the latter.",
-            "reason": "Both claims can be true. “I lean toward the latter” suggests a preference but leaves the reader guessing how much the benefits outweigh the costs. If you keep the original construction, write “two opposing views” and “even though”.",
+            "reason": "Both claims can be true. “I lean toward the latter” suggests a preference but leaves the reader guessing how much the benefits outweigh the costs. If you keep the original construction, write “two opposing views” and “even though”. In the examiner’s revision, “the latter” refers to “demerits”. That points in the opposite direction from the revised conclusion. Name the side you favour directly.",
             "revision": "I believe the benefits slightly outweigh the costs, particularly when older people can pass on their skills to younger workers."
           },
           {
@@ -553,13 +553,13 @@ const writingSubmissions = [
           {
             "label": "Identify the budget trade-off",
             "quote": "Therefore it is undeniable that they can be sometimes problamatic for governments to handle.",
-            "reason": "The usual order is “can sometimes be problematic”. A concrete consequence gives the reader a cost to weigh later and focuses attention on the budget.",
+            "reason": "The usual order is “can sometimes be problematic”. With a modal verb, place “sometimes” after “can”. Compare “costs sometimes rise”, “costs are sometimes high” and “costs can sometimes be high”. A concrete consequence gives the reader a cost to weigh later and focuses attention on the budget.",
             "revision": "If tax revenue stays the same, higher spending on pensions and care may leave less money for schools."
           },
           {
             "label": "Use the right verb after “help”",
             "quote": "they once were young and helped building their country, worked hard for decades and now they deserve a peaceful life after their retirement",
-            "reason": "Use “helped build” or “helped to build”. Your point about past service is understandable. Connect it to something retirees can still contribute.",
+            "reason": "Use “helped build” or “helped to build”. Your point about past service is understandable. Connect it to something retirees can still contribute. Try the examiner’s topic sentence pattern here. The topic is retired workers, and the controlling idea is how they help apprentices avoid costly mistakes.",
             "revision": "Many retirees who helped build local industries still have practical skills that younger workers need."
           },
           {
@@ -583,7 +583,7 @@ const writingSubmissions = [
           {
             "label": "Return to your judgement",
             "quote": "On balance, although elderly people can be sometimes problamatic for the government, they deserve having a happy life after years of hardwork and I believe it is up to governments to provide them with the required facilities to make their life easier.",
-            "reason": "“Deserve to have” and “hard work” fix the local errors. The larger issue is that a reader could agree retirees deserve support and still believe the costs outweigh the benefits. Give that reader a reason to accept your verdict.",
+            "reason": "“Deserve to have” and “hard work” fix the local errors. The larger issue is that a reader could agree retirees deserve support and still believe the costs outweigh the benefits. Give that reader a reason to accept your verdict. The revised conclusion uses “cancel out”, which suggests the two sides balance. If the benefits carry more weight, use “outweigh” and explain why.",
             "revision": "On balance, I think the benefits narrowly outweigh the extra cost of pensions and care. A few years of mentoring can improve the work of several generations of apprentices, long after the mentor has retired."
           }
         ],

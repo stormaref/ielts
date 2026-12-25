@@ -1,6 +1,51 @@
 'use strict';
 
 const examinerFeedback = {
+  "18-4-2026-12-23/2": {
+    "document": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "It is a well-established fact that there has been a considerable increase in people's life expectancy almost anywhere across the globe. Some people are of the belief that an aging population can bring about negative implications for the governments, while others believe that more elderly people may benefit the society. Although this development has both merits and demerits, both of which will be addressed in this essay,  I personally lean toward the latter being more that the former."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "On the one hand, having an old polulation has a number of obvious downsides. When it comes to the elderly people, one clear drawback is that most of them are not working, which means that  they are not making money and therefore needing government financial support to be able to have a decent life. Moreover, their body and immune system is weaker than that of youngsters and it is more probable for them to need medical care, which in turn requires the government to again support these elderly people by building more hospitals. Therefore, it is undeniable that they can be sometimes problamatic for governments to handle."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "On the other hand, the presence of these senior citizens will be of great benefit for the society. To begin with, Youngsters can take advantage of their experience and expertise and as a result avoid making mistakes. The margin of error could be dramatically reduced once things are done under the supervion of those who spent a lifetime doing that particular task. What is more, the fact that they are more emotionally stable means that less impulsive behaviour would happen in workplaces and businesses would use them in managerial positions. No only would we benefit from their level of maturity in the workplace but also in the community they will brig down the crime rate. For instance,  rarley do we witness road rage  involving elderly people. instead they often help calm the situations."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Taking all aforementioned aspects into consieration, although elderly people can  be sometimes problamatic for the governments by imposing finacial pressure both for their medical costs and the pension they receive, they make invaluble contributions by passing on their knowlege to the next generation and being an emotional anchor for the community. I opine that these favourable aspects of the aging population cancel out any potential shortcomings."
+            }
+          ]
+        }
+      ]
+    },
+    "comments": [],
+    "general": "Merits : experience > pass on to next generation\nmore emotionally mature >avoiding problem >impusive behaviour\nDemerits:  pressure on health care system > insurance , immune system\nfinancial aspects for the govenments > no longer productive yet recieving services and impose  expenses\nTopic sentence : Topic + controlling idea\nAdverbs of frequency : Always, often, usually, sometimes, rarely/ hardly ever, never\nI usually get up early > before the main verb\nI am  rarely energetic > after TO BE verb"
+  },
   "18-3-2026-12-17/2": {
     "document": {
       "type": "doc",

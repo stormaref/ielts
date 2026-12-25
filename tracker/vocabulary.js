@@ -104,6 +104,17 @@ const vocabularyGroups = [
     ['in turn','Linking phrase','connect one effect to the next step in a chain of consequences',null,'Falling enrolment can force a village school to close. This, {}, may prompt more families to leave.'],
     ['it is up to','Responsibility','identify who has the responsibility or power to act. Follow with a person or body and an infinitive',null,'If a village loses its bus service, {} the local council to arrange an alternative.']
   ]},
+  {submission:'18-4-2026-12-23',task:2,use:'Academic Task 2',source:'Cambridge 18 · Test 4 · Task 2',entries:[
+    ['take advantage of','Verb phrase','make good use of a resource or opportunity',null,'Junior staff can {} the experience of retired colleagues by inviting them to lead workshops.'],
+    ['under the supervision of','Prepositional phrase','with someone overseeing the work and offering guidance',null,'Apprentices practise their skills {} experienced electricians.'],
+    ['impulsive behaviour','Collocation','acting without considering the consequences',null,'A short pause before responding to criticism can help prevent {}.'],
+    ['make an invaluable contribution to','Collocation','give help that is extremely valuable to someone or something',null,'Retired teachers can {} local schools by tutoring pupils who need extra support.'],
+    ['place financial pressure on','Collocation','make it harder for someone to meet their financial commitments',null,'Higher care costs can {} families with limited savings.'],
+    ['cancel out','Phrasal verb','balance an opposing effect so that little or no net effect remains. Use “outweigh” when one side matters more',null,'Even modest savings on childcare could {} a small increase in household expenses.'],
+    ['usually get up','Adverb position','put a frequency adverb before an ordinary main verb',null,'I {} early on weekdays.'],
+    ['am rarely','Adverb position','put a frequency adverb after a form of “be” when it is the main verb',null,'I {} energetic before breakfast.'],
+    ['can sometimes be','Adverb position','put “sometimes” after the modal verb “can” and before “be”',null,'Caring for a relative while working full time {} exhausting.']
+  ]},
   {use:'Speaking',source:rehearsal,entries:[
     ['who have helped me throughout my life','Relative clause','describe several people whose support has continued over the years',null,'My grandparents are two people {}.'],
     ['a naughty child','Describing people','a child who misbehaves, often in a fairly harmless way',null,'I was quite {} and used to hide my sister’s shoes.'],
