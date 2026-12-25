@@ -328,3 +328,17 @@ button.writing-excerpt:focus,.excerpt-comment:focus { outline:3px solid #25676a;
 @media(max-width:890px) {
   .intro-steps { grid-template-columns:minmax(0,1fr) }
 }
+
+.topic-sentence { margin-top:1rem }
+.topic-sentence h4 { margin:0 0 .65rem; font-size:.95rem; color:var(--green) }
+.topic-sentence dl { display:grid; grid-template-columns:1fr 1.2fr 1.7fr; gap:.8rem; margin:0 }
+.topic-sentence dl div { padding:.85rem 1rem; background:#fbf9f1; border-top:3px solid #dfb448; border-radius:6px }
+.topic-sentence dl div:nth-child(2) { background:#f1f7f1; border-color:#66a58a }
+.topic-sentence dl div:last-child { background:#fff5ef; border-color:#db8851 }
+.topic-sentence dt { font-weight:650 }
+.topic-sentence small { display:block; font-weight:400; margin:.2rem 0 .45rem }
+.topic-sentence dd { margin:0; font:1.15rem/1.45 Georgia,serif }
+@media(max-width:760px) {
+  .topic-sentence dl { grid-template-columns:1fr; gap:.55rem }
+  .topic-sentence dl div { padding:.65rem .85rem }
+}
