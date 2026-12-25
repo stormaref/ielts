@@ -268,3 +268,63 @@ button.writing-excerpt:focus,.excerpt-comment:focus { outline:3px solid #25676a;
 .review-figure summary { font-weight:600 }
 .review-figure img { display:block; width:100%; height:auto; margin-top:.75rem }
 .practice-model p { max-width:80ch; margin-block:1rem }
+
+/* Writing structures */
+.structures { --accent:#245347; padding-bottom:1.5rem }
+.structures .study-actions { font-size:.9rem; margin-block:.85rem 1.4rem }
+.structure-tabs { display:grid; grid-template-columns:1fr 1fr; gap:.75rem }
+.structure-tabs a { display:grid; gap:.2rem; background:white; border:1px solid var(--line); color:var(--ink); border-radius:10px; padding:.9rem 1.15rem; text-decoration:none }
+.structure-tabs strong { font-size:1.04rem }
+.structure-tabs a[aria-current] { background:#e5efdd; border-color:#607e65; box-shadow:inset 4px 0 var(--accent) }
+.structure-tabs a:hover { border-color:var(--green) }
+.structure-types { display:flex; flex-wrap:wrap; gap:.5rem; margin:1rem 0 }
+.structure-types .button { padding:.45rem .75rem; font-size:.84rem; border-radius:2rem }
+.structure-types a[aria-current] { background:var(--accent); border-color:var(--accent); color:white }
+.structure-question { background:var(--green); color:#fff; border-radius:12px; padding:clamp(1.1rem,3vw,2rem); display:flex; gap:1.2rem; justify-content:space-between; align-items:center }
+.structure-question h2 { font-size:clamp(1.5rem,2.8vw,2rem); max-width:44ch; letter-spacing:-.025em; line-height:1.2; margin-top:.3rem }
+.structure-question .button { flex:none; padding:.7rem 1rem; background:#d7e7b2; border-color:transparent; color:#193d33 }
+.structure-question .button:hover { background:#eef6d9 }
+.structure-question div a,.structure-question small { font-size:.84rem; color:#e0efcd }
+.structure-question div a { display:inline-block; margin-top:.75rem; text-underline-offset:.18em }
+.structure-tip { line-height:1.6; margin:1rem 0; max-width:91ch }
+.structure-guide { background:#e9eee4; border:1px solid var(--line); border-radius:9px; padding:.8rem 1.1rem }
+.structures summary { font-weight:650 }
+.structure-guide > p { margin:.75rem 0 1rem }
+.structure-move { display:grid; grid-template-columns:1fr 1.7fr 2.5fr; gap:1rem; padding:.85rem 0; border-top:1px solid #d0dbd0; align-items:baseline }
+.structure-instructions { display:flex; flex-wrap:wrap; gap:.5rem 1rem; justify-content:space-between; font-size:.92rem; color:var(--muted); margin:1.45rem 0 .85rem }
+.structure-instructions small { color:var(--green); font-weight:650; font-size:.9rem }
+.structure-card { border-radius:12px; background:#fff; border:1px solid var(--line); margin-bottom:1.1rem; padding:clamp(1rem,2.2vw,1.55rem) }
+.structure-card h3 { display:flex; flex-wrap:wrap; gap:.65rem 1rem; align-items:baseline }
+.structure-card h3 strong { font-size:1.12rem; letter-spacing:-.02em }
+.structure-card h3 span { background:#e8f0e0; color:#285744; font-size:.8rem; padding:.22rem .58rem; border-radius:5px; white-space:pre }
+.structure-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem 2rem; margin-top:1.1rem }
+.structure-row>div+div { padding-left:1.65rem; border-left:1px solid var(--line); line-height:1.65 }
+.structure-row small { display:block; text-transform:uppercase; letter-spacing:.08em; font-size:.73rem; font-weight:700; line-height:1.4; margin-bottom:.42rem }
+.structure-frame { font:1.16rem/1.65 Georgia,serif }
+.structure-frame mark { background:#fff0ca; color:#704619; border-radius:.2rem; padding:.06rem .12rem; box-decoration-break:clone; -webkit-box-decoration-break:clone }
+.structure-alternative { margin-top:.9rem; color:var(--muted); font-size:.92rem }
+.structure-card textarea { display:block; width:100%; min-height:7rem; padding:.8rem; margin:1rem 0; resize:vertical; line-height:1.6 }
+.structure-foot { color:var(--muted); font-size:.87rem; margin:1.35rem 0 }
+@media(max-width:760px) {
+  .structure-tabs { gap:.5rem }
+  .structure-tabs a { padding:.65rem .75rem }
+  .structure-tabs strong { font-size:.93rem }
+  .structure-types .button { font-size:.8rem; padding:.45rem .65rem }
+  .structure-question { align-items:flex-start; flex-direction:column }
+  .structure-row,.structure-move { grid-template-columns:minmax(0,1fr); gap:.7rem }
+  .structure-row>div+div { padding:1rem 0 0; border-left:0; border-top:1px solid var(--line) }
+  .structure-card h3 { flex-direction:column }
+}
+.intro-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; margin-top:1.15rem }
+.intro-steps section { border-top:4px solid #dfb448; padding:1rem; background:#fbf9f1; border-radius:6px; min-width:0 }
+.intro-steps section:nth-child(2) { border-color:#66a58a; background:#f1f7f1 }
+.intro-steps section:nth-child(3) { border-color:#db8851; background:#fff5ef }
+.intro-steps h4 { font-size:1rem; margin:0 0 .55rem }
+.intro-steps .quiet { font-size:.9rem; margin-bottom:.8rem }
+.intro-example { border-top:1px solid #2334282b; padding-top:.9rem; margin-top:.9rem; line-height:1.6 }
+.intro-bank { margin-top:1.15rem }
+.intro-bank ul { padding-left:1.1rem }
+.intro-bank .structure-frame { font-size:1.04rem; margin:.55rem 0 }
+@media(max-width:890px) {
+  .intro-steps { grid-template-columns:minmax(0,1fr) }
+}
