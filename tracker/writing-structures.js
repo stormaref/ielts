@@ -119,6 +119,28 @@ const writingStructures = {
       ]
     },
     {
+      id:'gap-year', name:'Education · Gap year',
+      source:'https://info.ielts.idp.com/rs/561-EIU-022/images/IELTS%20Focus%20-%20AC%20Writing%20T2%20-%20Student%20updated.pdf#page=49',
+      prompt:'Some students spend a year working or travelling after secondary school. Others start university straight away. What are the advantages and disadvantages of taking a gap year?',
+      tip:'Consider the effects on the students who take the year off. Give both sides a clear explanation and a specific example. The question does not ask which side outweighs the other.',
+      introduction:[
+        ['After [milestone], [group] must decide [choice].',
+          'After secondary school, students must decide when to start university.'],
+        ['While some [first option], others [second option].',
+          'While some enrol immediately, others take a year off to travel or gain work experience.'],
+        ['[Choice] can help [group] to [benefit], but it may also [drawback].',
+          'A gap year can help students to choose a suitable degree, but it may also make it harder to return to full-time study.']
+      ],
+      rows:[
+        ['Develop an advantage for students','On the one hand, [experience] can help students [benefit]. For instance, [specific example].',
+          'On the one hand, a year of work can help students make a more informed choice of degree. For instance, a school leaver considering a teaching career could spend a year helping in a classroom. Daily contact with pupils would give that student a chance to discover whether teaching suits them before committing to a degree.'],
+        ['Develop a disadvantage for students','On the other hand, [experience] may make it harder to [goal]. This can be a problem when [situation].',
+          'On the other hand, a long break may make it harder to resume studying. A prospective engineering student who has spent a year travelling may have forgotten how to solve equations that first-year lecturers expect students to know. Catching up could leave less time for new material.'],
+        ['Summarise both effects','In summary, while [benefit], [drawback].',
+          'In summary, while a gap year can give students a clearer sense of what to study, it can also leave them less prepared for the demands of their first term.']
+      ]
+    },
+    {
       id:'solutions', name:'Problems and solutions',
       prompt:'What problems does traffic congestion cause, and how could cities address them?',
       tip:'Match each solution to a problem. If the question asks for causes, explain what creates the problem in the first paragraph. A solution follows a problem logically, so a contrast linker would be misleading.',
@@ -422,6 +444,7 @@ function renderWritingStructures() {
   context.append(node('small',item?'Based on Cambridge '+item.book+' · Test '+item.test:'Practice prompt'),
     node('h2',plan.prompt));
   if(item)context.append(link('Read your reviewed answer ↗',reviewUrl(item,task)));
+  if(plan.source)context.append(link('Adapted from IDP Academic Writing · p. 49 ↗',plan.source));
   header.append(context,link(recall?'Back to study':'Practise from memory',structureUrl(task,plan.id,!recall),'button'));
   page.append(nav,tabs,types,header);
   if(!recall)page.append(node('p',plan.tip,'structure-tip'),writingLinkers(task));
@@ -432,6 +455,7 @@ function renderWritingStructures() {
   intro.append(node('p',recall?'Write from memory, then reveal each pattern to check your answer. Your drafts stay in this browser.':
     'Replace the highlighted words with your own ideas. '+(full?'The four examples form a complete sample answer.':'These examples show how to start each paragraph. Expand them in your answer.')));
   if(recall)intro.append(status);
+  if(recall && plan.source)intro.prepend(node('strong','Give reasons and include examples from your experience or knowledge. Write at least 250 words in about 40 minutes.'));
   page.append(intro);
   const labels=task===1?['Introduction','Overview','Details 1','Details 2']:['Introduction','Body 1','Body 2','Conclusion'];
   const inputs=[];
