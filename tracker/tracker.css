@@ -342,3 +342,17 @@ button.writing-excerpt:focus,.excerpt-comment:focus { outline:3px solid #25676a;
   .topic-sentence dl { grid-template-columns:1fr; gap:.55rem }
   .topic-sentence dl div { padding:.65rem .85rem }
 }
+
+.book-option[data-book="custom"] .spine { --cover:#8a593c }
+.custom-writing { display:flex; gap:1rem; flex-wrap:wrap; align-items:center; padding:1.15rem 1.4rem }
+.custom-writing + .custom-writing { border-top:1px solid var(--line) }
+.custom-writing > div { flex:1 1 17rem; min-width:0 }
+.custom-writing h3 { overflow-wrap:anywhere }
+.custom-writing .button { background:var(--green); color:white }
+.custom-writing .button:hover { background:#316653 }
+@media(min-width:980px) { .book-picker { grid-template-columns:repeat(5,minmax(0,1fr)) } }
+@media(max-width:979px) { .book-option[data-book="custom"] { grid-column:1/-1 } }
+.question-signal { margin-top:1rem; color:var(--ink); padding:.7rem 1rem; border-left:3px solid #4d8068; background:#f3f7ed; line-height:1.6 }
+.question-signal strong { color:var(--green) }
+.structure-question div a.open-assignment { color:white; background:transparent; border-color:#b0cdb7; margin-top:.85rem; padding:.45rem .75rem }
+.structure-question div a.open-assignment:hover { background:#316653 }

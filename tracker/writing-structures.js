@@ -5,16 +5,18 @@ const writingStructures = {
   2: [
     {
       id:'outweigh', name:'Do the benefits outweigh the costs?',
+      signal:['“Outweigh” asks which side matters more.',
+        'Although this development has both merits and demerits, I believe the benefits outweigh the drawbacks because [reason].'],
       prompt:'To what extent do the advantages of an ageing population outweigh the disadvantages?',
       tip:'Paraphrase the trade-off directly, then say which side carries more weight. Use the paired linkers to contrast the cost with the benefit. The opening and closing phrases below are adapted from your examiner’s Test 4 review.',
       review:'18-4-2026-12-23',
       introduction:[
         ['It is a well-established fact that [established trend].',
           'It is a well-established fact that people in many countries are living longer.'],
-        ['[Trend] brings both [benefit] and [cost].',
-          'An ageing population can give families more support at home while increasing the cost of state pensions.'],
-        ['Although [cost], I believe [verdict] because [reason].',
-          'Although pensions put pressure on public finances, I believe the benefits slightly outweigh the costs because grandparents can help parents stay in work.']
+        ['[Trend] has implications for [group A] and [group B].',
+          'An ageing population has implications for both working families and governments.'],
+        ['Although this development has both merits and demerits, I believe [benefit] outweighs [cost] because [reason].',
+          'Although this development has both merits and demerits, I believe the benefits slightly outweigh the extra cost of pensions because grandparents can help parents stay in work.']
       ],
       rows:[
         ['Explain the strongest drawback',
@@ -35,6 +37,8 @@ const writingStructures = {
     },
     {
       id:'discussion', name:'Discuss both views',
+      signal:['Present two opposing views, then state your own.',
+        'Some argue that [A], while others believe [B]. In my view, [position].'],
       prompt:'Should university students explore other subjects or focus entirely on their qualification? Discuss both views and give your opinion.',
       tip:'Use “People are divided over whether…” to introduce the two views. Give each side a reason its supporters would recognise. In your university essay, you challenged specialisation before explaining its appeal.',
       review:'18-2-2026-12-10',
@@ -59,6 +63,8 @@ const writingStructures = {
     },
     {
       id:'opinion', name:'Agree or disagree',
+      signal:['“Agree” or “disagree” tells the reader you are judging a claim. Show how strongly you hold that view.',
+        'I largely disagree with [claim] because [reason].'],
       prompt:'Should improving people’s lives be the most important aim of science? To what extent do you agree?',
       tip:'Here both reasons support the same opinion. Use an additional reason in the second body paragraph. Keep “most important” distinct from “only”.',
       review:'18-1-2026-12-04',
@@ -83,6 +89,8 @@ const writingStructures = {
     },
     {
       id:'development', name:'Positive or negative',
+      signal:['Use “positive” or “negative” to judge the change itself.',
+        'I consider this a largely positive development because [reason].'],
       prompt:'As people move to cities, rural populations decline. Is this a positive or negative development?',
       tip:'Compare the consequences of the change. In your migration essay, the reader needed to know what happened after families moved.',
       review:'18-3-2026-12-17',
@@ -107,13 +115,15 @@ const writingStructures = {
     },
     {
       id:'pros-cons', name:'Advantages and disadvantages',
+      signal:['Name an advantage and a disadvantage. You can leave their relative importance open.',
+        '[Change] has both merits and demerits. It can [benefit], but it may also [drawback].'],
       prompt:'What are the advantages and disadvantages of working from home?',
       tip:'If the question only asks for advantages and disadvantages, explain both. Add a judgement about which matters more when the question asks you to weigh them.',
       introduction:[
         ['Nowadays, [current practice].',
           'Nowadays, many employees can do their jobs from home.'],
         ['[Change] has both benefits and drawbacks for [group].',
-          'The shift away from a shared office has both benefits and drawbacks for staff.'],
+          'Working outside a shared office has both advantages and disadvantages for staff.'],
         ['While [benefit], [drawback].',
           'While employees can save time on travel, they may miss opportunities to learn from colleagues.']
       ],
@@ -130,6 +140,8 @@ const writingStructures = {
     },
     {
       id:'gap-year', name:'Education · Gap year',
+      signal:['Name an advantage and a disadvantage for students. The question asks for both effects.',
+        'Taking a gap year has both merits and demerits. It can [benefit], but it may also [drawback].'],
       source:'https://info.ielts.idp.com/rs/561-EIU-022/images/IELTS%20Focus%20-%20AC%20Writing%20T2%20-%20Student%20updated.pdf#page=49',
       prompt:'Some students spend a year working or travelling after secondary school. Others start university straight away. What are the advantages and disadvantages of taking a gap year?',
       tip:'Consider the effects on the students who take the year off. Give both sides a clear explanation and a specific example. The question does not ask which side outweighs the other.',
@@ -138,8 +150,8 @@ const writingStructures = {
           'After secondary school, students must decide when to start university.'],
         ['While some [first option], others [second option].',
           'While some enrol immediately, others take a year off to travel or gain work experience.'],
-        ['[Choice] can help [group] to [benefit], but it may also [drawback].',
-          'A gap year can help students to choose a suitable degree, but it may also make it harder to return to full-time study.']
+        ['[Choice] has both merits and demerits. It can [benefit], but it may also [drawback].',
+          'Taking a gap year has both merits and demerits. It can help students choose a suitable degree, but it can also make it harder to return to full-time study.']
       ],
       rows:[
         ['Develop an advantage for students','On the one hand, [experience] can help students [benefit]. For instance, [specific example].',
@@ -154,6 +166,8 @@ const writingStructures = {
     },
     {
       id:'solutions', name:'Problems and solutions',
+      signal:['Pair a problem with an action that addresses it.',
+        'One problem caused by [issue] is [effect]. One way to address it is to [solution].'],
       prompt:'What problems does traffic congestion cause, and how could cities address them?',
       tip:'Match each solution to a problem. If the question asks for causes, explain what creates the problem in the first paragraph. A solution follows a problem logically, so a contrast linker would be misleading.',
       introduction:[
@@ -178,6 +192,8 @@ const writingStructures = {
     },
     {
       id:'two-part', name:'Two questions',
+      signal:['Answer “why” with a reason and “how” with an action.',
+        '[Group] often [action] because [reason]. [Second group] can help by [action].'],
       prompt:'Why do some adults return to education? How can employers support them?',
       tip:'Write a short answer to each question before drafting. Use the opening of each body paragraph to answer one of them directly.',
       introduction:[
@@ -328,7 +344,8 @@ function writingLinkers(task) {
   return guide;
 }
 
-function essayIntroduction(steps, type) {
+function essayIntroduction(plan) {
+  const {introduction:steps,id:type,signal}=plan;
   const guide=node('div',undefined,'structure-intro');
   const grid=node('div',undefined,'intro-steps');
   const titles=['General statement','Paraphrase the question','Answer + short roadmap'];
@@ -401,7 +418,9 @@ function essayIntroduction(steps, type) {
     columns.append(section);
   }
   bank.append(columns);
-  guide.append(grid,bank);
+  const check=node('div',undefined,'question-signal');
+  check.append(node('strong','Could a reader identify the question? '),signal[0],sentenceFrame(signal[1]));
+  guide.append(check,grid,bank);
   return guide;
 }
 
@@ -498,6 +517,12 @@ function renderWritingStructures() {
     node('h2',plan.prompt));
   if(item)context.append(link('Read your reviewed answer ↗',reviewUrl(item,task)));
   if(plan.source)context.append(link('Adapted from IDP Academic Writing · p. 49 ↗',plan.source));
+  const assignment=customWriting.find(item=>item.id===plan.id);
+  if(assignment){
+    const open=link('Open timed writing →',customWritingUrl(assignment.id),'button');
+    open.classList.add('open-assignment');
+    context.append(node('br'),open);
+  }
   header.append(context,link(recall?'Back to study':'Practise from memory',structureUrl(task,plan.id,!recall),'button'));
   page.append(nav,tabs,types,header);
   if(!recall){
@@ -531,7 +556,7 @@ function renderWritingStructures() {
     const isIntro=task===2 && index===0;
     const answers=document.createDocumentFragment();
     if(task===2 && (index===1 || index===2))answers.append(topicSentence(example));
-    answers.append(isIntro?essayIntroduction(plan.introduction,plan.id):paragraphExample(frame,example,alternative,full));
+    answers.append(isIntro?essayIntroduction(plan):paragraphExample(frame,example,alternative,full));
     if(task===2 && index===3)answers.append(essayClosings());
     if(recall){
       const key='ielts.structures.v1/'+task+'/'+plan.id+'/'+index;

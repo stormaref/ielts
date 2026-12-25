@@ -28,10 +28,11 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
     });
   }
   const draftKey = id(book,test,skill,'draft');
-  const testName = 'Cambridge '+book+' - Test '+test;
+  const single=data.standaloneTask;
+  const testName = single?'Custom - '+data.title.replaceAll('/','-'):'Cambridge '+book+' - Test '+test;
   const partType = partLabels[skill].toLowerCase();
-  const tabs=data.parts.map((_,i)=>`<button type="button" data-tab="${i+1}" aria-controls="part${i+1}">${partLabels[skill]} ${i+1}</button>`).join('');
-  const nav=skills.map(s=>`<a href="${url(book,test,s)}" ${s===skill?'aria-current="page"':''}>${s}</a>`).join('');
+  const tabs=single?'':data.parts.map((_,i)=>`<button type="button" data-tab="${i+1}" aria-controls="part${i+1}">${partLabels[skill]} ${i+1}</button>`).join('');
+  const nav=single?'':skills.map(s=>`<a href="${url(book,test,s)}" ${s===skill?'aria-current="page"':''}>${s}</a>`).join('');
   const timerControls=skill==='Speaking'
     ? '<span id="timer-status" role="status">Starts with audio</span><button id="reset-timer" hidden>Reset timer</button>'
     : '<button id="timer">Start timer</button>';
@@ -41,6 +42,11 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
     <main><div class="toolbar"><h1>${skill}</h1><nav aria-label="Test sections">${nav}</nav>${clockMarkup}</div>
     <div class="parts" aria-label="${skill} parts">${tabs}</div>${data.tracks || ''}${data.parts.join('')}</main>
     <footer><span id="save-state" role="status"></span><button id="submit-part"></button><span id="result-notice" role="status"></span><button id="download">${objective(skill)?'Download marked answers':skill==='Speaking'?'Download all speaking answers (.zip)':'Download answers'}</button></footer>`;
+  if(single){
+    root.querySelector('.toolbar nav').remove();
+    root.querySelector('.toolbar').style.gridTemplateColumns='1fr auto';
+    root.querySelector('.parts').hidden=true;
+  }
   const responseNotice=root.getElementById('result-notice');
   if (objective(skill)) root.querySelector('footer').append(link('Review answer sheet',answerSheetUrl(book,test,skill)+'&attempt=browser','sheet-review-link'));
   const savePart=root.getElementById('submit-part');
@@ -181,7 +187,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
 
   if(skill==='Writing') {
     const items=reviewsForTest(book,test);
-    sections.forEach((section,index)=>appendTaskReviewButton(section.querySelector('.response'),items,index+1));
+    sections.forEach((section,index)=>appendTaskReviewButton(section.querySelector('.response'),items,single || index+1));
   }
 
   let activeRecorder = null;
@@ -337,6 +343,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
       sheet=markedAnswerSheet(book,test,skill,state.answers);
     } else {
       const lines=[testName+' · '+skill,''];
+      if(single)lines.push(data.prompt,'');
       for (const name of names) {
         const title=name.replace(/^task/,'Writing task ').replace(/^notes/,'Speaking notes, part ');
         lines.push(title,state.answers[name] || '(blank)','');
@@ -671,8 +678,10 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
   root.querySelector('footer').append(restart);
   restart.onclick = async () => {
     const contents = skill === 'Speaking' ? 'recordings saved in this browser, notes' : skill === 'Reading' ? 'answers and annotations' : 'answers';
-    if (!await askConfirm('Restart ' + skill + ' for ' + testName + '? This clears your ' + contents +
-        ', saved results and feedback for all ' + sections.length + ' parts of this skill. It cannot be undone.', 'Restart ' + skill, true)) return;
+    const question=single?'Restart this writing assignment? This clears your essay, timer and saved result. It cannot be undone.':
+      'Restart ' + skill + ' for ' + testName + '? This clears your ' + contents +
+      ', saved results and feedback for all ' + sections.length + ' parts of this skill. It cannot be undone.';
+    if (!await askConfirm(question,'Restart ' + skill,true)) return;
     restart.disabled = true;
     if (skill === 'Speaking') {
       try { await speakingRecordings.clear(sections.map((_,i) => recordingScope(i+1))); }
@@ -682,7 +691,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
     restartSkill(book,test,skill);
   };
   const partName = n => partType[0].toUpperCase() + partType.slice(1) + ' ' + n;
-  sections.forEach((section, i) => {
+  if(!single)sections.forEach((section, i) => {
     const n = i + 1;
     const button = document.createElement('button');
     button.type = 'button';
@@ -712,7 +721,7 @@ function mountPractice(host, root, book, test, skill, data, initialPart) {
       });
       if(blanks && !await askConfirm('Mark this '+partType+' with unanswered questions? You can revise it and mark it again.','Mark anyway',false))return;
     }
-    responseNotice.textContent = markPart(book,test,skill,state.tab,state);
+    responseNotice.textContent = markPart(book,test,skill,single || state.tab,state);
     showCorrections(state.tab);
   };
   async function restartPart(n) {

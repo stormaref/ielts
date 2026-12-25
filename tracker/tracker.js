@@ -211,9 +211,7 @@ function meter(value,max,label) {
   progress.setAttribute('aria-label',label);
   return progress;
 }
-function overview() {
-  const wrap=node('div',undefined,'overview');
-  const feature=node('section',undefined,'practice-card');
+function cambridgeFeature(feature) {
   const candidates=[1,2,3,4].flatMap(t=>['Writing','Speaking','Reading','Listening'].flatMap(s=>
     partsFor(selectedBook,t,s).map((status,i)=>({t,s,n:i+1,status}))));
   const next=candidates.find(p=>['In progress','Revised draft'].includes(p.status))
@@ -227,6 +225,16 @@ function overview() {
   } else {
     feature.append(link('Review test results  →',url(selectedBook,featuredTest),'button primary'));
   }
+}
+function overview() {
+  const wrap=node('div',undefined,'overview');
+  const feature=node('section',undefined,'practice-card');
+  if(selectedBook==='custom'){
+    const item=customWriting.find(a=>!finishedStates.has(partState('custom',a.id,'Writing',a.task))) || customWriting[0];
+    const state=partState('custom',item.id,'Writing',item.task);
+    feature.append(node('p','Custom · Writing Task '+item.task,'feature-label'),node('h2',item.title),
+      node('p',item.minutes+' minutes · '+state,'feature-part'),link('Open writing →',customWritingUrl(item.id),'button primary'));
+  } else cambridgeFeature(feature);
   const progress=node('section',undefined,'progress-card');
   progress.append(node('h2','Progress by skill'));
   for(const s of skills) {
@@ -390,19 +398,19 @@ function renderLibrary() {
   tips.append(grid);
   content.append(nav,scoreChart(),tips,overview());
   const heading=node('div',undefined,'library-heading');
-  heading.append(node('h2','Test library'),node('span','4 books · 16 tests','quiet'));
+  heading.append(node('h2','Test library'),node('span','4 books · 16 tests · Custom writing','quiet'));
   content.append(heading);
   const picker=node('div',undefined,'book-picker');
   picker.setAttribute('role','group');
-  picker.setAttribute('aria-label','Choose a Cambridge book');
+  picker.setAttribute('aria-label','Choose a practice library');
   const groups=new Map();
-  for(const b of libraryBooks) {
+  for(const b of [...libraryBooks,'custom']) {
     const btn=node('button',undefined,'book-option');
     btn.dataset.book=b;
-    const spine=node('span',String(b),'spine');
+    const spine=node('span',b==='custom'?'✎':String(b),'spine');
     spine.setAttribute('aria-hidden','true');
     const text=node('span');
-    text.append(node('strong','Cambridge '+b),node('small','Academic'));
+    text.append(node('strong',b==='custom'?'Custom':'Cambridge '+b),node('small',b==='custom'?'Writing':'Academic'));
     btn.append(spine,text);
     btn.setAttribute('aria-pressed',String(b===selectedBook));
     btn.onclick=()=>{
@@ -426,6 +434,10 @@ function renderLibrary() {
     groups.set(b,block);
     content.append(block);
   }
+  const custom=customWritingLibrary();
+  custom.hidden=selectedBook!=='custom';
+  groups.set('custom',custom);
+  content.append(custom);
 }
 function render() {
   if(practice)return;
@@ -482,6 +494,12 @@ function validDraft(v) {
     (typeof a==='string' || Array.isArray(a) && a.every(x=>typeof x==='string')));
 }
 function validRecord(key,v) {
+  if(key.startsWith('custom-')) {
+    return customWriting.some(item=>{
+      if(key===id('custom',item.id,'Writing','draft'))return validDraft(v) && Object.keys(v.answers).every(k=>k==='task'+item.task && typeof v.answers[k]==='string');
+      return key===id('custom',item.id,'Writing','part',item.task) && isObj(v) && states.includes(v.status) && validDraft({answers:v.snapshot});
+    });
+  }
   const m=/^(18|19|20|21)-[1-4]\/(Reading|Writing|Listening|Speaking)\/(band|draft|part|playback)(?:\/([1-4]))?$/.exec(key);
   if(!m || !isObj(v))return false;
   if(m[3]==='playback') return m[2]==='Listening' && Boolean(m[4]) && Number.isFinite(v.seconds) && v.seconds>=0;
@@ -541,7 +559,7 @@ function restartSkill(b,t,s) {
     clearRecord(id(b,t,s,'part',n));
     if (s==='Listening') clearRecord(id(b,t,s,'playback',n));
   }
-  navigate(url(b,t,s),true);
+  navigate(b==='custom'?customWritingUrl(t):url(b,t,s),true);
 }
 
 function loadPack(key) {
@@ -589,14 +607,17 @@ async function openRoute() {
   params=new URLSearchParams(location.hash.startsWith('#?')?location.hash.slice(2):location.search);
   book=Number(params.get('book'));test=Number(params.get('test'));skill=params.get('skill');
   inTest=libraryBooks.includes(book) && [1,2,3,4].includes(test);
-  practice=inTest && skills.includes(skill);
+  const custom=!inTest && params.get('library')==='custom' && customWriting.find(a=>a.id===params.get('writing'));
+  if(custom){book='custom';test=custom.id;skill='Writing';}
+  practice=Boolean(custom) || (inTest && skills.includes(skill));
   materials=inTest && !practice && params.get('view')==='materials';
   testId=book+'-'+test;
   testFolder='./Cambridge Practice Tests/Cambridge IELTS '+book+' Academic/Test '+test+'/';
-  selectedBook=libraryBooks.includes(Number(params.get('library')))?Number(params.get('library')):18;
+  const library=params.get('library');
+  selectedBook=library==='custom'?'custom':libraryBooks.includes(Number(library))?Number(library):18;
   const studyView=!inTest && params.get('view');
   const studyTitle=studyView==='dictionary'?'Practice dictionary':studyView==='reviews'?'Writing reviews':studyView==='patterns'?'Writing patterns':studyView==='structures'?'Writing structures':'';
-  const title=inTest?'Cambridge '+book+' · Test '+test:studyTitle || 'Practice dashboard';
+  const title=custom?custom.title:inTest?'Cambridge '+book+' · Test '+test:studyTitle || 'Practice dashboard';
   document.title=(practice?skill+' · ':materials?'Extracted materials · ':'')+title;
   document.getElementById('title').textContent=title;
   document.getElementById('location').textContent=practice?title+' · '+skill:'Academic';
@@ -606,9 +627,11 @@ async function openRoute() {
   loading.hidden=!(practice || materials);
   practiceHost.hidden=true;
   const back=document.getElementById('back');
-  back.hidden=!practice;back.href=url(book,test);
+  back.hidden=!practice;
+  back.href=custom?'index.html?library=custom':url(book,test);
+  back.textContent=custom?'Custom library ↗':'Test results ↗';
   const download=document.getElementById('practice-export');
-  download.hidden=!practice;download.onclick=()=>exportResults(true);
+  download.hidden=!practice || Boolean(custom);download.onclick=()=>exportResults(true);
   backup.hidden=Boolean(studyTitle);
   restore.hidden=!localTracker || Boolean(studyTitle);
   backup.textContent=inTest?'Download test results':'Export results';
@@ -618,7 +641,7 @@ async function openRoute() {
     const target=practice?practiceRoot:content;
     loading.querySelector('span').textContent=materials?'Loading test materials…':'Loading '+skill.toLowerCase()+' practice…';
     try {
-      const pack=await loadPack(testId);
+      const pack=custom?{Writing:customWritingData(custom)}:await loadPack(testId);
       if (version!==routeVersion)return;
       if (practice) {
         unmountPractice=mountPractice(practiceHost,practiceRoot,book,test,skill,pack[skill],Number(params.get('part')));
@@ -641,7 +664,10 @@ async function openRoute() {
       }
     }
   } else render();
-  if (version===routeVersion) window.scrollTo(0,0);
+  if(version===routeVersion) {
+    if(!practice && selectedBook==='custom' && content.querySelector('.book-picker'))content.querySelector('.book-picker').scrollIntoView({block:'center'});
+    else window.scrollTo(0,0);
+  }
 }
 
 document.addEventListener('click',event=>{
