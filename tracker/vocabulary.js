@@ -222,46 +222,57 @@ function renderDictionary() {
     panel.append(list);
   }
   function practiceEntries(pool){
-    if(!pool.length)return;
     controls.hidden=true;
-    let i=0, correct=0;
-    function show(){
-      panel.replaceChildren();
-      const card=node('section',undefined,'recall-card');
-      const exit=node('button','Back to dictionary');
-      exit.onclick=browse;
-      panel.append(card);
-      if(i===pool.length){
-        card.append(node('h2','Practice complete'),node('p',correct+' of '+pool.length+' recalled this round.'),exit);
-        exit.focus();return;
+    practiseVocabulary(panel,pool,{
+      labelFor:dictionaryLabel,backLabel:'Back to dictionary',onBack:browse,
+      rate(entry,key){
+        try {localStorage.setItem('ielts.vocab.v1/'+entry.term,key);} catch {}
+        refresh();
       }
-      const entry=pool[i];
-      const prompt=node('h2',entry.example.replace('{}','______'));
-      const form=node('form'), input=node('input'), label=node('label','Your expression');
-      input.autocomplete='off';input.spellcheck=false;label.append(input);
-      const reveal=node('button','Reveal expression');reveal.type='submit';form.append(label,reveal);
-      card.append(node('small',(i+1)+' / '+pool.length+' · '+dictionaryLabel(entry)),prompt,node('p',entry.meaning),form,exit);
-      input.focus();
-      form.onsubmit=event=>{
-        event.preventDefault();input.readOnly=true;reveal.remove();
-        const answer=node('div',undefined,'recall-answer'), actions=node('div',undefined,'study-actions');
-        answer.append(node('strong',entry.term),node('p',entry.example.replace('{}',entry.term)));
-        for(const [key,title] of [['again','Practise again'],['recalled','I recalled it']]){
-          const b=node('button',title);b.type='button';
-          b.onclick=()=>{
-            try {localStorage.setItem('ielts.vocab.v1/'+entry.term,key);} catch {}
-            if(key==='recalled')correct++;
-            i++;refresh();show();
-          };actions.append(b);
-        }
-        answer.append(actions);form.replaceWith(answer);
-        if(input.value.trim())answer.prepend(node('p','Your answer: '+input.value.trim()));
-        actions.firstChild.focus();
-      };
-    }
-    show();
+    });
   }
   start.onclick=()=>practiceEntries(entries);
   retry.onclick=()=>practiceEntries(entries.filter(e=>rating(e)==='again'));
   browse();
+}
+
+function practiseVocabulary(panel,pool,{labelFor,rate,backLabel,onBack}){
+  if(!pool.length)return;
+
+  let i=0, correct=0;
+  function show(){
+    panel.replaceChildren();
+    const card=node('section',undefined,'recall-card');
+    const exit=node('button',backLabel);
+    exit.onclick=onBack;
+    panel.append(card);
+    if(i===pool.length){
+      card.append(node('h2','Practice complete'),node('p',correct+' of '+pool.length+' recalled this round.'),exit);
+      exit.focus();return;
+    }
+    const entry=pool[i];
+    const prompt=node('h2',entry.example.replace('{}','______'));
+    const form=node('form'), input=node('input'), label=node('label','Your expression');
+    input.autocomplete='off';input.spellcheck=false;label.append(input);
+    const reveal=node('button','Reveal expression');reveal.type='submit';form.append(label,reveal);
+    card.append(node('small',(i+1)+' / '+pool.length+' · '+labelFor(entry)),prompt,node('p',entry.meaning),form,exit);
+    input.focus();
+    form.onsubmit=event=>{
+      event.preventDefault();input.readOnly=true;reveal.remove();
+      const answer=node('div',undefined,'recall-answer'), actions=node('div',undefined,'study-actions');
+      answer.append(node('strong',entry.term),node('p',entry.example.replace('{}',entry.term)));
+      for(const [key,title] of [['again','Practise again'],['recalled','I recalled it']]){
+        const b=node('button',title);b.type='button';
+        b.onclick=()=>{
+          rate(entry,key);
+          if(key==='recalled')correct++;
+          i++;show();
+        };actions.append(b);
+      }
+      answer.append(actions);form.replaceWith(answer);
+      if(input.value.trim())answer.prepend(node('p','Your answer: '+input.value.trim()));
+      actions.firstChild.focus();
+    };
+  }
+  show();
 }

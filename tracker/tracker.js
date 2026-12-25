@@ -379,7 +379,8 @@ function libraryTest(b,t) {
 function renderLibrary() {
   const nav=node('nav',undefined,'study-actions');
   nav.setAttribute('aria-label','Study tools');
-  nav.append(link('Practice dictionary',dictionaryPageUrl(),'button'),link('Writing structures',structureUrl(2),'button'),
+  nav.append(link('Practice dictionary',dictionaryPageUrl(),'button'),link('Topic collocations','index.html?view=collocations','button'),
+    link('Writing structures',structureUrl(2),'button'),
     link('Writing reviews','index.html?view=reviews','button'),
     link(rehearsal,dictionaryPageUrl(rehearsal),'button'));
   const tips=node('section',undefined,'skill-tips');
@@ -443,6 +444,7 @@ function render() {
   if(practice)return;
   content.replaceChildren();
   if(!inTest && params.get('view')==='dictionary')renderDictionary();
+  else if(!inTest && params.get('view')==='collocations')renderCollocations();
   else if(!inTest && params.get('view')==='structures')renderWritingStructures();
   else if(!inTest && params.get('view')==='patterns')renderWritingPatterns();
   else if(!inTest && params.get('view')==='reviews')renderReviewLibrary();
@@ -616,7 +618,7 @@ async function openRoute() {
   const library=params.get('library');
   selectedBook=library==='custom'?'custom':libraryBooks.includes(Number(library))?Number(library):18;
   const studyView=!inTest && params.get('view');
-  const studyTitle=studyView==='dictionary'?'Practice dictionary':studyView==='reviews'?'Writing reviews':studyView==='patterns'?'Writing patterns':studyView==='structures'?'Writing structures':'';
+  const studyTitle=studyView==='collocations'?'Topic collocations':studyView==='dictionary'?'Practice dictionary':studyView==='reviews'?'Writing reviews':studyView==='patterns'?'Writing patterns':studyView==='structures'?'Writing structures':'';
   const title=custom?custom.title:inTest?'Cambridge '+book+' · Test '+test:studyTitle || 'Practice dashboard';
   document.title=(practice?skill+' · ':materials?'Extracted materials · ':'')+title;
   document.getElementById('title').textContent=title;
