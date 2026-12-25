@@ -368,9 +368,10 @@ button.writing-excerpt:focus,.excerpt-comment:focus { outline:3px solid #25676a;
 .topic-list a:hover { background:white }
 .topic-list a[aria-current],.topic-start { color:white; background:var(--green) }
 .topic-start:hover { background:#356153 }
-.topic-sets { display:flex; gap:1.35rem; border-bottom:1px solid var(--line); margin:.55rem 0 1rem }
-.topic-sets a { padding:.6rem 0; text-decoration:none; font-size:.92rem; font-weight:600; color:var(--muted); border-bottom:3px solid transparent }
-.topic-sets a[aria-current],.topic-sets a:hover { color:var(--green); border-color:var(--green) }
+.topic-sets { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.5rem; margin:1rem 0 }
+.topic-sets a { display:flex; align-items:center; padding:.6rem .7rem; border-radius:7px; text-decoration:none; font-size:.9rem; font-weight:600; color:var(--muted); border:1px solid var(--line); background:white; overflow-wrap:anywhere }
+.topic-sets a[aria-current],.topic-sets a:hover { color:var(--green); border-color:var(--green); background:#e6eee1 }
+@media(max-width:1050px){ .topic-sets { grid-template-columns:repeat(2,minmax(0,1fr)) } }
 .collocations article { background:white; border:1px solid var(--line); border-radius:11px; margin:.75rem 0; padding:1rem 1.2rem; display:grid; grid-template-columns:2fr 3fr; align-items:center; gap:1.2rem }
 .collocations h3 { font-size:1.1rem; letter-spacing:-.025em; line-height:1.25 }
 .collocations article div p { color:var(--muted); font-size:.92rem; margin:.22rem 0 }
@@ -393,6 +394,5 @@ button.writing-excerpt:focus,.excerpt-comment:focus { outline:3px solid #25676a;
   .collocations article { grid-template-columns:1fr; gap:.65rem }
   .collocations article > p { padding-left:.7rem }
   .collocations > nav { grid-template-columns:1fr 1.5fr; font-size:.82rem }
-  .topic-sets { gap:1rem }
-  .topic-sets a { font-size:.86rem }
+  .topic-sets a { font-size:.86rem; padding:.5rem }
 }
