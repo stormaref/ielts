@@ -96,15 +96,6 @@ const vocabularyGroups = [
     ['tip the balance in favour of','Idiom · neutral','give one side enough extra weight to decide a close comparison',null,'When parents are deciding where to live, help with childcare can {} moving closer to grandparents.'],
     ['deserve to have','Verb pattern','merit something. Use “deserve” followed by a noun or a to-infinitive','deserve having','After decades of work, retirees {} a secure income.']
   ]},
-  {submission:'18-3-2026-12-17',task:1,use:'Academic Task 1',source:'Cambridge 18 · Test 3 · Task 1',entries:[
-    ['in comparison to','Comparison','introduce the second of two things being compared',null,'The old reading room was small {} the new one.'],
-    ['has been modernised','Passive verb','has been updated with more modern features or equipment',null,'The library {} with the addition of self-service machines and a computer room.'],
-    ['retained its original shape and size','Map description','kept the same outline and dimensions despite other changes',null,'Although the paths were redesigned, the pond {}.'],
-    ['shrank in size','Map description','became smaller in area',null,'The playground {} when a car park was built along its eastern edge.'],
-    ['adjacent to','Location','directly next to a place or feature',null,'The café is {} the entrance.'],
-    ['was demolished','Passive verb','was deliberately torn down. Use this when a whole structure was removed',null,'The old warehouse {} to make way for flats.'],
-    ['was knocked down','Phrasal verb','was demolished. This is a less formal way to describe removing a structure',null,'The wall between the two classrooms {} to create a single hall.']
-  ]},
   {submission:'18-3-2026-12-17',task:2,use:'Academic Task 2',source:'Cambridge 18 · Test 3 · Task 2',entries:[
     ['recreational facilities','Collocation','places or equipment for leisure activities such as swimming or playing sport',null,'The new sports centre gives young people access to {} close to home.'],
     ['amenities','Plural noun','local services and facilities that make everyday life easier or more enjoyable',null,'Families may move to towns for easy access to {} such as shops, parks and libraries.'],

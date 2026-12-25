@@ -1,55 +1,6 @@
 'use strict';
 
 const examinerFeedback = {
-  "18-3-2026-12-17/1": {
-    "document": {
-      "type": "doc",
-      "content": [
-        {
-          "type": "paragraph",
-          "content": [
-            {
-              "type": "text",
-              "text": "The figure at hand depicts a public library 20 years ago in comparison to its current state."
-            }
-          ]
-        },
-        {
-          "type": "paragraph",
-          "content": [
-            {
-              "type": "text",
-              "text": "Overall, we can see back then the library was equipped with some rooms that are now gone; take reading room as an example, and that there have been alterations in the structures of some rooms like the Cafe."
-            }
-          ]
-        },
-        {
-          "type": "paragraph",
-          "content": [
-            {
-              "type": "text",
-              "text": "When it comes to the north western side of the library, the CD and videos room has altered to storytelling events and children's fictions books room. This room is now also equipped with two sofas, which was not the case back then. At the western side of the building, the adult fiction books section has been converted to reference books, which is now placed above the computer room that replaced the old reading room. As for the main hallway, facing the entrance exactly, the old tables and chairs have been removed but there is a rectangle-shaped Cafe in the south eastern side of the library. This cafe used to be the enquiry desk, which is now turned into a room. The old \"Adult non-ficiton books\" section, however, has been replaced by 3 sections, being the adult fiction books, information desk and self-service machines. The new lecture room, located in the north eastern part of the public library, used to be where they stored the children's books 20 years ago."
-            }
-          ]
-        }
-      ]
-    },
-    "comments": [
-      {
-        "to": 92,
-        "quote": "The figure at hand depicts a public library 20 years ago in comparison to its current state.",
-        "text": "The diagram at hand depicts the striking alterations which the floor plan of a public library has undergone for 20 years.",
-        "from": 0
-      },
-      {
-        "to": 298,
-        "quote": "there have been alterations in the structures of some rooms like the Cafe",
-        "text": "...has been updated / modernized",
-        "from": 225
-      }
-    ],
-    "general": "retain / shape and size / shrink in size / adjacent to / demolish / knock down"
-  },
   "18-3-2026-12-17/2": {
     "document": {
       "type": "doc",

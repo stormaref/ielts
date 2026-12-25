@@ -252,7 +252,6 @@ const writingSubmissions = [
     "tasks": [
       {
         "number": 1,
-        "examinerBand": 6.5,
         "title": "Changes to Central Library",
         "text": "The figure at hand depicts a public library 20 years ago in contradict to its current state. \n\nOverall, we can see back then the library were equipped with some rooms that are now gone, take reading room as an example, and that there had been alterations in some rooms structre like the Cafe.\n\nWhen it comes to the north western side of the library, the CD and videos room altered to storytelling events and children's fictions book room. This room is now also equipped with two sofa, wich was not the case back then. At the western side of the building the adult fiction books section converted to reference books, which is now placed above the computer room that replaced the old reading room. As for the main hallway, facing the entrace exactly, the old tables and chairs are gone but there is a Cafe in the south eastern side of the library. This cafe used to be the enquiry desk, which is now turned into a room. The old \"Adult non-ficiton books\" section, however, replaced by a 3 sections, being the adult fiction books, information desk and self-service machines. The new lecture room, located in the north eastern part of the public library, used to be where they stored the children's books 20 years ago.",
         "scores": [
